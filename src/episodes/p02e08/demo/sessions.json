@@ -1,0 +1,231 @@
+{
+  "_sync": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "_f": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev first.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "first": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "first-log": [
+    {
+      "log": "server",
+      "match": "^(?!INFO|WARN)."
+    }
+  ],
+  "_s": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_t": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev trace.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "trace": [
+    {
+      "cmd": "curl http://localhost:8000/papers/0"
+    }
+  ],
+  "trace-log": [
+    {
+      "log": "server",
+      "match": "^(?!INFO|WARN)."
+    }
+  ],
+  "trace404": [
+    {
+      "cmd": "curl http://localhost:8000/papers/9"
+    }
+  ],
+  "trace404-log": [
+    {
+      "log": "server",
+      "match": "^(?!INFO|WARN)."
+    }
+  ],
+  "trace422": [
+    {
+      "cmd": "curl http://localhost:8000/papers/x | jq '.detail[0].type'"
+    }
+  ],
+  "trace422-log": [
+    {
+      "log": "server",
+      "match": "^(?!INFO|WARN)."
+    }
+  ],
+  "nowhere": [
+    {
+      "cmd": "curl http://localhost:8000/nowhere"
+    }
+  ],
+  "nowhere-log": [
+    {
+      "log": "server",
+      "match": "^(?!INFO|WARN)."
+    }
+  ],
+  "_s1": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_m": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "main": [
+    {
+      "cmd": "curl -i http://localhost:8000/papers"
+    }
+  ],
+  "main2": [
+    {
+      "cmd": "curl http://localhost:8000/nowhere"
+    }
+  ],
+  "main-log": [
+    {
+      "log": "server",
+      "match": "^(?!INFO|WARN)."
+    }
+  ],
+  "_s2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_n": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev no_return.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "noreturn": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "noreturn-log": [
+    {
+      "log": "server",
+      "match": "^(after|TypeError)"
+    }
+  ],
+  "_s3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_w": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev wrong_order.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "wrong-log": [
+    {
+      "log": "server",
+      "match": "^AttributeError"
+    }
+  ],
+  "_s4": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_r": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev raise_here.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "raise": [
+    {
+      "cmd": "curl -w '\\n%{http_code}\\n' http://localhost:8000/papers"
+    }
+  ],
+  "_s5": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_r2": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev return_here.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "return": [
+    {
+      "cmd": "curl -w '\\n%{http_code}\\n' http://localhost:8000/papers"
+    }
+  ],
+  "_s6": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_so": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "touch maintenance"
+    },
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    },
+    {
+      "cmd": "curl http://localhost:8000/health"
+    },
+    {
+      "cmd": "rm maintenance"
+    },
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "_s7": [
+    {
+      "stop": "server"
+    }
+  ]
+}

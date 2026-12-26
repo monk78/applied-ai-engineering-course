@@ -325,6 +325,7 @@ export const Split = () => {
     number,
     number,
   ];
+  const single = at("s-service", "There");
   return (
     <>
       <Layer at={4} until={service}>
@@ -344,16 +345,15 @@ export const Split = () => {
           ]}
         />
       </Layer>
-      <Layer at={service} until={main}>
+      <Layer at={service} until={single}>
         <Demo
           filename={SERVICE}
-          from={7}
-          focus={[
-            { lines: [7, 8], at: at("s-service", "own"), tone: "amber" },
-            { lines: [22, 23], at: at("s-service", "called"), tone: "amber" },
-            { lines: [], at: at("s-service", "single") },
-          ]}
+          from={20}
+          focus={[{ lines: [21, 22], at: at("s-service", "own"), tone: "amber" }]}
         />
+      </Layer>
+      <Layer at={single} until={main}>
+        <Demo filename={SERVICE} to={12} focus={[{ lines: [1, 2, 4], at: single + 8, tone: "blue" }]} />
       </Layer>
       <Layer at={main} until={settings}>
         <Demo
@@ -440,7 +440,6 @@ export const Terminal = () => {
                 { session: "settings", step: 0, at: at("t-env", "now") - 60 },
                 { session: "settings", step: 1, at: at("t-env", "now") - 20 },
                 { session: "settings", step: 3, at: at("t-env", "now") + 10 },
-                { session: "settings", step: 4, at: at("t-env", "accident") },
               ],
             },
           ]}
@@ -505,6 +504,7 @@ export const MistakeTwice = () => {
     <Demo
       filename="twice.py"
       from={3}
+      to={8}
       layout="stack"
       focus={[
         { lines: [3], at: at("m2-code", "prefix"), tone: "red" },
