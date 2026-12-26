@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Research Assistant</title>
+<style>
+  body { font: 28px system-ui; margin: 60px; background: #0e1015; color: #eceef3; }
+  input, button { font: inherit; padding: 14px 20px; border-radius: 10px; border: 1px solid #2f3546; }
+  input { width: 640px; background: #151821; color: inherit; }
+  button { background: #6aa5ff; color: #07080b; }
+  #answer { max-width: 1000px; line-height: 1.6; margin-top: 40px; }
+</style>
+
+<h1>Ask the paper</h1>
+<form>
+  <input name="question" placeholder="Your question" />
+  <button>Ask</button>
+</form>
+<p id="answer"></p>
+
+<script>
+  const form = document.querySelector("form");
+  const answer = document.querySelector("#answer");
+
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    answer.textContent = "";
+    const question = encodeURIComponent(form.question.value);
+    const source = new EventSource(`/ask?question=${question}`);
+    source.addEventListener("token", (e) => {
+      answer.textContent += JSON.parse(e.data);
+    });
+    source.addEventListener("done", () => source.close());
+    source.addEventListener("failed", (e) => {
+      answer.textContent += ` [${JSON.parse(e.data)}]`;
+      source.close();
+    });
+  };
+</script>

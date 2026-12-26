@@ -7,118 +7,291 @@
       "heading": "Structured output",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-hook",
+          "text": "Our model writes nice sentences. But a database doesn't want sentences. It wants a title, a list of authors, and a number."
+        },
+        {
+          "id": "i-plan",
+          "text": "Today, the model fills in a form. And our code gets a real Python object, with types that we can trust."
+        },
+        {
+          "id": "i-limit",
+          "text": "We'll also see what a form can't do. It can be filled in perfectly, and still be wrong."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-structured",
+          "text": "Structured output means that the answer has a fixed form. The same fields, with the same types, every time."
+        },
+        {
+          "id": "c-schema",
+          "text": "The form is described with JSON Schema. That's a standard, which says how a piece of JSON must look."
+        },
+        {
+          "id": "c-known",
+          "text": "You've already used it. FastAPI builds the documentation of your API with it. And Pydantic can write it for us."
+        },
+        {
+          "id": "c-constrained",
+          "text": "And the server uses the schema while the model is writing. Tokens that don't fit the form aren't allowed."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why not just ask for JSON?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-ask",
+          "text": "Can't we simply write: give me JSON? Let's do that, with two papers."
+        },
+        {
+          "id": "w-keys",
+          "text": "And we do get JSON. But look at the fields. The first one has authors, and dependencies. The second has a use case, and a comparison."
+        },
+        {
+          "id": "w-code",
+          "text": "Your code can't work with that. It needs to know the names before."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The form at the doctor",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-letter",
+          "text": "Imagine a new patient at the doctor. You could say: write us a letter about yourself. Every letter would be different."
+        },
+        {
+          "id": "a-form",
+          "text": "So they give you a form. Name, date of birth, allergies. Yes or no."
+        },
+        {
+          "id": "a-lie",
+          "text": "Now every answer is in the right place. But the form can't know if you wrote the truth."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "How the form reaches the model",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-model",
+          "text": "It starts with a Pydantic model. You know those from our API."
+        },
+        {
+          "id": "r-schema",
+          "text": "The client turns it into a JSON Schema, and sends it with the messages."
+        },
+        {
+          "id": "r-tokens",
+          "text": "Now the model predicts its next token, as always. But the server looks at the schema first, and removes every token that would break it."
+        },
+        {
+          "id": "r-json",
+          "text": "So what comes back is JSON that fits."
+        },
+        {
+          "id": "r-object",
+          "text": "And Pydantic checks it once more, and gives us an object."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-facts",
       "section": "code",
-      "heading": "TODO",
+      "heading": "The form for a paper",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "f-class",
+          "text": "These are the facts we want from each paper. A title, and a list of authors."
+        },
+        {
+          "id": "f-kind",
+          "text": "The kind can only be one of three words. Literal means: exactly these values, and nothing else."
+        },
+        {
+          "id": "f-lists",
+          "text": "Methods and findings are lists, with at most three entries. The description tells the model what belongs in there."
+        },
+        {
+          "id": "f-null",
+          "text": "And participants is a number, or none. Not every paper has them, so there must be a way to say that."
+        },
+        {
+          "id": "f-schema",
+          "text": "Here's a part of the schema that Pydantic writes. The three words are there, and our description, too."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Ask for an object",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-parse",
+          "text": "The call looks almost the same. But it's parse now, and not create."
+        },
+        {
+          "id": "l-format",
+          "text": "The new line is the response format. We just give it our class."
+        },
+        {
+          "id": "l-max",
+          "text": "Max tokens is still important. An unfinished form is of no use."
+        },
+        {
+          "id": "l-parsed",
+          "text": "And in the end, we don't read the content. We read parsed, and that's a paper facts object. Your editor knows its fields."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Two papers, one form",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-first",
+          "text": "Let's try it with our paper about tokenization. All five authors are there. It's software. And it was built with two other packages."
+        },
+        {
+          "id": "t-null",
+          "text": "Participants is none. There was no study, so there's nothing to say."
+        },
+        {
+          "id": "t-second",
+          "text": "The second text is about a tool called UMAP. The authors aren't mentioned in it, so the list is empty. That's what we want. An honest gap."
+        },
+        {
+          "id": "t-long",
+          "text": "But look at the first finding. We asked for less than twelve words, and it's much longer. A description is only a wish. The type is the rule."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-forced",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: no way to say \"I don't know\"",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "x-forced",
+          "text": "Mistake one is dangerous. In this form, year and participants must be a number."
+        },
+        {
+          "id": "x-invented",
+          "text": "The text mentions neither of them. But the form wants a number, so the model invents one. The year {2023,|twenty twenty-three,} and five participants. Our paper is from {2018.|twenty eighteen.}"
+        },
+        {
+          "id": "x-honest",
+          "text": "With the honest form, a number or none, both are none. So if something can be missing, your type must say so."
+        }
+      ]
+    },
+    {
+      "id": "mistake-truth",
+      "section": "mistakes",
+      "heading": "Mistake 2: valid isn't the same as true",
+      "beats": [
+        {
+          "id": "y-valid",
+          "text": "Mistake two. It fits the schema, so it must be right. No. The schema checks the form, and not the facts."
+        },
+        {
+          "id": "y-rule",
+          "text": "So keep the rule in your prompt: use only what the text says. And check what your code can check."
+        }
+      ]
+    },
+    {
+      "id": "mistake-cut",
+      "section": "mistakes",
+      "heading": "Mistake 3: half a form",
+      "beats": [
+        {
+          "id": "z-cut",
+          "text": "Mistake three. The limit is too low, and the answer ends in the middle of the authors."
+        },
+        {
+          "id": "z-error",
+          "text": "At least it's loud. Parse raises an error, instead of giving us half an object. So catch it, and try again with a higher limit."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. Write a small form with two fields. The name of the software, and its authors."
+        },
+        {
+          "id": "e-weak",
+          "text": "Ask for them with a simple prompt, without our rule. And try it with both texts."
+        },
+        {
+          "id": "e-check",
+          "text": "Then let your code check it. Is every author really in the text?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-check",
+          "text": "Here's mine. The important line is this one. It collects all authors that don't appear in the text."
+        },
+        {
+          "id": "s-out",
+          "text": "The first paper is fine. But for UMAP, the model made up its authors. And our check found it."
+        },
+        {
+          "id": "s-lesson",
+          "text": "It's only one line of code. But it's the difference between a demo, and a product."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "u-one",
+          "text": "Describe the answer with a Pydantic model, and get an object back."
+        },
+        {
+          "id": "u-two",
+          "text": "Allow none, or the model will invent something."
+        },
+        {
+          "id": "u-three",
+          "text": "The schema checks the form. The facts are your job."
+        },
+        {
+          "id": "u-next",
+          "text": "Next, we make it feel fast. We show the answer while it's still being written."
         }
       ]
     }

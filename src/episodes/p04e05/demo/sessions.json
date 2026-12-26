@@ -1,0 +1,109 @@
+{
+  "_setup": [
+    {
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "compare": [
+    {
+      "cmd": "uv run compare.py"
+    }
+  ],
+  "_s1": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "curl": [
+    {
+      "cmd": "curl -N \"localhost:8000/ask?question=What+is+a+token\" | head -12"
+    }
+  ],
+  "end": [
+    {
+      "cmd": "curl -N \"localhost:8000/ask?question=What+is+a+token\" | tail -6"
+    }
+  ],
+  "_s2": [
+    {
+      "stop": "server"
+    },
+    {
+      "start": {
+        "cmd": "env LLM_MODEL=qwen4 uv run fastapi dev broken.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "broken": [
+    {
+      "cmd": "curl -i \"localhost:8000/ask?question=Hi\""
+    }
+  ],
+  "_s3": [
+    {
+      "stop": "server"
+    },
+    {
+      "start": {
+        "cmd": "env LLM_MODEL=qwen4 uv run fastapi dev main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "handled": [
+    {
+      "cmd": "curl \"localhost:8000/ask?question=Hi\""
+    }
+  ],
+  "_s4": [
+    {
+      "stop": "server"
+    },
+    {
+      "cmd": "cp index.html ok.html; sed -i '/\"done\"/d' index.html; echo '[{\"fill\":[\"input\",\"Hi\"]},{\"click\":\"button\"},{\"wait\":28000}]' > steps.json"
+    },
+    {
+      "start": {
+        "cmd": "uv run fastapi dev main.py",
+        "ready": "startup complete"
+      }
+    },
+    {
+      "cmd": "node $COURSE/scripts/browser-shot.mjs http://localhost:8000 shot.png steps.json && mv ok.html index.html"
+    }
+  ],
+  "again": [
+    {
+      "log": "server",
+      "match": "/ask"
+    }
+  ],
+  "_s5": [
+    {
+      "stop": "server"
+    },
+    {
+      "start": {
+        "cmd": "uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl -N \"localhost:8000/ask?question=What+is+a+token\" | tail -6"
+    }
+  ],
+  "_end": [
+    {
+      "stop": "server"
+    }
+  ]
+}

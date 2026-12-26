@@ -1,0 +1,349 @@
+{
+  "id": "p04e05",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Streaming responses",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Two apps get the same answer from the same model. In one, you stare at an empty page for seven seconds. In the other, you start reading right away."
+        },
+        {
+          "id": "i-secret",
+          "text": "The second one isn't faster. It just doesn't wait until the end."
+        },
+        {
+          "id": "i-plan",
+          "text": "That's called streaming, and today we'll build it, from the model to the browser."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-stream",
+          "text": "Streaming means that an answer is sent in pieces, as soon as each piece is ready."
+        },
+        {
+          "id": "c-chunk",
+          "text": "From the model's API, we get chunks. A chunk is a small message, usually with one token in it."
+        },
+        {
+          "id": "c-sse",
+          "text": "Our API sends them to the browser as server-sent events. In short, S S E. That's one HTTP response that stays open, and gets longer and longer."
+        },
+        {
+          "id": "c-event",
+          "text": "Each event has a name, and some data. And between two events, there's an empty line. That's the whole format."
+        }
+      ]
+    },
+    {
+      "id": "race",
+      "section": "why",
+      "heading": "The same seven seconds",
+      "beats": [
+        {
+          "id": "w-start",
+          "text": "Let's watch both, in real time. This is a recording of our model. Go."
+        },
+        {
+          "id": "w-left",
+          "text": "On the left, we wait for the whole answer. On the right, we show each token when it arrives."
+        },
+        {
+          "id": "w-read",
+          "text": "You've been reading for a while now. And on the left, there's still nothing."
+        },
+        {
+          "id": "w-end",
+          "text": "There it is. Both were finished at the same moment. But only one of them felt slow."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The live ticker",
+      "beats": [
+        {
+          "id": "a-report",
+          "text": "Think of a football match. You can read the report, after the match. It's complete, but you have to wait for it."
+        },
+        {
+          "id": "a-ticker",
+          "text": "Or you follow the live ticker. One line for every goal, while the game is still running."
+        },
+        {
+          "id": "a-open",
+          "text": "The page stays open, and the server sends the next line, whenever there's one. That's exactly what we'll do."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The way of a token",
+      "beats": [
+        {
+          "id": "r-ask",
+          "text": "The browser sends a question to FastAPI. One normal GET request."
+        },
+        {
+          "id": "r-model",
+          "text": "FastAPI asks the model, and says: stream, please."
+        },
+        {
+          "id": "r-chunk",
+          "text": "The model writes a token, and sends it at once, as a chunk."
+        },
+        {
+          "id": "r-event",
+          "text": "FastAPI makes an event from it, and passes it on. It doesn't collect anything."
+        },
+        {
+          "id": "r-page",
+          "text": "The page adds it to the text. And this repeats, for every token."
+        },
+        {
+          "id": "r-done",
+          "text": "At the end, our API sends one last event. Done. So the page knows that nothing else will come."
+        }
+      ]
+    },
+    {
+      "id": "code-chunks",
+      "section": "code",
+      "heading": "Chunks in Python",
+      "beats": [
+        {
+          "id": "k-client",
+          "text": "First, just Python. We use the {async|a-sync} client now, because our server must be able to do other things while it waits."
+        },
+        {
+          "id": "k-stream",
+          "text": "Line fourteen is the switch. Stream is true. So we don't get one response, we get a stream of chunks."
+        },
+        {
+          "id": "k-loop",
+          "text": "With {async|a-sync} for, we take one after another. The text is in delta, because it's only what's new."
+        },
+        {
+          "id": "k-print",
+          "text": "And we print it at once, without a new line."
+        },
+        {
+          "id": "k-out",
+          "text": "The first token came after {0.3|zero point three} seconds. The whole answer took almost seven."
+        }
+      ]
+    },
+    {
+      "id": "code-api",
+      "section": "code",
+      "heading": "Events in FastAPI",
+      "beats": [
+        {
+          "id": "f-class",
+          "text": "FastAPI has everything for server-sent events. The response class is called event source response."
+        },
+        {
+          "id": "f-yield",
+          "text": "And our function doesn't return. It uses yield. You know that from generators. Each yield sends one event, and then the function goes on."
+        },
+        {
+          "id": "f-token",
+          "text": "So for each chunk with text in it, we yield an event, called token."
+        },
+        {
+          "id": "f-done",
+          "text": "After the loop, there's the event called done."
+        },
+        {
+          "id": "f-error",
+          "text": "And if something goes wrong, there's an event for that, too. We'll see why in a minute."
+        }
+      ]
+    },
+    {
+      "id": "lines-page",
+      "section": "line-by-line",
+      "heading": "The page",
+      "beats": [
+        {
+          "id": "p-source",
+          "text": "Now the browser. Event source is built in, and it opens the connection to our address."
+        },
+        {
+          "id": "p-token",
+          "text": "For every token event, the page adds the text to the paragraph. The data is JSON, so we parse it first."
+        },
+        {
+          "id": "p-done",
+          "text": "And at the event done, it closes the connection. Remember this line. It's more important than it looks."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "See it live",
+      "beats": [
+        {
+          "id": "t-curl",
+          "text": "Let's look at the events with curl. The capital N means: don't collect anything, show it right away."
+        },
+        {
+          "id": "t-events",
+          "text": "Here they come. Token, and data. One small event after another."
+        },
+        {
+          "id": "t-end",
+          "text": "And at the end, there's a full stop, and then done."
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "section": "terminal",
+      "heading": "In the browser",
+      "beats": [
+        {
+          "id": "b-ask",
+          "text": "And now the page. I ask: what is a token?"
+        },
+        {
+          "id": "b-grow",
+          "text": "And the answer grows, word by word, while the model is still writing."
+        },
+        {
+          "id": "b-paper",
+          "text": "By the way, this answer comes from our paper. It's the first time that our assistant really answers a question."
+        }
+      ]
+    },
+    {
+      "id": "mistake-error",
+      "section": "mistakes",
+      "heading": "Mistake 1: a silent error",
+      "beats": [
+        {
+          "id": "x-status",
+          "text": "Mistake one. What if the model fails? I start the server with a model that doesn't exist, and without our error handling."
+        },
+        {
+          "id": "x-silent",
+          "text": "The status is {200,|two hundred,} and then, nothing. The headers were sent before the error, so the status can't change anymore."
+        },
+        {
+          "id": "x-event",
+          "text": "That's why we catch the error, and send it as an event. Now the page can tell the user what happened."
+        }
+      ]
+    },
+    {
+      "id": "mistake-again",
+      "section": "mistakes",
+      "heading": "Mistake 2: it asks again and again",
+      "beats": [
+        {
+          "id": "y-line",
+          "text": "Mistake two. I've removed the line that closes the connection. Then I asked one question, and waited half a minute."
+        },
+        {
+          "id": "y-log",
+          "text": "Look at the log of the server. One question, but many requests. Event source thinks the connection was lost, so it connects again. And again."
+        },
+        {
+          "id": "y-cost",
+          "text": "And each time, the model writes a new answer. With a hosted model, you'd pay for all of them."
+        }
+      ]
+    },
+    {
+      "id": "mistake-form",
+      "section": "mistakes",
+      "heading": "Mistake 3: streaming everything",
+      "beats": [
+        {
+          "id": "z-form",
+          "text": "Mistake three. Not everything should be streamed. Half a form from the last episode is of no use to anyone."
+        },
+        {
+          "id": "z-rule",
+          "text": "So stream what people read. And wait for what your code reads."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Send one more event, before done. It's called usage, and it says how many tokens the answer had."
+        },
+        {
+          "id": "e-hint",
+          "text": "The model only tells you if you ask for it. The setting is called stream options, with include usage."
+        },
+        {
+          "id": "e-trap",
+          "text": "But be careful. The chunk with the usage has no choices at all."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-option",
+          "text": "Here's mine. This is the setting that asks for the usage."
+        },
+        {
+          "id": "s-chunk",
+          "text": "If a chunk has it, we send our new event. And we only look for text if there are choices."
+        },
+        {
+          "id": "s-out",
+          "text": "And there it is, right before done. {55|Fifty-five} tokens."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "Streaming doesn't make the model faster. It makes the waiting disappear."
+        },
+        {
+          "id": "u-two",
+          "text": "Yield one event per token, and say when you're done."
+        },
+        {
+          "id": "u-three",
+          "text": "Errors must be events, because the status is already sent."
+        },
+        {
+          "id": "u-next",
+          "text": "Our assistant can read, extract, and answer. Next, it learns to act, with tool calling."
+        }
+      ]
+    }
+  ]
+}

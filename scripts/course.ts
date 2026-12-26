@@ -257,6 +257,7 @@ const capture = (id: string) => {
         "no_proxy",
         "SSL_CERT_FILE",
         "NODE_EXTRA_CA_CERTS",
+        "NODE_PATH",
       ].flatMap((name) => (process.env[name] ? [[name, process.env[name]]] : [])),
     ),
     NO_COLOR: "1",
@@ -264,6 +265,8 @@ const capture = (id: string) => {
     // Tools such as uv would otherwise write the name of whoever records the demo into its files.
     GIT_CONFIG_GLOBAL: "/dev/null",
     CURL_HOME: scratch,
+    // For hidden steps that open a page with scripts/browser-shot.mjs.
+    COURSE: ROOT,
   };
   // In a terminal, curl shows no progress for a short answer. Here it would, because its output is recorded.
   writeFileSync(join(scratch, ".curlrc"), "silent\nshow-error\n");

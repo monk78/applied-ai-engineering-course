@@ -1,14 +1,80 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "SOURCES.md": "# Sources\n\nThe files in `papers/` are opening paragraphs of two papers from the Journal of Open Source Software,\nlicensed under CC BY 4.0. Citation keys, links and a list were removed.\n\n- `tokenizers.txt`: Mullen et al. (2018), \"Fast, Consistent Tokenization of Natural Language Text\", https://doi.org/10.21105/joss.00655\n- `umap.txt`: McInnes et al. (2018), \"UMAP: Uniform Manifold Approximation and Projection\", https://doi.org/10.21105/joss.00861\n",
+    "cut_off.py": "from pathlib import Path\n\nfrom openai import LengthFinishReasonError\n\nfrom facts import PaperFacts\nfrom llm import client\nfrom settings import settings\n\ntext = Path(\"papers/tokenizers.txt\").read_text()\n\ntry:\n    client.chat.completions.parse(\n        model=settings.llm_model,\n        messages=[{\"role\": \"user\", \"content\": f\"Extract the facts.\\n\\n{text}\"}],\n        response_format=PaperFacts,\n        max_tokens=30,\n    )\nexcept LengthFinishReasonError as error:\n    print(\"Not finished:\", error.completion.choices[0].message.content)\n",
+    "example.env": "LLM_BASE_URL=http://localhost:11434/v1\nLLM_API_KEY=ollama\nLLM_MODEL=qwen3:4b-instruct\n",
+    "extract.py": "import sys\nfrom pathlib import Path\n\nfrom facts import PaperFacts\nfrom llm import client\nfrom settings import settings\n\nRULES = \"Extract the facts from the paper. Use only what it says.\"\n\n\ndef extract(text: str) -> PaperFacts:\n    completion = client.chat.completions.parse(\n        model=settings.llm_model,\n        messages=[\n            {\"role\": \"system\", \"content\": RULES},\n            {\"role\": \"user\", \"content\": f\"<paper>\\n{text}\\n</paper>\"},\n        ],\n        response_format=PaperFacts,\n        temperature=0,\n        max_tokens=500,\n    )\n    return completion.choices[0].message.parsed\n\n\nif __name__ == \"__main__\":\n    facts = extract(Path(f\"papers/{sys.argv[1]}.txt\").read_text())\n    for field, value in facts:\n        print(f\"{field}: {value}\")\n",
+    "facts.py": "from typing import Literal\n\nfrom pydantic import BaseModel, Field\n\n\nclass PaperFacts(BaseModel):\n    title: str\n    authors: list[str]\n    kind: Literal[\"software\", \"experiment\", \"survey\"]\n    methods: list[str] = Field(max_length=3, description=\"Tools it is built with, by name\")\n    findings: list[str] = Field(max_length=3, description=\"Main claims, under 12 words each\")\n    participants: int | None = Field(description=\"People in the study, null if not given\")\n",
+    "forced.py": "from pathlib import Path\n\nfrom pydantic import BaseModel\n\nfrom llm import client\nfrom settings import settings\n\n\nclass Forced(BaseModel):\n    year: int\n    participants: int\n\n\nclass Honest(BaseModel):\n    year: int | None\n    participants: int | None\n\n\ntext = Path(\"papers/tokenizers.txt\").read_text()\n\nfor shape in [Forced, Honest]:\n    completion = client.chat.completions.parse(\n        model=settings.llm_model,\n        messages=[{\"role\": \"user\", \"content\": f\"Extract the facts.\\n\\n<paper>\\n{text}</paper>\"}],\n        response_format=shape,\n        temperature=0,\n        max_tokens=100,\n    )\n    print(completion.choices[0].message.parsed)\n",
+    "llm.py": "from openai import OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n)\n",
+    "loose.py": "import json\nfrom pathlib import Path\n\nfrom llm import client\nfrom settings import settings\n\nfor name in [\"tokenizers\", \"umap\"]:\n    text = Path(f\"papers/{name}.txt\").read_text()\n    response = client.chat.completions.create(\n        model=settings.llm_model,\n        messages=[{\"role\": \"user\", \"content\": f\"Describe this software as short JSON.\\n\\n{text}\"}],\n        temperature=0,\n    )\n    fields = list(json.loads(response.choices[0].message.content))\n    print(f\"{name}: {fields}\")\n",
+    "papers/tokenizers.txt": "Fast, Consistent Tokenization of Natural Language Text\n\nLincoln A. Mullen, Kenneth Benoit, Os Keyes, Dmitry Selivanov, Jeffrey Arnold\n\nThe tokenizers package for R provides fast, consistent tokenization for natural language text. (The package is available on GitHub and archived on Zenodo.) Each of the tokenizers expects a consistent input and returns a consistent output, so that the tokenizers can be used interchangeably with one another or relied on in other packages. To ensure the correctness of output, the package depends on the stringi package, which implements Unicode support for R. To ensure the speed of tokenization, key components such as the n-gram and skip n-gram tokenizers are written using the Rcpp package. The tokenizers package is part of the rOpenSci project.\n",
+    "papers/umap.txt": "Uniform Manifold Approximation and Projection (UMAP) is a dimension reduction technique that can be used for visualisation similarly to t-SNE, but also for general non-linear dimension reduction. UMAP has a rigorous mathematical foundation, but is simple to use, with a scikit-learn compatible API. UMAP is among the fastest manifold learning implementations available -- significantly faster than most t-SNE implementations. UMAP supports a number of useful features, including the ability to use labels (or partial labels) for supervised (or semi-supervised) dimension reduction, and the ability to transform new unseen data into a pretrained embedding space.\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"openai>=3.76.0\",\n    \"pydantic-settings>=2.14.0\",\n]\n",
+    "settings.py": "from pydantic import SecretStr\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_file=\".env\")\n\n    llm_base_url: str\n    llm_api_key: SecretStr\n    llm_model: str\n\n\nsettings = Settings()\n",
+    "solution.py": "from pathlib import Path\n\nfrom pydantic import BaseModel, Field\n\nfrom llm import client\nfrom settings import settings\n\nQUESTION = \"Give me the name and the authors of this software as JSON.\"\n\n\nclass Credits(BaseModel):\n    software: str\n    authors: list[str] = Field(max_length=5)\n\n\nfor name in [\"tokenizers\", \"umap\"]:\n    text = Path(f\"papers/{name}.txt\").read_text()\n    completion = client.chat.completions.parse(\n        model=settings.llm_model,\n        messages=[{\"role\": \"user\", \"content\": f\"{QUESTION}\\n\\n{text}\"}],\n        response_format=Credits,\n        temperature=0,\n        max_tokens=200,\n    )\n    credits = completion.choices[0].message.parsed\n    invented = [author for author in credits.authors if author not in text]\n    print(credits.software, \"is ok\" if not invented else f\"has invented authors: {invented}\")\n"
   },
   "sessions": {
-    "run": [
+    "loose": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
+        "input": "uv run loose.py",
+        "output": "tokenizers: ['name', 'description', 'authors', 'features', 'dependencies', 'availability']\numap: ['name', 'type', 'use_case', 'comparison', 'api', 'features', 'foundation']\n",
+        "exitCode": 0
+      }
+    ],
+    "schema": [
+      {
+        "kind": "shell",
+        "input": "uv run python -c \"import json, facts; print(json.dumps(facts.PaperFacts.model_json_schema()))\" > schema.json",
         "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "jq -c '.properties | .kind, .participants' schema.json",
+        "output": "{\"enum\":[\"software\",\"experiment\",\"survey\"],\"title\":\"Kind\",\"type\":\"string\"}\n{\"anyOf\":[{\"type\":\"integer\"},{\"type\":\"null\"}],\"description\":\"People in the study, null if not given\",\"title\":\"Participants\"}\n",
+        "exitCode": 0
+      }
+    ],
+    "extract": [
+      {
+        "kind": "shell",
+        "input": "uv run extract.py tokenizers",
+        "output": "title: Fast, Consistent Tokenization of Natural Language Text\nauthors: ['Lincoln A. Mullen', 'Kenneth Benoit', 'Os Keyes', 'Dmitry Selivanov', 'Jeffrey Arnold']\nkind: software\nmethods: ['The package depends on the stringi package for Unicode support in R.', 'Key components such as the n-gram and skip n-gram tokenizers are written using the Rcpp package to ensure speed of tokenization.']\nfindings: ['The tokenizers package for R provides fast, consistent tokenization for natural language text.', 'The package is available on GitHub and archived on Zenodo.', 'Each tokenizer expects a consistent input and returns a consistent output, allowing them to be used interchangeably or relied upon in other packages.']\nparticipants: None\n",
+        "exitCode": 0
+      }
+    ],
+    "umap": [
+      {
+        "kind": "shell",
+        "input": "uv run extract.py umap",
+        "output": "title: Uniform Manifold Approximation and Projection (UMAP)\nauthors: []\nkind: software\nmethods: ['dimension reduction', 'visualisation', 'non-linear dimension reduction']\nfindings: ['Uniform Manifold Approximation and Projection (UMAP) is a dimension reduction technique that can be used for visualisation similarly to t-SNE, but also for general non-linear dimension reduction.', 'UMAP has a rigorous mathematical foundation.', 'UMAP is simple to use, with a scikit-learn compatible API.']\nparticipants: None\n",
+        "exitCode": 0
+      }
+    ],
+    "forced": [
+      {
+        "kind": "shell",
+        "input": "uv run forced.py",
+        "output": "year=2023 participants=5\nyear=None participants=None\n",
+        "exitCode": 0
+      }
+    ],
+    "cut": [
+      {
+        "kind": "shell",
+        "input": "uv run cut_off.py",
+        "output": "Not finished: {\n  \"authors\": [\n    \"Lincoln A. Mullen\",\n    \"Kenneth Benoit\",\n    \"Os Keyes\",\n   \n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py",
+        "output": "tokenizers is ok\nUMAP has invented authors: ['L. J. van der Maaten', 'A. M. van der Maaten']\n",
         "exitCode": 0
       }
     ]

@@ -1,7 +1,48 @@
 {
-  "run": [
+  "_setup": [
     {
-      "cmd": "python3 main.py"
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "loose": [
+    {
+      "cmd": "uv run loose.py"
+    }
+  ],
+  "schema": [
+    {
+      "cmd": "uv run python -c \"import json, facts; print(json.dumps(facts.PaperFacts.model_json_schema()))\" > schema.json"
+    },
+    {
+      "cmd": "jq -c '.properties | .kind, .participants' schema.json"
+    }
+  ],
+  "extract": [
+    {
+      "cmd": "uv run extract.py tokenizers"
+    }
+  ],
+  "umap": [
+    {
+      "cmd": "uv run extract.py umap"
+    }
+  ],
+  "forced": [
+    {
+      "cmd": "uv run forced.py"
+    }
+  ],
+  "cut": [
+    {
+      "cmd": "uv run cut_off.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
     }
   ]
 }

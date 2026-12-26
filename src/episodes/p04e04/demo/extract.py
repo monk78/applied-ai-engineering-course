@@ -17,10 +17,12 @@ def extract(text: str) -> PaperFacts:
         ],
         response_format=PaperFacts,
         temperature=0,
+        max_tokens=500,
     )
     return completion.choices[0].message.parsed
 
 
 if __name__ == "__main__":
     facts = extract(Path(f"papers/{sys.argv[1]}.txt").read_text())
-    print(facts.model_dump_json(indent=2))
+    for field, value in facts:
+        print(f"{field}: {value}")

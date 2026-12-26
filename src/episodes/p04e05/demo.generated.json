@@ -1,0 +1,73 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "broken.py": "from collections.abc import AsyncIterable\nfrom pathlib import Path\n\nfrom fastapi import FastAPI\nfrom fastapi.responses import FileResponse\nfrom fastapi.sse import EventSourceResponse, ServerSentEvent\n\nfrom llm import client\nfrom settings import settings\n\napp = FastAPI()\nPAPER = Path(\"paper.txt\").read_text()\nRULES = f\"Answer in one or two sentences. Use only this text:\\n\\n{PAPER}\"\n\n\n@app.get(\"/\")\ndef page() -> FileResponse:\n    return FileResponse(\"index.html\")\n\n\n@app.get(\"/ask\", response_class=EventSourceResponse)\nasync def ask(question: str) -> AsyncIterable[ServerSentEvent]:\n    stream = await client.chat.completions.create(\n        model=settings.llm_model,\n        messages=[\n            {\"role\": \"system\", \"content\": RULES},\n            {\"role\": \"user\", \"content\": question},\n        ],\n        stream=True,\n    )\n    async for chunk in stream:\n        if text := chunk.choices[0].delta.content:\n            yield ServerSentEvent(event=\"token\", data=text)\n    yield ServerSentEvent(event=\"done\", data=\"\")\n",
+    "compare.py": "import asyncio\nfrom time import perf_counter\n\nfrom llm import client\nfrom settings import settings\n\n\nasync def main() -> None:\n    start = perf_counter()\n    first = None\n    stream = await client.chat.completions.create(\n        model=settings.llm_model,\n        messages=[{\"role\": \"user\", \"content\": \"Why do libraries exist? Two sentences.\"}],\n        stream=True,\n    )\n    async for chunk in stream:\n        text = chunk.choices[0].delta.content or \"\"\n        first = first or perf_counter() - start\n        print(text, end=\"\", flush=True)\n    print(f\"\\n\\nFirst token: {first:.1f} s\")\n    print(f\"Finished:    {perf_counter() - start:.1f} s\")\n\n\nasyncio.run(main())\n",
+    "example.env": "LLM_BASE_URL=http://localhost:11434/v1\nLLM_API_KEY=ollama\nLLM_MODEL=qwen3:4b-instruct\n",
+    "index.html": "<!doctype html>\n<meta charset=\"utf-8\" />\n<title>Research Assistant</title>\n<style>\n  body { font: 28px system-ui; margin: 60px; background: #0e1015; color: #eceef3; }\n  input, button { font: inherit; padding: 14px 20px; border-radius: 10px; border: 1px solid #2f3546; }\n  input { width: 640px; background: #151821; color: inherit; }\n  button { background: #6aa5ff; color: #07080b; }\n  #answer { max-width: 1000px; line-height: 1.6; margin-top: 40px; }\n</style>\n\n<h1>Ask the paper</h1>\n<form>\n  <input name=\"question\" placeholder=\"Your question\" />\n  <button>Ask</button>\n</form>\n<p id=\"answer\"></p>\n\n<script>\n  const form = document.querySelector(\"form\");\n  const answer = document.querySelector(\"#answer\");\n\n  form.onsubmit = (event) => {\n    event.preventDefault();\n    answer.textContent = \"\";\n    const question = encodeURIComponent(form.question.value);\n    const source = new EventSource(`/ask?question=${question}`);\n    source.addEventListener(\"token\", (e) => {\n      answer.textContent += JSON.parse(e.data);\n    });\n    source.addEventListener(\"done\", () => source.close());\n    source.addEventListener(\"failed\", (e) => {\n      answer.textContent += ` [${JSON.parse(e.data)}]`;\n      source.close();\n    });\n  };\n</script>\n",
+    "llm.py": "from openai import AsyncOpenAI\n\nfrom settings import settings\n\nclient = AsyncOpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n)\n",
+    "main.py": "from collections.abc import AsyncIterable\nfrom pathlib import Path\n\nfrom fastapi import FastAPI\nfrom fastapi.responses import FileResponse\nfrom fastapi.sse import EventSourceResponse, ServerSentEvent\nfrom openai import APIError\n\nfrom llm import client\nfrom settings import settings\n\napp = FastAPI()\nPAPER = Path(\"paper.txt\").read_text()\nRULES = f\"Answer in one or two sentences. Use only this text:\\n\\n{PAPER}\"\n\n\n@app.get(\"/\")\ndef page() -> FileResponse:\n    return FileResponse(\"index.html\")\n\n\n@app.get(\"/ask\", response_class=EventSourceResponse)\nasync def ask(question: str) -> AsyncIterable[ServerSentEvent]:\n    try:\n        stream = await client.chat.completions.create(\n            model=settings.llm_model,\n            messages=[\n                {\"role\": \"system\", \"content\": RULES},\n                {\"role\": \"user\", \"content\": question},\n            ],\n            stream=True,\n        )\n        async for chunk in stream:\n            if text := chunk.choices[0].delta.content:\n                yield ServerSentEvent(event=\"token\", data=text)\n        yield ServerSentEvent(event=\"done\", data=\"\")\n    except APIError:\n        yield ServerSentEvent(event=\"failed\", data=\"The model stopped. Please try again.\")\n",
+    "paper.txt": "Computational text analysis usually proceeds according to a series of well-defined steps. After importing texts, the usual next step is to turn the human-readable text into machine-readable tokens. Tokens are defined as segments of a text identified as meaningful units for the purpose of analyzing the text. They may consist of individual words or of larger or smaller segments, such as word sequences, word subsequences, paragraphs, sentences, or lines. Tokenization is the process of splitting the text into these smaller pieces, and it often involves preprocessing the text to remove punctuation and transform all tokens into lowercase. Decisions made during tokenization have a significant effect on subsequent analysis. Especially for large corpora, tokenization can be computationally expensive, and tokenization is highly language dependent. Efficiency and correctness are therefore paramount concerns for tokenization.\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"fastapi[standard]>=0.139.0\",\n    \"openai>=3.76.0\",\n    \"pydantic-settings>=2.14.0\",\n]\n",
+    "settings.py": "from pydantic import SecretStr\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_file=\".env\")\n\n    llm_base_url: str\n    llm_api_key: SecretStr\n    llm_model: str\n\n\nsettings = Settings()\n",
+    "solution.py": "from collections.abc import AsyncIterable\nfrom pathlib import Path\n\nfrom fastapi import FastAPI\nfrom fastapi.responses import FileResponse\nfrom fastapi.sse import EventSourceResponse, ServerSentEvent\nfrom openai import APIError\n\nfrom llm import client\nfrom settings import settings\n\napp = FastAPI()\nPAPER = Path(\"paper.txt\").read_text()\nRULES = f\"Answer in one or two sentences. Use only this text:\\n\\n{PAPER}\"\n\n\n@app.get(\"/\")\ndef page() -> FileResponse:\n    return FileResponse(\"index.html\")\n\n\n@app.get(\"/ask\", response_class=EventSourceResponse)\nasync def ask(question: str) -> AsyncIterable[ServerSentEvent]:\n    try:\n        stream = await client.chat.completions.create(\n            model=settings.llm_model,\n            messages=[\n                {\"role\": \"system\", \"content\": RULES},\n                {\"role\": \"user\", \"content\": question},\n            ],\n            stream=True,\n            stream_options={\"include_usage\": True},\n        )\n        async for chunk in stream:\n            if chunk.usage:\n                yield ServerSentEvent(event=\"usage\", data=chunk.usage.completion_tokens)\n            if chunk.choices and (text := chunk.choices[0].delta.content):\n                yield ServerSentEvent(event=\"token\", data=text)\n        yield ServerSentEvent(event=\"done\", data=\"\")\n    except APIError:\n        yield ServerSentEvent(event=\"failed\", data=\"The model stopped. Please try again.\")\n"
+  },
+  "sessions": {
+    "compare": [
+      {
+        "kind": "shell",
+        "input": "uv run compare.py",
+        "output": "Libraries exist to provide free access to knowledge, resources, and information for all members of the community. They promote literacy, education, and lifelong learning, supporting intellectual growth and equitable access to information.\n\nFirst token: 0.3 s\nFinished:    6.9 s\n",
+        "exitCode": 0
+      }
+    ],
+    "curl": [
+      {
+        "kind": "shell",
+        "input": "curl -N \"localhost:8000/ask?question=What+is+a+token\" | head -12",
+        "output": "event: token\ndata: \"A\"\n\nevent: token\ndata: \" token\"\n\nevent: token\ndata: \" is\"\n\nevent: token\ndata: \" a\"\n\n",
+        "exitCode": 0
+      }
+    ],
+    "end": [
+      {
+        "kind": "shell",
+        "input": "curl -N \"localhost:8000/ask?question=What+is+a+token\" | tail -6",
+        "output": "event: token\ndata: \".\"\n\nevent: done\ndata: \"\"\n\n",
+        "exitCode": 0
+      }
+    ],
+    "broken": [
+      {
+        "kind": "shell",
+        "input": "curl -i \"localhost:8000/ask?question=Hi\"",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 18:07:07 GMT\r\nserver: uvicorn\r\ncontent-type: text/event-stream; charset=utf-8\r\ncache-control: no-cache\r\nx-accel-buffering: no\r\ntransfer-encoding: chunked\r\n\r\n",
+        "exitCode": 0
+      }
+    ],
+    "handled": [
+      {
+        "kind": "shell",
+        "input": "curl \"localhost:8000/ask?question=Hi\"",
+        "output": "event: failed\ndata: \"The model stopped. Please try again.\"\n\n",
+        "exitCode": 0
+      }
+    ],
+    "again": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "curl -N \"localhost:8000/ask?question=What+is+a+token\" | tail -6",
+        "output": "event: usage\ndata: 55\n\nevent: done\ndata: \"\"\n\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}
