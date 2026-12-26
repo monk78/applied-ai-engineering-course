@@ -10,7 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -36,6 +36,8 @@ const SPEED = Number(process.env.COURSE_SPEED ?? 1);
 const TARGET_LUFS = -16;
 /** What the recorded paths look like on screen, instead of this machine's folders. */
 const SHOWN_DIR = "/home/you/assistant";
+/** The interpreter of this machine, as a viewer would see it on theirs. */
+const shownHome = (text: string) => text.replaceAll(homedir(), "/home/you");
 
 const dir = (id: string) => join(EPISODES, id);
 const read = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
@@ -227,7 +229,7 @@ const capture = (id: string) => {
     // Tools such as uv would otherwise write the name of whoever records the demo into its files.
     GIT_CONFIG_GLOBAL: "/dev/null",
   };
-  const clean = (s: string) => s.replaceAll(demoDir, SHOWN_DIR);
+  const clean = (s: string) => shownHome(s.replaceAll(demoDir, SHOWN_DIR));
   const plan = read(join(demoDir, "sessions.json")) as Record<string, { cmd?: string; repl?: string[] }[]>;
   rmSync(join(demoDir, "sessions.json"));
   const sessions: Demo["sessions"] = {};

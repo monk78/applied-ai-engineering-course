@@ -172,19 +172,19 @@
       "beats": [
         {
           "id": "l13",
-          "text": "Line thirteen reads: a list of chunks. The square brackets say what is inside the list. This is called a generic type. List works for anything, and here you say for what."
+          "text": "Line fourteen reads: a list of chunks. The square brackets say what is inside the list. This is called a generic type. List works for anything, and here you say for what."
         },
         {
           "id": "l15",
-          "text": "Line fifteen is a method. Self needs no hint. The type of self is always the class."
+          "text": "Line sixteen is a method. Self needs no hint. The type of self is always the class."
         },
         {
           "id": "l20",
-          "text": "Line twenty has everything together. A list of papers, a text, and as a result, a paper or None."
+          "text": "Line twenty-one has everything together. A list of papers, a text, and as a result, a paper or None."
         },
         {
           "id": "l25",
-          "text": "And line twenty-five gives back None, openly. Without it, the function would return None as well, but silently. Now everybody can see that it is on purpose."
+          "text": "And line twenty-six gives back None, openly. Without it, the function would return None as well, but silently. Now everybody can see that it is on purpose."
         }
       ]
     },

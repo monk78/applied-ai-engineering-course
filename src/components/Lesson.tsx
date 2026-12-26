@@ -29,7 +29,7 @@ export type LineNote = {
 export const Walkthrough = ({
   filename,
   notes,
-  fontSize = 29,
+  fontSize: wanted,
   from = 1,
   to,
   code,
@@ -44,10 +44,19 @@ export const Walkthrough = ({
   to?: number;
 }) => {
   const { at, file, scene } = useCues();
+  const shown = part((code ?? file(filename)).trimEnd(), from, to);
+  const lines = shown.split("\n");
+  const fontSize =
+    wanted ??
+    Math.min(
+      31,
+      Math.floor((H - 60 - 102) / lines.length / 1.62),
+      Math.floor((1060 - 110) / Math.max(...lines.map((line) => line.length)) / 0.6),
+    );
   return (
     <div style={{ display: "flex", gap: 60 }}>
       <CodeBlock
-        code={part(code ?? file(filename), from, to)}
+        code={shown}
         firstLine={from}
         filename={filename}
         fontSize={fontSize}
@@ -258,10 +267,7 @@ export const SolutionRun = ({
   fontSize = 27,
   codeWidth = 1000,
   terminalFontSize = 24,
-  moreRunsAt = [],
 }: {
-  /** When the second and later commands of the session are typed. */
-  moreRunsAt?: number[];
   filename: string;
   /** Lit lines, by line number of the file. */
   focus: FocusStep[];
@@ -296,7 +302,6 @@ export const SolutionRun = ({
             outputAt:
               outputAt === undefined ? undefined : Math.max(outputAt, typedBy({ run, typeAt: runAt })),
           },
-          ...moreRunsAt.map((typeAt, i) => ({ run: session(sessionName)[i + 1]!, typeAt })),
         ]}
       />
     </div>

@@ -1,0 +1,63 @@
+{
+  "_setup": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "values": [
+    {
+      "repl": [
+        "from values import shout, twice, add_star",
+        "greet = shout",
+        "greet(\"adam\")",
+        "twice(add_star, \"adam\")"
+      ]
+    }
+  ],
+  "closure": [
+    {
+      "repl": [
+        "from counter import make_multiplier",
+        "double = make_multiplier(2)",
+        "triple = make_multiplier(3)",
+        "double(15)",
+        "triple(15)"
+      ]
+    }
+  ],
+  "by-hand": [
+    {
+      "cmd": "uv run by_hand.py"
+    }
+  ],
+  "run": [
+    {
+      "cmd": "uv run fetch.py"
+    }
+  ],
+  "slow": [
+    {
+      "cmd": "uv run slow.py"
+    }
+  ],
+  "no-result": [
+    {
+      "cmd": "uv run no_result.py"
+    }
+  ],
+  "no-wraps": [
+    {
+      "cmd": "uv run no_wraps.py"
+    }
+  ],
+  "called": [
+    {
+      "cmd": "uv run called.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run retry.py"
+    }
+  ]
+}

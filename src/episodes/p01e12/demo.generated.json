@@ -1,0 +1,107 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "blocking.py": "import asyncio\nfrom time import perf_counter, sleep\n\n\nasync def fetch(title):\n    sleep(1)\n\n\nasync def main():\n    async with asyncio.TaskGroup() as group:\n        for title in [\"Adam\", \"BERT\", \"GPT\"]:\n            group.create_task(fetch(title))\n\n\nstart = perf_counter()\nasyncio.run(main())\nprint(f\"{perf_counter() - start:.1f} s\")\n",
+    "download.py": "import asyncio\n\n\nasync def fetch(title):\n    print(\"start\", title)\n    await asyncio.sleep(1)\n    print(\"done \", title)\n    return f\"{title}.pdf\"\n",
+    "in_a_row.py": "import asyncio\nfrom time import perf_counter\n\nfrom download import fetch\n\n\nasync def main():\n    for title in [\"Adam\", \"BERT\", \"GPT\"]:\n        await fetch(title)\n\n\nstart = perf_counter()\nasyncio.run(main())\nprint(f\"{perf_counter() - start:.1f} s\")\n",
+    "library.py": "import asyncio\nfrom time import perf_counter\n\nfrom research_assistant.fetching import fetch_all\n\ntitles = [\"Adam\", \"BERT\", \"GPT\", \"LoRA\", \"ReAct\", \"RAG\"]\n\nfor limit in [1, 3, 6]:\n    start = perf_counter()\n    files = asyncio.run(fetch_all(titles, limit))\n    print(limit, \"at a time:\", f\"{perf_counter() - start:.1f} s\")\n\nprint(files)\n",
+    "no_await.py": "import asyncio\n\nfrom download import fetch\n\n\nasync def main():\n    file = fetch(\"Adam\")\n    print(file)\n\n\nasyncio.run(main())\n",
+    "one_by_one.py": "from time import perf_counter, sleep\n\n\ndef fetch(title):\n    print(\"start\", title)\n    sleep(1)\n    print(\"done \", title)\n\n\nstart = perf_counter()\nfor title in [\"Adam\", \"BERT\", \"GPT\"]:\n    fetch(title)\nprint(f\"{perf_counter() - start:.1f} s\")\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"rich>=15.0.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/fetching.py": "import asyncio\n\n\nasync def fetch(title: str) -> str:\n    \"\"\"Stands in for a real download, which comes later.\"\"\"\n    await asyncio.sleep(0.5)\n    return f\"{title}.pdf\"\n\n\nasync def fetch_all(titles: list[str], limit: int = 3) -> list[str]:\n    \"\"\"Fetch many papers, but only a few at the same time.\"\"\"\n    gate = asyncio.Semaphore(limit)\n\n    async def fetch_one(title: str) -> str:\n        async with gate:\n            return await fetch(title)\n\n    async with asyncio.TaskGroup() as group:\n        tasks = [group.create_task(fetch_one(title)) for title in titles]\n    return [task.result() for task in tasks]\n",
+    "src/research_assistant/py.typed": "",
+    "timeout.py": "import asyncio\n\n\nasync def fetch(title, seconds):\n    await asyncio.sleep(seconds)\n    return f\"{title}.pdf\"\n\n\nasync def fetch_or_skip(title, seconds):\n    try:\n        async with asyncio.timeout(1):\n            return await fetch(title, seconds)\n    except TimeoutError:\n        return f\"{title}: too slow\"\n\n\nasync def main():\n    async with asyncio.TaskGroup() as group:\n        fast = group.create_task(fetch_or_skip(\"Adam\", 0.3))\n        slow = group.create_task(fetch_or_skip(\"BERT\", 5))\n    print(fast.result())\n    print(slow.result())\n\n\nasyncio.run(main())\n",
+    "together.py": "import asyncio\nfrom time import perf_counter\n\nfrom download import fetch\n\n\nasync def main():\n    async with asyncio.TaskGroup() as group:\n        for title in [\"Adam\", \"BERT\", \"GPT\"]:\n            group.create_task(fetch(title))\n\n\nstart = perf_counter()\nasyncio.run(main())\nprint(f\"{perf_counter() - start:.1f} s\")\n"
+  },
+  "sessions": {
+    "one-by-one": [
+      {
+        "kind": "shell",
+        "input": "uv run one_by_one.py",
+        "output": "start Adam\ndone  Adam\nstart BERT\ndone  BERT\nstart GPT\ndone  GPT\n3.0 s\n",
+        "exitCode": 0
+      }
+    ],
+    "coroutine": [
+      {
+        "kind": "repl",
+        "input": "import asyncio",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "from download import fetch",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "job = fetch(\"Adam\")",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "job",
+        "output": "<coroutine object fetch at 0x7f289919d630>",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "asyncio.run(job)",
+        "output": "start Adam\ndone  Adam\n'Adam.pdf'",
+        "exitCode": 0
+      }
+    ],
+    "together": [
+      {
+        "kind": "shell",
+        "input": "uv run together.py",
+        "output": "start Adam\nstart BERT\nstart GPT\ndone  Adam\ndone  BERT\ndone  GPT\n1.0 s\n",
+        "exitCode": 0
+      }
+    ],
+    "library": [
+      {
+        "kind": "shell",
+        "input": "uv run library.py",
+        "output": "1 at a time: 3.0 s\n3 at a time: 1.0 s\n6 at a time: 0.5 s\n['Adam.pdf', 'BERT.pdf', 'GPT.pdf', 'LoRA.pdf', 'ReAct.pdf', 'RAG.pdf']\n",
+        "exitCode": 0
+      }
+    ],
+    "no-await": [
+      {
+        "kind": "shell",
+        "input": "uv run no_await.py",
+        "output": "/home/you/.local/share/uv/python/cpython-3.14.6-linux-x86_64-gnu/lib/python3.14/asyncio/events.py:94: RuntimeWarning: coroutine 'fetch' was never awaited\n  self._context.run(self._callback, *self._args)\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback\n<coroutine object fetch at 0x7f2ce9175560>\n",
+        "exitCode": 0
+      }
+    ],
+    "blocking": [
+      {
+        "kind": "shell",
+        "input": "uv run blocking.py",
+        "output": "3.0 s\n",
+        "exitCode": 0
+      }
+    ],
+    "in-a-row": [
+      {
+        "kind": "shell",
+        "input": "uv run in_a_row.py",
+        "output": "start Adam\ndone  Adam\nstart BERT\ndone  BERT\nstart GPT\ndone  GPT\n3.0 s\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run timeout.py",
+        "output": "Adam.pdf\nBERT: too slow\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

@@ -14,12 +14,7 @@
   ],
   "dataclass": [
     {
-      "repl": [
-        "from paper import Paper",
-        "adam = Paper(\"Adam\", 15)",
-        "adam",
-        "adam == Paper(\"Adam\", 15)"
-      ]
+      "repl": ["from paper import Paper", "adam = Paper(\"Adam\", 15)", "adam", "adam == Paper(\"Adam\", 15)"]
     }
   ],
   "survey": [{ "cmd": "uv run survey.py" }],

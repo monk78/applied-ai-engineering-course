@@ -1,0 +1,322 @@
+{
+  "id": "p01e11",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Decorators",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "You want to know which functions in your program are slow. So you add a start time to one of them, and an end time, and a print. And then to the next one. And the next. After ten functions, you can hardly see what they do."
+        },
+        {
+          "id": "intro-goal",
+          "text": "There is a better way: one line above each function, with an at sign. That is a decorator. Today you will read them, write them, and see that there is no magic inside."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three small steps",
+      "beats": [
+        {
+          "id": "c-value",
+          "text": "To get there, we need three small steps. The first one: a function is a value, like a number or a text. You can give it another name, and you can hand it to another function."
+        },
+        {
+          "id": "c-closure",
+          "text": "The second one: a function can create a new function, and return it. The new one remembers the values from the place where it was made. That is called a closure."
+        },
+        {
+          "id": "c-decorator",
+          "text": "And the third one: a decorator takes a function, and gives you back an improved version. The at sign is only a short way to write that."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Work that belongs everywhere",
+      "beats": [
+        {
+          "id": "w-cross",
+          "text": "Some work has nothing to do with the purpose of a function, but you need it in many places. Measuring time. Writing a log. Trying again, when the network fails. Checking who is logged in."
+        },
+        {
+          "id": "w-frameworks",
+          "text": "With decorators, you write it once, and attach it where you need it. That is why frameworks love them. In FastAPI, one line with an at sign will turn a function into a web address. After today, you will know how that is possible."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The gift wrap",
+      "beats": [
+        {
+          "id": "a-wrap",
+          "text": "Think of a present. You put it into a box, with paper and a ribbon. The present inside has not changed at all."
+        },
+        {
+          "id": "a-outside",
+          "text": "But whoever receives it touches the box first. The box can do something before you reach the present, and something after. It can play a song, or measure how long you need to open it."
+        },
+        {
+          "id": "a-same",
+          "text": "And it still works like a present. You can give it to somebody, just like before. A good decorator is the same: from outside, the function looks and behaves like the original."
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "section": "architecture",
+      "heading": "What happens during a call",
+      "beats": [
+        {
+          "id": "o-call",
+          "text": "Let's follow one call. Our program calls download. But that name now belongs to the wrapper."
+        },
+        {
+          "id": "o-before",
+          "text": "The wrapper looks at the clock. Then it calls the original function, which it remembers."
+        },
+        {
+          "id": "o-after",
+          "text": "The original does its work, and returns the pages. The wrapper looks at the clock again, and prints the time."
+        },
+        {
+          "id": "o-back",
+          "text": "Finally, it hands the result back to our program. Which never noticed that somebody stood in between."
+        }
+      ]
+    },
+    {
+      "id": "values",
+      "section": "code",
+      "heading": "Step one: functions are values",
+      "beats": [
+        {
+          "id": "v-name",
+          "text": "First, in the {REPL.|repple.} Without parentheses, we don't call shout. We only talk about it. Now greet is a second name for the same function."
+        },
+        {
+          "id": "v-pass",
+          "text": "And here is a function that takes another function. Twice calls whatever we give it, two times. So adam gets two stars."
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "section": "code",
+      "heading": "Step two: functions that remember",
+      "beats": [
+        {
+          "id": "k-make",
+          "text": "Step two. Make multiplier contains another function, and returns it. Again without parentheses, because we want the function itself, not its result."
+        },
+        {
+          "id": "k-remember",
+          "text": "We make two of them. One remembers the factor two, the other one remembers three. Make multiplier has finished long ago, but its values live on, inside the functions that it created."
+        }
+      ]
+    },
+    {
+      "id": "hand",
+      "section": "code",
+      "heading": "Step three: a decorator by hand",
+      "beats": [
+        {
+          "id": "h-timed",
+          "text": "Now we put it together. Timed takes a function. Inside, it creates a wrapper, which looks at the clock, calls the original, prints the time, and returns the result."
+        },
+        {
+          "id": "h-replace",
+          "text": "And this line does the trick. We give download to timed, and store what comes back under the same name. From now on, download means the wrapper."
+        },
+        {
+          "id": "h-run",
+          "text": "We run it. Half a second, and then the result. The function itself was never touched."
+        },
+        {
+          "id": "h-at",
+          "text": "And that is all that the at sign does. These two versions mean exactly the same."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l08",
+          "text": "The version for our assistant is a little more careful. Line eight, wraps, copies the name and the description of the original to the wrapper. Otherwise, every function would be called wrapper."
+        },
+        {
+          "id": "l09",
+          "text": "Line nine accepts everything. Args, with one star, collects all arguments by position. {Kwargs,|Keyword args,} with two stars, collects all arguments with a name. So our decorator fits any function."
+        },
+        {
+          "id": "l11",
+          "text": "Line eleven passes them all on, just as they came. And it keeps the result."
+        },
+        {
+          "id": "l14",
+          "text": "Line fourteen returns that result. This is the line that people forget."
+        },
+        {
+          "id": "l16",
+          "text": "And line sixteen returns the wrapper itself. No parentheses."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-code",
+          "text": "Here is a function that pretends to download a paper. One line above it, and it is measured. We call it once with one argument, and once with a second one, by name."
+        },
+        {
+          "id": "t-run",
+          "text": "Both calls work, and both are measured. Zero point two seconds, and zero point six."
+        }
+      ]
+    },
+    {
+      "id": "argument",
+      "section": "terminal",
+      "heading": "A decorator with a setting",
+      "beats": [
+        {
+          "id": "g-need",
+          "text": "You will often see decorators with parentheses. This one should only speak up when a call is slower than a limit."
+        },
+        {
+          "id": "g-layer",
+          "text": "For that, we need one more layer. Slower than takes the limit, and returns a decorator. And that decorator takes the function. Read it from the outside to the inside: setting, function, call."
+        },
+        {
+          "id": "g-run",
+          "text": "The first call is fast, so nothing happens. The second one takes zero point eight seconds, and is reported. You don't have to write these every day. But you should be able to read them."
+        }
+      ]
+    },
+    {
+      "id": "mistake-result",
+      "section": "mistakes",
+      "heading": "Mistake 1: losing the result",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, the wrapper calls the function, but doesn't return anything."
+        },
+        {
+          "id": "m1-error",
+          "text": "So the pages are lost, and we get None. Always return what the original returned."
+        }
+      ]
+    },
+    {
+      "id": "mistake-wraps",
+      "section": "mistakes",
+      "heading": "Mistake 2: forgetting wraps",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, a decorator without wraps. Everything works. But ask the function for its name."
+        },
+        {
+          "id": "m2-error",
+          "text": "It says wrapper, and the description is gone. In a log with fifty functions, all of them would be called wrapper. Some frameworks even stop with an error."
+        }
+      ]
+    },
+    {
+      "id": "mistake-called",
+      "section": "mistakes",
+      "heading": "Mistake 3: calling too early",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, parentheses in the wrong place. We want to decorate save, but we write save with parentheses. So save runs first, and we decorate its result."
+        },
+        {
+          "id": "m3-error",
+          "text": "And the result is None. When we call it, Python says, None is not callable. Whenever you see that message, look for parentheses that shouldn't be there."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. The network fails sometimes. Write a decorator called retry."
+        },
+        {
+          "id": "e-second",
+          "text": "If the function raises a connection error, it tries again. Three attempts in total."
+        },
+        {
+          "id": "e-third",
+          "text": "And if the third one fails as well, it raises an error itself."
+        },
+        {
+          "id": "e-pause",
+          "text": "You will need a loop, and a try block. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. The loop counts to three. If the call works, return leaves the loop, and the wrapper. If it fails, we print a message, and the loop goes on. And after the loop, we give up, loudly."
+        },
+        {
+          "id": "z-run",
+          "text": "To test it, we prepared two failures, and then an answer. Two attempts fail, the third one brings our pages. In phase four, we will use this for language models, which are busy quite often."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. Functions are values. Without parentheses, you talk about them. With parentheses, you call them."
+        },
+        {
+          "id": "sum-2",
+          "text": "A closure remembers the values from the place where it was made."
+        },
+        {
+          "id": "sum-3",
+          "text": "A decorator takes a function, and returns a new one, which usually calls the original."
+        },
+        {
+          "id": "sum-4",
+          "text": "Use wraps, pass all arguments on, and return the result."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we download many papers at the same time, with {async|a-sync} and await. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

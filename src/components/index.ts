@@ -1,6 +1,7 @@
 export * from "./Backdrop";
 export * from "./Chrome";
 export * from "./CodeBlock";
+export * from "./Demo";
 export * from "./Diagram";
 export * from "./Episode";
 export * from "./Icon";

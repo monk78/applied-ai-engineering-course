@@ -1,0 +1,299 @@
+{
+  "id": "p01e12",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Async and await",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Our assistant has to download three papers. Each one takes a second. So we wait one second, and one more, and one more. Three seconds, and almost all of that time, the computer does nothing at all."
+        },
+        {
+          "id": "intro-goal",
+          "text": "In this episode, you will do all three at the same time. You will learn what {async|a-sync} and await really mean, and when they help you, and when they don't."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Two kinds of slow",
+      "beats": [
+        {
+          "id": "c-work",
+          "text": "A program can be slow for two reasons. Either it is working hard, for example, on a big calculation. Or it is waiting, for a website, a database, or a language model."
+        },
+        {
+          "id": "c-concurrency",
+          "text": "When it is waiting, it could do something else in the meantime. Doing several things in overlapping time is called concurrency."
+        },
+        {
+          "id": "c-coroutine",
+          "text": "In Python, you write such work as a coroutine. That is a function that can pause, and continue later. It starts with {async|a-sync} def."
+        },
+        {
+          "id": "c-await",
+          "text": "And await marks the places where it pauses. It says: this may take a while. Do something else until it is ready."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why this matters for AI",
+      "beats": [
+        {
+          "id": "w-llm",
+          "text": "A language model often needs several seconds for one answer. If your server simply waits, all the other users wait as well."
+        },
+        {
+          "id": "w-numbers",
+          "text": "But a server that uses the waiting time can look after hundreds of people at once, on one small machine. That is why FastAPI, and nearly every library for language models, is built on {async.|a-sync.}"
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "One cook, three pots",
+      "beats": [
+        {
+          "id": "a-cook",
+          "text": "Think of one cook, and three pots on the stove. The cook puts the pasta into the water. Do they stand there, and stare at it, for ten minutes? Of course not."
+        },
+        {
+          "id": "a-switch",
+          "text": "They turn to the sauce, and then to the vegetables. When a timer rings, they go back to that pot. One person, three dishes, and everything is ready at almost the same time."
+        },
+        {
+          "id": "a-limit",
+          "text": "But chopping onions is different. While the cook is chopping, nothing else happens. One cook can wait for many things, but can only do one thing at a time."
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "section": "architecture",
+      "heading": "The event loop",
+      "beats": [
+        {
+          "id": "l-loop",
+          "text": "In Python, the cook has a name: the event loop. It has a list of tasks, and runs one of them."
+        },
+        {
+          "id": "l-pause",
+          "text": "When this task reaches an await, it hands control back. The loop notes what it is waiting for, and picks the next task. The same thing happens again, and again."
+        },
+        {
+          "id": "l-back",
+          "text": "As soon as an answer arrives, the loop continues that task, exactly where it had stopped."
+        },
+        {
+          "id": "l-key",
+          "text": "Notice who decides. A task is never interrupted. It only gives up control at an await. Keep that in mind, we will need it for the mistakes."
+        }
+      ]
+    },
+    {
+      "id": "slow",
+      "section": "code",
+      "heading": "One after the other",
+      "beats": [
+        {
+          "id": "s-run",
+          "text": "First, the normal way. Sleep stands in for a download. We start the first paper, wait until it is done, and only then start the next one."
+        },
+        {
+          "id": "s-result",
+          "text": "Three seconds. You can see it in the order of the lines. Start, done. Start, done."
+        }
+      ]
+    },
+    {
+      "id": "coroutine",
+      "section": "code",
+      "heading": "A function that can pause",
+      "beats": [
+        {
+          "id": "k-def",
+          "text": "Now the {async|a-sync} version. Two words are new. {Async,|a-sync,} before def. And await, before the sleep. We also use the sleep from {asyncio,|a-sync eye oh,} because the normal one can't pause."
+        },
+        {
+          "id": "k-call",
+          "text": "Let's see what happens when we call it. Nothing starts! We only get a coroutine object. It is like a recipe card. Nobody is cooking yet."
+        },
+        {
+          "id": "k-run",
+          "text": "To cook it, we give it to {asyncio.run.|a-sync eye oh dot run.} That starts the event loop, runs our coroutine until the end, and gives us the result."
+        }
+      ]
+    },
+    {
+      "id": "together",
+      "section": "code",
+      "heading": "All at the same time",
+      "beats": [
+        {
+          "id": "g-group",
+          "text": "To run several at once, we use a task group. Create task hands a coroutine to the event loop, which starts it soon. We do that three times."
+        },
+        {
+          "id": "g-with",
+          "text": "The {async|a-sync} with block is the waiting room. We only leave it when all tasks are finished. And if one of them fails, the group cancels the others, and tells us."
+        },
+        {
+          "id": "g-run",
+          "text": "Look at the order now. Start, start, start. Then done, done, done. One second instead of three."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l12",
+          "text": "In a real system, you should not start a thousand downloads at once. The other side would block you. So our assistant has a gate. Line twelve creates it. A semaphore is a counter that lets only a few tasks through."
+        },
+        {
+          "id": "l15",
+          "text": "Line fifteen waits at the gate. If three are already inside, the fourth has to wait until one comes out."
+        },
+        {
+          "id": "l19",
+          "text": "Line nineteen creates a task for every title. They all start, but most of them wait at the gate first."
+        },
+        {
+          "id": "l20",
+          "text": "And line twenty collects the results. They are in the same order as the titles, no matter which one finished first."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-code",
+          "text": "Let's try six papers, with three different limits."
+        },
+        {
+          "id": "t-run",
+          "text": "One at a time takes three seconds. Three at a time, one second. And all six together, half a second. The same work, and the same single thread. We only wait more cleverly."
+        }
+      ]
+    },
+    {
+      "id": "mistake-await",
+      "section": "mistakes",
+      "heading": "Mistake 1: forgetting await",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, you call an {async|a-sync} function, but forget await."
+        },
+        {
+          "id": "m1-error",
+          "text": "So you don't get a file, but a coroutine object. And Python warns you: coroutine fetch was never awaited. If you see this sentence, look for a missing await."
+        }
+      ]
+    },
+    {
+      "id": "mistake-blocking",
+      "section": "mistakes",
+      "heading": "Mistake 2: blocking the loop",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, waiting in the wrong way. This looks {async,|a-sync,} but inside is the normal sleep. There is no await, so the task never hands back control."
+        },
+        {
+          "id": "m2-error",
+          "text": "Three seconds again. Worse: in a server, everybody would stand still. Remember the onions. Inside {async|a-sync} code, use {async|a-sync} libraries for everything that waits."
+        }
+      ]
+    },
+    {
+      "id": "mistake-row",
+      "section": "mistakes",
+      "heading": "Mistake 3: awaiting in a loop",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, await inside a normal loop. Every line is correct. But await means: I continue when this is done."
+        },
+        {
+          "id": "m3-error",
+          "text": "So we fetch one after the other, and win nothing. If the calls don't depend on each other, put them into a task group."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Sometimes, a website never answers. Write a function that fetches a paper, but gives up after one second."
+        },
+        {
+          "id": "e-second",
+          "text": "You will need {asyncio.timeout.|a-sync eye oh dot timeout.} It is used with {async|a-sync} with, and raises a timeout error."
+        },
+        {
+          "id": "e-pause",
+          "text": "Test it with one fast download and one that takes five seconds, both at the same time. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. The timeout is a block around the await. If it takes too long, the download is cancelled, and we land in except. There, we return a message instead."
+        },
+        {
+          "id": "z-run",
+          "text": "The fast paper arrives. The slow one is skipped after one second. The user gets an answer, even if one source is broken."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. {Async|a-sync} helps when your program waits, not when it calculates."
+        },
+        {
+          "id": "sum-2",
+          "text": "Calling an {async|a-sync} function only creates a coroutine. Await runs it."
+        },
+        {
+          "id": "sum-3",
+          "text": "A task group runs many at once, and waits for all of them."
+        },
+        {
+          "id": "sum-4",
+          "text": "And never block the event loop. While you hold it, nobody else moves."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we write tests, so that we can change our code without fear. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

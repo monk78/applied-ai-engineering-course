@@ -1,0 +1,21 @@
+{
+  "_setup": [{ "cmd": "uv sync -q" }],
+  "one-by-one": [{ "cmd": "uv run one_by_one.py" }],
+  "coroutine": [
+    {
+      "repl": [
+        "import asyncio",
+        "from download import fetch",
+        "job = fetch(\"Adam\")",
+        "job",
+        "asyncio.run(job)"
+      ]
+    }
+  ],
+  "together": [{ "cmd": "uv run together.py" }],
+  "library": [{ "cmd": "uv run library.py" }],
+  "no-await": [{ "cmd": "uv run no_await.py" }],
+  "blocking": [{ "cmd": "uv run blocking.py" }],
+  "in-a-row": [{ "cmd": "uv run in_a_row.py" }],
+  "solution": [{ "cmd": "uv run timeout.py" }]
+}

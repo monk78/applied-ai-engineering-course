@@ -1,15 +1,15 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import {
   CodeBlock,
+  Demo,
   Diagram,
   EpisodeTitle,
   ExerciseTasks,
   InfoCard,
+  Layer,
   Mono,
-  part,
   Recap,
   Reveal,
-  SolutionRun,
   Terminal as TerminalWindow,
   useSessionSteps,
   Walkthrough,
@@ -258,142 +258,103 @@ export const Flow = () => {
 };
 
 export const Double = () => {
-  const { at, file, session } = useCues();
-  const steps = useSessionSteps("install", [{ at: at("d-install") }, { at: at("d-mypy") - 50 }]);
+  const { at } = useCues();
   return (
-    <>
-      <CodeBlock
-        code={file("double.py")}
-        filename="double.py"
-        fontSize={34}
-        focus={[
-          { lines: [], at: 0 },
-          { lines: [1], at: at("d-code", "colon"), tone: "violet" },
-          { lines: [5], at: at("d-run"), tone: "amber" },
-          { lines: [5], at: at("d-mypy", "five"), tone: "red" },
-        ]}
-      />
-      <TerminalWindow
-        height={246}
-        fontSize={26}
-        columns={98}
-        style={{ marginTop: 22 }}
-        steps={[{ run: session("double")[0]!, typeAt: at("d-run") }, ...steps]}
-      />
-    </>
+    <Demo
+      filename="double.py"
+      layout="stack"
+      focus={[
+        { lines: [1], at: at("d-code", "colon"), tone: "violet" },
+        { lines: [5], at: at("d-run"), tone: "amber" },
+        { lines: [5], at: at("d-mypy", "five"), tone: "red" },
+      ]}
+      plays={[
+        { session: "double", at: at("d-run") },
+        { session: "install", at: at("d-install") },
+        { session: "install", step: 1, at: at("d-mypy") - 50 },
+      ]}
+    />
   );
 };
 
 export const None = () => {
-  const { at, file, session } = useCues();
+  const { at } = useCues();
   const use = at("n-use");
   const fix = at("n-fix");
-  const layer = { position: "absolute", left: 0, right: 0, top: 0 } as const;
   return (
     <>
-      <Reveal at={4} until={use - 8} style={layer}>
-        <CodeBlock
-          code={part(file(MODELS), 20, 25)}
-          firstLine={20}
+      <Layer at={4} until={use}>
+        <Demo
           filename={MODELS}
-          fontSize={38}
+          from={21}
+          to={26}
           focus={[
-            { lines: [], at: 0 },
-            { lines: [1], at: at("n-find", "upright"), tone: "violet" },
-            { lines: [6], at: at("n-find", "None", 2) },
+            { lines: [21], at: at("n-find", "upright"), tone: "violet" },
+            { lines: [26], at: at("n-find", "None", 2) },
           ]}
         />
-      </Reveal>
-      <Reveal at={use} until={fix - 8} style={layer}>
-        <CodeBlock
-          code={file("lookup.py")}
+      </Layer>
+      <Layer at={use} until={fix}>
+        <Demo
           filename="lookup.py"
-          fontSize={36}
           focus={[
-            { lines: [], at: 0 },
             { lines: [4], at: at("n-use", "result") },
             { lines: [5], at: at("n-use", "pages"), tone: "amber" },
             { lines: [5], at: at("n-mypy", "None"), tone: "red" },
           ]}
+          plays={[{ session: "lookup", at: at("n-mypy") - 60 }]}
         />
-        <TerminalWindow
-          height={180}
-          fontSize={26}
-          columns={98}
-          style={{ marginTop: 26 }}
-          steps={[{ run: session("lookup")[0]!, typeAt: at("n-mypy") - 60 }]}
-        />
-      </Reveal>
-      <Reveal at={fix} style={layer}>
-        <CodeBlock
-          code={file("lookup_safe.py")}
+      </Layer>
+      <Layer at={fix}>
+        <Demo
           filename="lookup_safe.py"
-          fontSize={32}
           focus={[
-            { lines: [], at: 0 },
             { lines: [5, 6], at: at("n-fix", "If"), tone: "violet" },
             { lines: [7, 8], at: at("n-fix", "else"), tone: "green" },
           ]}
+          plays={[{ session: "safe", at: at("n-fix", "else") + 20 }]}
         />
-        <TerminalWindow
-          height={132}
-          fontSize={27}
-          style={{ marginTop: 24 }}
-          steps={[{ run: session("safe")[0]!, typeAt: at("n-fix", "else") + 20 }]}
-        />
-      </Reveal>
+      </Layer>
     </>
   );
 };
 
 export const Protocol = () => {
-  const { at, file, session } = useCues();
-  const run = session("readable");
+  const { at } = useCues();
   return (
-    <div style={{ display: "flex", gap: 28 }}>
-      <CodeBlock
-        code={part(file("readable.py"), 7)}
-        firstLine={7}
-        filename="readable.py"
-        fontSize={24}
-        style={{ width: 960, height: 676 }}
-        focus={[
-          { lines: [13, 14], at: at("p-need", "total") },
-          { lines: [1, 2], at: at("p-proto"), tone: "violet" },
-          { lines: [6, 7, 8, 9, 10], at: at("p-fit"), tone: "green" },
-          { lines: [17], at: at("p-run") },
-        ]}
-      />
-      <TerminalWindow
-        height={622}
-        fontSize={24}
-        columns={44}
-        style={{ flex: 1 }}
-        steps={[
-          { run: run[0]!, typeAt: at("p-run") - 50 },
-          { run: run[1]!, typeAt: at("p-run", "total") - 40 },
-        ]}
-      />
-    </div>
+    <Demo
+      filename="readable.py"
+      from={7}
+      focus={[
+        { lines: [19, 20], at: at("p-need", "total") },
+        { lines: [7, 8], at: at("p-proto"), tone: "violet" },
+        { lines: [11, 12, 13, 14, 15, 16], at: at("p-fit"), tone: "green" },
+        { lines: [23], at: at("p-run") },
+      ]}
+      plays={[
+        { session: "readable", at: at("p-run") - 50 },
+        { session: "readable", step: 1, at: at("p-run", "total") - 40 },
+      ]}
+    />
   );
 };
 
 export const Lines = () => (
   <Walkthrough
     filename={MODELS}
-    from={11}
-    fontSize={22}
+    from={13}
+
     notes={[
       {
         beat: "l13",
-        lines: [13],
+        lines: [14],
         title: "A generic type",
         body: <>A list, and what is inside it.</>,
         tone: "violet",
       },
       {
         beat: "l15",
-        lines: [15],
+        lines: [16],
         title: "The result",
         body: (
           <>
@@ -401,8 +362,8 @@ export const Lines = () => (
           </>
         ),
       },
-      { beat: "l20", lines: [20], title: "The whole promise", body: "A paper, or nothing.", tone: "green" },
-      { beat: "l25", lines: [25], title: "Nothing, on purpose", body: "Say it openly.", tone: "amber" },
+      { beat: "l20", lines: [21], title: "The whole promise", body: "A paper, or nothing.", tone: "green" },
+      { beat: "l25", lines: [26], title: "Nothing, on purpose", body: "Say it openly.", tone: "amber" },
     ]}
   />
 );
@@ -463,47 +424,31 @@ export const MistakeUnchecked = () => {
 };
 
 export const MistakeNone = () => {
-  const { at, file, session } = useCues();
-  const type = at("m2-code", "comment");
-  const code = file("lookup.py").trimEnd() + "  # type: ignore";
+  const { at, file } = useCues();
   return (
-    <>
-      <CodeBlock
-        code={code}
-        filename="lookup.py"
-        fontSize={31}
-        focus={[
-          { lines: [], at: 0 },
-          { lines: [5], at: type, tone: "red" },
-        ]}
-      />
-      <TerminalWindow
-        height={250}
-        fontSize={24}
-        style={{ marginTop: 24 }}
-        steps={[{ run: session("lookup")[1]!, typeAt: at("m2-error") }]}
-      />
-    </>
+    <Demo
+      filename="lookup.py"
+      code={file("lookup.py").trimEnd() + "  # type: ignore"}
+      focus={[{ lines: [5], at: at("m2-code", "comment"), tone: "red" }]}
+      plays={[{ session: "lookup", step: 1, at: at("m2-error") }]}
+    />
   );
 };
 
 export const MistakeOutside = () => {
-  const { at, file } = useCues();
-  const steps = useSessionSteps("outside", [{ at: at("m3-code", "checker") - 20 }, { at: at("m3-error") }]);
+  const { at } = useCues();
   return (
-    <>
-      <CodeBlock
-        code={file("outside.py")}
-        filename="outside.py"
-        fontSize={34}
-        focus={[
-          { lines: [], at: 0 },
-          { lines: [4], at: at("m3-code", "claim"), tone: "amber" },
-          { lines: [3], at: at("m3-error"), tone: "red" },
-        ]}
-      />
-      <TerminalWindow height={240} fontSize={30} style={{ marginTop: 26 }} steps={steps} />
-    </>
+    <Demo
+      filename="outside.py"
+      focus={[
+        { lines: [4], at: at("m3-code", "claim"), tone: "amber" },
+        { lines: [3], at: at("m3-error"), tone: "red" },
+      ]}
+      plays={[
+        { session: "outside", at: at("m3-code", "checker") - 20 },
+        { session: "outside", step: 1, at: at("m3-error") },
+      ]}
+    />
   );
 };
 
@@ -538,20 +483,17 @@ export const Exercise = () => {
 export const Solution = () => {
   const { at } = useCues();
   return (
-    <SolutionRun
+    <Demo
       filename="longest.py"
-      sessionName="solution"
-      fontSize={23}
-      codeWidth={960}
-      terminalFontSize={23}
       focus={[
         { lines: [5, 6], at: at("z-code", "empty"), tone: "violet" },
         { lines: [7], at: at("z-code", "Otherwise"), tone: "green" },
         { lines: [11, 12], at: at("z-run") },
       ]}
-      runAt={at("z-run")}
-      outputAt={at("z-run", "checker")}
-      moreRunsAt={[at("z-run", "longest") - 30]}
+      plays={[
+        { session: "solution", at: at("z-run") },
+        { session: "solution", step: 1, at: at("z-run", "longest") - 30 },
+      ]}
     />
   );
 };
