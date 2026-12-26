@@ -48,6 +48,30 @@ Put real files in `demo/`. List the commands in `demo/sessions.json`:
 
 `capture` runs them with the course's Python and records the output and exit code. This machine's folder path is replaced with `/home/you/assistant`. Nothing else is changed. The commands run in a copy of `demo/`, so they may create files. A session whose name starts with `_` prepares that copy, for example with `uv sync`, and is not recorded.
 
+A session is a list of steps. Besides `cmd` and `repl` there are:
+
+| Step | What it does |
+| --- | --- |
+| `{"start": {"cmd": …, "ready": …, "name": …}}` | Starts a server, and waits until it has printed `ready` |
+| `{"log": name, "match": …, "last": …}` | Records what the server has printed since the last time |
+| `{"stop": name}` | Stops the server with Ctrl and C |
+| `{"open": {"cmd": …, "name": …}}` | Opens a program that has its own prompt, such as psql |
+| `{"type": [...], "into": name, "blocked": true}` | Types into it. `blocked` means that the last command gets no answer yet |
+| `{"wait": name}` | Records the answer that a blocked command got later |
+| `{"ask": {"cmd": …, "prompt": …, "lines": [...]}}` | Runs a program that asks for input, and answers it |
+
+`$COURSE` is the folder of this repository. Hidden sessions use it to run `scripts/browser-shot.mjs`, which takes pictures of a running page. The top of that file lists what it can do.
+
+### Demos that use a language model
+
+These demos talk to a model on your own computer, through an OpenAI-compatible interface. They need [Ollama](https://ollama.com) and one model:
+
+```bash
+ollama pull qwen3:4b-instruct
+```
+
+Each demo has an `example.env`. Copy it to `.env` before you run the code. A model's answers change from run to run, so compare the numbers in the narration with the recording each time you capture an episode again. Capturing while a video renders makes the model many times slower.
+
 ## 3. The scenes
 
 `useCues()` connects visuals to the voice:
@@ -76,6 +100,12 @@ Draw inside the stage: 1680 × 676 pixels, starting below the heading. The area 
 | `Points` | A list that builds up as it is spoken |
 | `Walkthrough` | Explaining a file line by line, with notes |
 | `Mistake` | Faulty code above, its recorded output below |
+| `Rows`, `Cards`, `Chain`, `Phrases` | Comparisons, new terms, steps in order, short statements |
+| `Demo`, `Terminals` | Code next to its output, and one or more terminals |
+| `Browser` | Real pictures of a page, in a browser window |
+| `TokenStrip`, `Bars` | Text cut into tokens, and measured values |
+| `ExerciseTasks`, `Recap` | The exercise and the summary |
+| `Layer` | One view that replaces another in the same scene |
 | `Reveal` | Bringing in or removing anything else |
 | `Panel`, `Icon`, `Mono` | Building blocks for custom visuals |
 
