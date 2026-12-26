@@ -1,0 +1,357 @@
+{
+  "id": "p01e06",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Modules, packages and the standard library",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "So far, every program we wrote fits on one screen. Real projects have hundreds of files, and thousands of functions. How do they find each other?"
+        },
+        {
+          "id": "intro-goal",
+          "text": "In this episode, you will split code across files, and use it from anywhere. You will meet the tools that already come with Python. And our research assistant gets a structure that it will keep for the rest of the course."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Files, folders and what comes in the box",
+      "beats": [
+        {
+          "id": "c-module",
+          "text": "A module is simply a Python file. If you have a file called {timing.py,|timing dot pie,} then you have a module called timing."
+        },
+        {
+          "id": "c-import",
+          "text": "To use it in another file, you import it. Import means: find that module, load it, and let me use what it defines."
+        },
+        {
+          "id": "c-package",
+          "text": "A package is a folder of modules that belong together. You reach the modules inside with a dot, like a path."
+        },
+        {
+          "id": "c-standard",
+          "text": "And the standard library is a large collection of modules that is installed together with Python. You will find dates, file paths, statistics, and much more. You don't have to download anything."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "One file does not scale",
+      "beats": [
+        {
+          "id": "w-find",
+          "text": "Imagine all of that in one file, five thousand lines long. To change one function, you scroll. Two people who edit it at the same time get in each other's way."
+        },
+        {
+          "id": "w-names",
+          "text": "There is a second problem. Names collide. If you write a function called clean for titles, and a colleague writes one called clean for authors, the second definition silently replaces the first."
+        },
+        {
+          "id": "w-solve",
+          "text": "Modules solve both. Every file has a subject, and its own set of names. Titles dot clean and authors dot clean can live side by side."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Borrowing from a library",
+      "beats": [
+        {
+          "id": "a-book",
+          "text": "Think of a public library. A module is a book, about one subject. A package is a shelf that keeps related books together."
+        },
+        {
+          "id": "a-borrow",
+          "text": "Importing is like borrowing a book. You name what you need, somebody finds it, and it lands on your desk. If you ask for the same book again, nobody walks to the shelf. It is already there."
+        },
+        {
+          "id": "a-standard",
+          "text": "The standard library is what every branch has from the day it opens."
+        },
+        {
+          "id": "a-limit",
+          "text": "The picture has a limit. A book just sits there. A module is a program, and it runs when you import it for the first time. That will matter in a moment."
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "section": "architecture",
+      "heading": "What import really does",
+      "beats": [
+        {
+          "id": "s-loaded",
+          "text": "What happens when Python reads the line import timing? First, it checks whether timing has been loaded before. If so, it is done."
+        },
+        {
+          "id": "s-find",
+          "text": "If not, it searches for the file. It looks in the folder of the script that you started, then in the standard library, and then among the packages that you installed. The first match wins."
+        },
+        {
+          "id": "s-exec",
+          "text": "Then it runs the file, once, from top to bottom. The functions get defined, and anything else in there happens too."
+        },
+        {
+          "id": "s-name",
+          "text": "Finally, it stores the result, and gives you the name timing. Behind that name, you find everything the module defined."
+        }
+      ]
+    },
+    {
+      "id": "import",
+      "section": "code",
+      "heading": "Importing in the REPL",
+      "beats": [
+        {
+          "id": "r-first",
+          "text": "Let's try it. This module defines our reading time function, and also has a print in it. As we import it, the message appears. Python has run the file."
+        },
+        {
+          "id": "r-dot",
+          "text": "Now we reach the function with a dot. Module, dot, name."
+        },
+        {
+          "id": "r-again",
+          "text": "Import it a second time, and nothing is printed. It was already loaded."
+        },
+        {
+          "id": "r-from",
+          "text": "With from, we take a single name out of the module. Now we can call it without the prefix. Both ways are common. The first shows where a function comes from. The second is shorter."
+        }
+      ]
+    },
+    {
+      "id": "standard",
+      "section": "code",
+      "heading": "Three tools you already own",
+      "beats": [
+        {
+          "id": "l-math",
+          "text": "Now for the standard library. Math has a function called {ceil,|seal,} which rounds up. Twenty-four point two minutes becomes twenty-five."
+        },
+        {
+          "id": "l-stat",
+          "text": "Statistics can calculate a mean, the average, so you never have to write that loop again."
+        },
+        {
+          "id": "l-path",
+          "text": "And {pathlib|path lib} understands file paths. Here, it takes the file name out of a longer path. We will use it a lot."
+        },
+        {
+          "id": "l-habit",
+          "text": "Make it a habit. Before you write a helper function, check whether the standard library already has it."
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "section": "code",
+      "heading": "A structure for the assistant",
+      "beats": [
+        {
+          "id": "y-tree",
+          "text": "Now we give our assistant a structure. The folder research assistant is a package. Inside, library holds the papers, and timing holds the two functions from episode four."
+        },
+        {
+          "id": "y-init",
+          "text": "There is one more file, with a strange name: {__init__.py.|double underscore, init.} It marks the folder as a package, and it runs when the package is imported. It can be empty, and ours is."
+        },
+        {
+          "id": "y-main",
+          "text": "Outside of the package lies {main.py.|main dot pie.} That is the file we start."
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "section": "code",
+      "heading": "The name of a module",
+      "beats": [
+        {
+          "id": "g-name",
+          "text": "Before we write it, one more detail. Python gives every module a variable called {__name__.|name, with two underscores on each side.} Let's print it."
+        },
+        {
+          "id": "g-two",
+          "text": "If we run the file directly, it says main, between underscores. If we import the same file, it says {who,|who,} the name of the module. So a file can find out how it was started."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "The main program",
+      "beats": [
+        {
+          "id": "code-import",
+          "text": "Now, the main program. We import the papers, and both functions. The dot in the first line reads: from the package research assistant, the module library."
+        },
+        {
+          "id": "code-main",
+          "text": "The loop goes into a function called main. And at the bottom, we ask for that special name."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l1",
+          "text": "Line one imports the list of papers."
+        },
+        {
+          "id": "l2",
+          "text": "Line two takes two functions from one module, separated by a comma."
+        },
+        {
+          "id": "l5",
+          "text": "Line five defines main. That name is only a convention. Python doesn't treat it in a special way."
+        },
+        {
+          "id": "l12",
+          "text": "Line twelve is the important one. It is true only if this file was started directly. If somebody imports it, the condition is false, and nothing runs. Programmers call this the main guard."
+        },
+        {
+          "id": "l13",
+          "text": "And line thirteen starts the program."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "The output should be the same as in episode four. We only moved code around."
+        },
+        {
+          "id": "t-out",
+          "text": "And it is. Changing the structure of a program without changing what it does has a name. It is called refactoring."
+        }
+      ]
+    },
+    {
+      "id": "mistake-shadow",
+      "section": "mistakes",
+      "heading": "Mistake 1: a file with the wrong name",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, this program uses the statistics module. But in the same folder, there is a file with notes, and somebody called it {statistics.py.|statistics dot pie.}"
+        },
+        {
+          "id": "m1-error",
+          "text": "Python looks in your own folder first, so it finds the notes, and there is no mean in them. The message even tells you what to do. Never name a file after a module that you want to use."
+        }
+      ]
+    },
+    {
+      "id": "mistake-noisy",
+      "section": "mistakes",
+      "heading": "Mistake 2: no main guard",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, a quick test at the bottom of a module. It was useful while we were writing it."
+        },
+        {
+          "id": "m2-error",
+          "text": "But now another program imports the function, and the test runs too. Imagine that this line had sent an email. Put it under a main guard, and it only runs when you start the file yourself."
+        }
+      ]
+    },
+    {
+      "id": "mistake-inside",
+      "section": "mistakes",
+      "heading": "Mistake 3: starting a file inside the package",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, starting a file that lives inside the package. It imports the library, just like the main program does."
+        },
+        {
+          "id": "m3-error",
+          "text": "Now the search begins inside the package folder, and from there, Python can't see the package itself. Stay in the project folder, and use the option minus m. It means: run this as a module. Then you write dots instead of slashes, and leave out the ending."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Create a module called lengths, with a function average pages. Use mean from the statistics module."
+        },
+        {
+          "id": "e-second",
+          "text": "Add a main guard that tries the function with two made-up papers."
+        },
+        {
+          "id": "e-pause",
+          "text": "Then write a second file that imports your function, and uses it on the papers from the package. Run both. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here is one solution. This is the module. The import stands at the top, the function in the middle, and the guard at the bottom. Most Python files look like this."
+        },
+        {
+          "id": "s-use",
+          "text": "The second file only imports, and prints."
+        },
+        {
+          "id": "s-run",
+          "text": "Started directly, the module shows its test, fifteen. But when the second file imports it, the test stays silent, and we only see the real average, thirteen point five."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. A module is a file, and a package is a folder of modules."
+        },
+        {
+          "id": "sum-2",
+          "text": "The first import runs the whole file. After that, Python reuses it."
+        },
+        {
+          "id": "sum-3",
+          "text": "The main guard separates starting a file from importing it."
+        },
+        {
+          "id": "sum-4",
+          "text": "And look in the standard library before you write your own."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we go beyond the standard library, and install packages that other people have written, with a tool called {uv.|you vee.} See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

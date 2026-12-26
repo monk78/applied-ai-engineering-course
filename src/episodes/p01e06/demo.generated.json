@@ -1,0 +1,156 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "average.py": "from lengths import average_pages\nfrom research_assistant.library import papers\n\nprint(\"Average pages:\", average_pages(papers))\n",
+    "lengths.py": "from statistics import mean\n\n\ndef average_pages(papers):\n    return mean(paper[\"pages\"] for paper in papers)\n\n\nif __name__ == \"__main__\":\n    print(average_pages([{\"pages\": 10}, {\"pages\": 20}]))\n",
+    "main.py": "from research_assistant.library import papers\nfrom research_assistant.timing import advice, reading_time\n\n\ndef main():\n    for paper in papers:\n        title = paper[\"title\"]\n        minutes = reading_time(paper[\"pages\"])\n        print(f\"{title}: {minutes} min. {advice(minutes)}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "noisy.py": "def reading_time(pages):\n    return pages * 2\n\nprint(\"Test:\", reading_time(1000))\n",
+    "report.py": "from noisy import reading_time\n\nprint(\"Adam:\", reading_time(15))\n",
+    "research_assistant/__init__.py": "",
+    "research_assistant/count.py": "from research_assistant.library import papers\n\nprint(len(papers), \"papers\")\n",
+    "research_assistant/library.py": "papers = [\n    {\"title\": \"Adam\", \"pages\": 15},\n    {\"title\": \"Deep Residual Learning\", \"pages\": 12},\n]\n",
+    "research_assistant/timing.py": "def reading_time(pages, minutes_per_page=2):\n    \"\"\"Return a rough reading time in minutes.\"\"\"\n    return pages * minutes_per_page\n\n\ndef advice(minutes):\n    \"\"\"Say when to read something this long.\"\"\"\n    if minutes > 25:\n        return \"Read it tonight\"\n    return \"Read it now\"\n",
+    "shadow/report.py": "from statistics import mean\n\nprint(mean([15, 12, 15]))\n",
+    "shadow/statistics.py": "print(\"My notes about statistics\")\n",
+    "timing.py": "def reading_time(pages, minutes_per_page=2):\n    return pages * minutes_per_page\n\n\nprint(\"timing.py is running\")\n",
+    "who.py": "print(\"My name is\", __name__)\n"
+  },
+  "sessions": {
+    "import": [
+      {
+        "kind": "repl",
+        "input": "import timing",
+        "output": "timing.py is running",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "timing.reading_time(15)",
+        "output": "30",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "import timing",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "from timing import reading_time",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "reading_time(12)",
+        "output": "24",
+        "exitCode": 0
+      }
+    ],
+    "standard": [
+      {
+        "kind": "repl",
+        "input": "import math",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "math.ceil(24.2)",
+        "output": "25",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "from statistics import mean",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "mean([15, 12, 15])",
+        "output": "14",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "from pathlib import Path",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "Path(\"papers/adam.pdf\").name",
+        "output": "'adam.pdf'",
+        "exitCode": 0
+      }
+    ],
+    "who": [
+      {
+        "kind": "shell",
+        "input": "python3 who.py",
+        "output": "My name is __main__\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "python3 -c \"import who\"",
+        "output": "My name is who\n",
+        "exitCode": 0
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "python3 main.py",
+        "output": "Adam: 30 min. Read it tonight\nDeep Residual Learning: 24 min. Read it now\n",
+        "exitCode": 0
+      }
+    ],
+    "shadow": [
+      {
+        "kind": "shell",
+        "input": "python3 shadow/report.py",
+        "output": "My notes about statistics\nTraceback (most recent call last):\n  File \"/home/you/assistant/shadow/report.py\", line 1, in <module>\n    from statistics import mean\nImportError: cannot import name 'mean' from 'statistics' (consider renaming '/home/you/assistant/shadow/statistics.py' since it has the same name as the standard library module named 'statistics' and prevents importing that standard library module)\n",
+        "exitCode": 1
+      }
+    ],
+    "noisy": [
+      {
+        "kind": "shell",
+        "input": "python3 report.py",
+        "output": "Test: 2000\nAdam: 30\n",
+        "exitCode": 0
+      }
+    ],
+    "inside": [
+      {
+        "kind": "shell",
+        "input": "python3 research_assistant/count.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/research_assistant/count.py\", line 1, in <module>\n    from research_assistant.library import papers\nModuleNotFoundError: No module named 'research_assistant'\n",
+        "exitCode": 1
+      },
+      {
+        "kind": "shell",
+        "input": "python3 -m research_assistant.count",
+        "output": "2 papers\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "python3 lengths.py",
+        "output": "15\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "python3 average.py",
+        "output": "Average pages: 13.5\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

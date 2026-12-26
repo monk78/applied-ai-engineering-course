@@ -43,6 +43,7 @@ const paths = {
   check: (
     <path d="M4 5h16v15H4zM7 10l1.500 1.500L11 9M7 15.500l1.500 1.500 2.500-2.500M14 10.500h3.500M14 16h3.500" />
   ),
+  folder: <path d="M3 6.500h6.500l2 2.500H21v10.500H3z" />,
   chip: (
     <>
       <rect x="6" y="6" width="12" height="12" rx="1.500" />

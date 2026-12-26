@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useCues, useRamp } from "../lib/scene";
 import { color, font, STAGE, toneColor, type Tone } from "../theme/tokens";
 import { CodeBlock, type FocusStep } from "./CodeBlock";
+import { Icon } from "./Icon";
 import { Reveal } from "./Reveal";
 import { Terminal, typedBy, type TerminalStep } from "./Terminal";
 import { Definition, Mono, Points } from "./Text";
@@ -127,6 +128,7 @@ export const Mistake = ({
         <Terminal
           height={H - codeHeight - gap - 54 - (fix ? 92 : 0)}
           fontSize={terminalFontSize}
+          columns={Math.floor((STAGE.width - 60) / (terminalFontSize * 0.6))}
           steps={[{ run, typeAt: runAt }]}
         />
       </Reveal>
@@ -393,6 +395,54 @@ export const Statement = ({
   >
     {children}
   </Reveal>
+);
+
+export type TreeItem = { depth: number; name: string; note?: ReactNode; at: number; tone?: Tone };
+
+/** Folders and files, indented as they are nested. A name that ends in a slash is a folder. */
+export const FileTree = ({
+  items,
+  fontSize = 36,
+  noteX = 700,
+}: {
+  items: TreeItem[];
+  fontSize?: number;
+  noteX?: number;
+}) => (
+  <div style={{ fontFamily: font.mono, fontSize, color: color.text }}>
+    {items.map((item) => {
+      const folder = item.name.endsWith("/");
+      return (
+        <Reveal
+          key={`${item.depth}${item.name}`}
+          at={item.at}
+          y={8}
+          style={{ position: "relative", height: fontSize * 1.9, display: "flex", alignItems: "center" }}
+        >
+          <div style={{ width: item.depth * fontSize * 1.6 }} />
+          <Icon
+            name={folder ? "folder" : "file"}
+            size={fontSize * 1.1}
+            color={toneColor[item.tone ?? (folder ? "violet" : "blue")]}
+          />
+          <span style={{ marginLeft: fontSize * 0.5 }}>{item.name}</span>
+          {item.note && (
+            <span
+              style={{
+                position: "absolute",
+                left: noteX,
+                fontFamily: font.sans,
+                fontSize: fontSize * 0.86,
+                color: color.textSoft,
+              }}
+            >
+              {item.note}
+            </span>
+          )}
+        </Reveal>
+      );
+    })}
+  </div>
 );
 
 /** Asks the viewer to stop and work on the exercise. */

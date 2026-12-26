@@ -1,6 +1,16 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -88,13 +98,25 @@ const demoIsStale = (id: string) => {
   );
 };
 
+/** Folders that tools create while a demo runs. They are not part of the lesson. */
+const DEMO_IGNORED = new Set([
+  "__pycache__",
+  ".venv",
+  "node_modules",
+  ".pytest_cache",
+  ".mypy_cache",
+  ".ruff_cache",
+]);
+
 const demoFiles = (id: string) => {
   const demoDir = join(dir(id), "demo");
-  return Object.fromEntries(
-    readdirSync(demoDir, { withFileTypes: true })
-      .filter((f) => f.isFile() && f.name !== "sessions.json")
-      .map((f) => [f.name, readFileSync(join(demoDir, f.name), "utf8")]),
-  );
+  const walk = (folder: string): string[] =>
+    readdirSync(join(demoDir, folder), { withFileTypes: true }).flatMap((f) => {
+      const path = folder ? `${folder}/${f.name}` : f.name;
+      if (f.isDirectory()) return DEMO_IGNORED.has(f.name) ? [] : walk(path);
+      return path === "sessions.json" ? [] : [path];
+    });
+  return Object.fromEntries(walk("").map((path) => [path, readFileSync(join(demoDir, path), "utf8")]));
 };
 
 // ---------------------------------------------------------------- commands
@@ -178,7 +200,10 @@ ${SECTIONS.map((s) => `    "${s}": S.Todo,`).join("\n")}
 
 /** Runs the episode's real commands and records what they print. */
 const capture = (id: string) => {
-  const demoDir = join(dir(id), "demo");
+  // The commands run in a copy, so files that they create don't end up in the lesson.
+  const scratch = mkdtempSync(join(tmpdir(), "demo-"));
+  const demoDir = join(scratch, "assistant");
+  cpSync(join(dir(id), "demo"), demoDir, { recursive: true });
   const bin = join(ROOT, ".venv-course/bin");
   if (!existsSync(join(bin, "python"))) fail("Run `npm run setup:python` first.");
   const env = {
@@ -189,6 +214,7 @@ const capture = (id: string) => {
   };
   const clean = (s: string) => s.replaceAll(demoDir, SHOWN_DIR);
   const plan = read(join(demoDir, "sessions.json")) as Record<string, { cmd?: string; repl?: string[] }[]>;
+  rmSync(join(demoDir, "sessions.json"));
   const sessions: Demo["sessions"] = {};
 
   for (const [name, steps] of Object.entries(plan)) {
@@ -212,6 +238,7 @@ const capture = (id: string) => {
       });
     });
   }
+  rmSync(scratch, { recursive: true });
   const python = spawnSync(join(bin, "python"), ["--version"], { encoding: "utf8" }).stdout.trim();
   write(demoPath(id), { python, files: demoFiles(id), sessions } satisfies Demo);
   console.log(`${id}: recorded ${Object.keys(sessions).length} terminal sessions with ${python}`);

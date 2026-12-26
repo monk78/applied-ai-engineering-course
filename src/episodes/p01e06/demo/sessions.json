@@ -1,0 +1,34 @@
+{
+  "import": [
+    {
+      "repl": [
+        "import timing",
+        "timing.reading_time(15)",
+        "import timing",
+        "from timing import reading_time",
+        "reading_time(12)"
+      ]
+    }
+  ],
+  "standard": [
+    {
+      "repl": [
+        "import math",
+        "math.ceil(24.2)",
+        "from statistics import mean",
+        "mean([15, 12, 15])",
+        "from pathlib import Path",
+        "Path(\"papers/adam.pdf\").name"
+      ]
+    }
+  ],
+  "who": [{ "cmd": "python3 who.py" }, { "cmd": "python3 -c \"import who\"" }],
+  "run": [{ "cmd": "python3 main.py" }],
+  "shadow": [{ "cmd": "python3 shadow/report.py" }],
+  "noisy": [{ "cmd": "python3 report.py" }],
+  "inside": [
+    { "cmd": "python3 research_assistant/count.py" },
+    { "cmd": "python3 -m research_assistant.count" }
+  ],
+  "solution": [{ "cmd": "python3 lengths.py" }, { "cmd": "python3 average.py" }]
+}

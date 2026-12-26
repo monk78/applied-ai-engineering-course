@@ -5,5 +5,6 @@ import { episode as p01e02 } from "./p01e02";
 import { episode as p01e03 } from "./p01e03";
 import { episode as p01e04 } from "./p01e04";
 import { episode as p01e05 } from "./p01e05";
+import { episode as p01e06 } from "./p01e06";
 
-export const episodes: Record<string, EpisodeDefinition> = { p01e01, p01e02, p01e03, p01e04, p01e05 };
+export const episodes: Record<string, EpisodeDefinition> = { p01e01, p01e02, p01e03, p01e04, p01e05, p01e06 };

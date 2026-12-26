@@ -17,6 +17,8 @@ type Props = {
   title?: string;
   cwd?: string;
   fontSize?: number;
+  /** Wraps longer output lines, as a real terminal of this width does. */
+  columns?: number;
   style?: CSSProperties;
 };
 
@@ -25,6 +27,16 @@ const RUN_DELAY = 9;
 
 type Row = { key: string; prompt?: string; text: string; caret: boolean; error?: boolean; opacity: number };
 
+const wrap = (text: string, columns: number) => {
+  const parts: string[] = [];
+  let rest = text;
+  while (rest.length > columns) {
+    parts.push(rest.slice(0, columns));
+    rest = rest.slice(columns);
+  }
+  return [...parts, rest];
+};
+
 /** Plays back commands recorded by `npm run course capture`. It cannot show invented output. */
 export const Terminal = ({
   steps,
@@ -32,6 +44,7 @@ export const Terminal = ({
   title = "Terminal",
   cwd = "~/assistant",
   fontSize = 28,
+  columns = Infinity,
   style,
 }: Props) => {
   const frame = useCurrentFrame();
@@ -57,13 +70,14 @@ export const Terminal = ({
       opacity: 1,
     });
     if (!done || !run.output) return;
-    const lines = run.output.replace(/\n$/, "").split("\n");
-    lines.forEach((text, l) =>
+    const printed = run.output.replace(/\n$/, "").split("\n");
+    const lines = printed.flatMap((text, n) => wrap(text, columns).map((part) => ({ text: part, n })));
+    lines.forEach(({ text, n }, l) =>
       rows.push({
         key: `${i}-out-${l}`,
         text,
         caret: false,
-        error: run.exitCode !== 0 && l === lines.length - 1,
+        error: run.exitCode !== 0 && n === printed.length - 1,
         opacity: ramp(frame, (outputAt ?? typedBy({ run, typeAt })) + l, 5),
       }),
     );
