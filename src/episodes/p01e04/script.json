@@ -1,0 +1,345 @@
+{
+  "id": "p01e04",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Functions",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "In the first episode, we wrote four lines that estimate how long a paper takes to read. If we need them in three places, do we copy them three times?"
+        },
+        {
+          "id": "intro-goal",
+          "text": "No. In this episode, you will give a piece of code a name, and use it wherever you like. That is a function. By the end, our reading time estimate will be a small set of tools that you can reuse."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "A name for a piece of work",
+      "beats": [
+        {
+          "id": "c-what",
+          "text": "A function is a block of code with a name. It doesn't run when you write it. It runs when you call it, and you can call it as often as you like."
+        },
+        {
+          "id": "c-in",
+          "text": "A function can take input. The values that you hand over are called arguments."
+        },
+        {
+          "id": "c-out",
+          "text": "And it can give a result back. That is called the return value."
+        },
+        {
+          "id": "c-print",
+          "text": "You have already used several. Print is a function, and so is len. You gave len a list, and it returned a number. You never had to know how it counts."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "What copying costs",
+      "beats": [
+        {
+          "id": "w-copy",
+          "text": "So why not just copy the lines? Here is the same calculation in three places. It works today."
+        },
+        {
+          "id": "w-change",
+          "text": "Then somebody measures it, and two minutes per page turns out to be too fast. It should be three. You change the first copy, and the second. And you miss the third one."
+        },
+        {
+          "id": "w-bug",
+          "text": "Now your program gives two different answers to the same question, and nothing warns you. With a function, the rule lives in one place. You change it once, and every caller gets the new answer."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The kitchen of a restaurant",
+      "beats": [
+        {
+          "id": "a-order",
+          "text": "Think of a restaurant. You order from the menu, by name. You say what you want, and perhaps how you want it. Those are the arguments."
+        },
+        {
+          "id": "a-kitchen",
+          "text": "Behind the door, the kitchen follows a recipe. You don't see it, and you don't need to. What comes back through the door is the return value."
+        },
+        {
+          "id": "a-define",
+          "text": "Writing the recipe is not the same as cooking it. Defining a function only puts it on the menu. Nothing is cooked until somebody orders."
+        },
+        {
+          "id": "a-limit",
+          "text": "Here is where the picture stops. A kitchen gets tired, and runs out of things. A function that only uses its arguments gives the same answer for the same input, every time."
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "section": "architecture",
+      "heading": "What happens during a call",
+      "beats": [
+        {
+          "id": "f-def",
+          "text": "Let's follow one call. The word {def,|deaf,} short for define, starts the function. Then comes its name, and in parentheses, a name for the input. This name is called a parameter. After the colon, the indented block is the body."
+        },
+        {
+          "id": "f-call",
+          "text": "Further down, we call it with fifteen. Python pauses this line, and jumps into the function. The parameter pages now refers to fifteen."
+        },
+        {
+          "id": "f-body",
+          "text": "The body runs. Pages times two is thirty. Return ends the function, and hands thirty back."
+        },
+        {
+          "id": "f-back",
+          "text": "Then Python continues exactly where it paused. The whole call is replaced by its result, so minutes is now thirty."
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "section": "architecture",
+      "heading": "Names inside a function stay inside",
+      "beats": [
+        {
+          "id": "s-local",
+          "text": "What about the names that we create inside a function? Every call gets its own private set of names. They are called local, and they are gone when the call ends."
+        },
+        {
+          "id": "s-error",
+          "text": "So this program prints thirty. But its last line asks for minutes, and out here that name does not exist. Python raises a NameError."
+        },
+        {
+          "id": "s-why",
+          "text": "This is useful. You can call a name minutes in ten different functions, and they will never disturb each other. The part of a program where a name is known is called its scope."
+        }
+      ]
+    },
+    {
+      "id": "defaults",
+      "section": "code",
+      "heading": "Arguments with a default",
+      "beats": [
+        {
+          "id": "d-default",
+          "text": "A parameter can have a default value. You write it with an equals sign. If the caller leaves it out, Python uses two."
+        },
+        {
+          "id": "d-position",
+          "text": "If you pass two arguments, they are matched by position. The first goes to pages, and the second to minutes per page."
+        },
+        {
+          "id": "d-keyword",
+          "text": "Or you can write the name in the call. This is a keyword argument. It takes a little more typing, but the reader no longer has to guess what the three means."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Two small functions",
+      "beats": [
+        {
+          "id": "code-one",
+          "text": "Now we build our tools. The first one calculates a reading time. The text in triple quotes, right below the first line, is a docstring. It says what the function is for."
+        },
+        {
+          "id": "code-two",
+          "text": "The second one takes a number of minutes, and gives advice. Notice what it does not do. It doesn't print anything. It returns text, and the caller decides what to do with it."
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "section": "code",
+      "heading": "Using them",
+      "beats": [
+        {
+          "id": "code-use",
+          "text": "Below the functions, we make a small library, and loop over it. For each paper, we call the first function, and give its result to the second."
+        }
+      ]
+    },
+    {
+      "id": "lines-define",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l1",
+          "text": "Line one defines reading time, with two parameters. The second one has a default."
+        },
+        {
+          "id": "l2",
+          "text": "Line two is the docstring. Editors show this text when somebody uses your function, so write it for that person."
+        },
+        {
+          "id": "l3",
+          "text": "Line three calculates the result, and returns it at once. You don't need a name for it first."
+        },
+        {
+          "id": "l8",
+          "text": "Line eight checks the length. If it is more than twenty-five minutes, line nine returns, and the function ends right there."
+        },
+        {
+          "id": "l10",
+          "text": "So line ten needs no else. We only get here if the condition was false."
+        }
+      ]
+    },
+    {
+      "id": "lines-use",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l18",
+          "text": "Line eighteen is the loop that you know from the last episode."
+        },
+        {
+          "id": "l19",
+          "text": "Line nineteen takes the title out of the dictionary, to keep the last line short."
+        },
+        {
+          "id": "l20",
+          "text": "Line twenty calls our function with the page count. We leave out the second argument, so it uses two minutes per page."
+        },
+        {
+          "id": "l21",
+          "text": "And line twenty-one calls advice inside an {f-string.|F string.} Python calls it first, and puts the answer into the text."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "Let's run it. Fifteen pages, and twelve pages. What advice do you expect for each?"
+        },
+        {
+          "id": "t-out",
+          "text": "Adam takes thirty minutes, so it has to wait until tonight. The other one takes twenty-four, which is under the limit, so we can read it now."
+        }
+      ]
+    },
+    {
+      "id": "mistake-return",
+      "section": "mistakes",
+      "heading": "Mistake 1: printing instead of returning",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, this function prints its result, and then we try to add two results together."
+        },
+        {
+          "id": "m1-error",
+          "text": "Thirty and twenty-four appear on the screen, so it looks fine. But a function without return gives back None, and Python can't add None to None. Print shows a value to a person. Return gives it to the program."
+        }
+      ]
+    },
+    {
+      "id": "mistake-default",
+      "section": "mistakes",
+      "heading": "Mistake 2: a list as a default",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, a list as a default value. It looks harmless. If nobody passes a list, start with an empty one."
+        },
+        {
+          "id": "m2-error",
+          "text": "But the second call still remembers the first. Python creates a default only once, when it reads the definition. So every call shares the same list. Use None as the default, and create a new list inside the function."
+        }
+      ]
+    },
+    {
+      "id": "mistake-call",
+      "section": "mistakes",
+      "heading": "Mistake 3: no parentheses",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, forgetting the parentheses. We want to print the reading time."
+        },
+        {
+          "id": "m3-error",
+          "text": "There is no error, only this strange line. Without parentheses, you get the function itself, not its result. If you ever see the word function in your output, look for a missing pair of parentheses."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. In the last exercise, you added up the pages of three papers. Turn that into a function called total pages. It takes a list of papers, and returns the sum."
+        },
+        {
+          "id": "e-second",
+          "text": "Then write a second function, average pages. It should call the first one, and divide by the number of papers."
+        },
+        {
+          "id": "e-pause",
+          "text": "Print both results. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here is one solution. The first function is your old loop, with a name and a return. In line nine, the second one builds on it. It doesn't repeat the loop."
+        },
+        {
+          "id": "s-run",
+          "text": "The total is forty-two, and the average is fourteen point zero, because division always gives a float. Is your return indented too far? Then the function ends after the first paper, and the total is only fifteen."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. Defining a function gives it a name. Calling it runs it."
+        },
+        {
+          "id": "sum-2",
+          "text": "Arguments go in, and the return value comes out. Without return, you get None."
+        },
+        {
+          "id": "sum-3",
+          "text": "Names inside a function are private to that call."
+        },
+        {
+          "id": "sum-4",
+          "text": "And never use a list or a dictionary as a default value. Use None."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we process a lot of data with very little code: comprehensions, and generators. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

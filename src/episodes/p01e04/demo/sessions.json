@@ -1,0 +1,9 @@
+{
+  "calls": [{ "cmd": "python3 calls.py" }],
+  "scope": [{ "cmd": "python3 scope.py" }],
+  "run": [{ "cmd": "python3 reading_time.py" }],
+  "no-return": [{ "cmd": "python3 no_return.py" }],
+  "shared-default": [{ "cmd": "python3 shared_default.py" }],
+  "not-called": [{ "cmd": "python3 not_called.py" }],
+  "solution": [{ "cmd": "python3 averages.py" }]
+}

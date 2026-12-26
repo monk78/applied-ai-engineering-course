@@ -31,6 +31,8 @@ export type DiagramEdge = {
   until?: number;
   exit?: Side;
   enter?: Side;
+  /** Moves both ends along their side, so that two edges between the same nodes don't overlap. */
+  shift?: number;
   label?: string;
   tone?: Tone;
   dashed?: boolean;
@@ -40,12 +42,12 @@ export type DiagramEdge = {
 
 type Point = { x: number; y: number };
 
-const anchor = (n: DiagramNode, side: Side): Point =>
+const anchor = (n: DiagramNode, side: Side, shift: number): Point =>
   ({
-    left: { x: n.x, y: n.y + n.h / 2 },
-    right: { x: n.x + n.w, y: n.y + n.h / 2 },
-    top: { x: n.x + n.w / 2, y: n.y },
-    bottom: { x: n.x + n.w / 2, y: n.y + n.h },
+    left: { x: n.x, y: n.y + n.h / 2 + shift },
+    right: { x: n.x + n.w, y: n.y + n.h / 2 + shift },
+    top: { x: n.x + n.w / 2 + shift, y: n.y },
+    bottom: { x: n.x + n.w / 2 + shift, y: n.y + n.h },
   })[side];
 
 const push = (p: Point, side: Side, by: number): Point =>
@@ -86,9 +88,9 @@ export const Diagram = ({ width, height, nodes, edges, children }: Props) => {
     <div style={{ position: "relative", width, height }}>
       <svg width={width} height={height} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         {edges.map((edge) => {
-          const { exit = "right", enter = "left" } = edge;
-          const a = anchor(node(edge.from), exit);
-          const d = push(anchor(node(edge.to), enter), enter, 12);
+          const { exit = "right", enter = "left", shift = 0 } = edge;
+          const a = anchor(node(edge.from), exit, shift);
+          const d = push(anchor(node(edge.to), enter, shift), enter, 12);
           const reach = Math.max(24, Math.hypot(d.x - a.x, d.y - a.y) * 0.38);
           const b = push(a, exit, reach);
           const c = push(d, enter, reach);

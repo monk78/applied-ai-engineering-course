@@ -4,5 +4,5 @@ out/
 .venv-*/
 tts/models/
 .DS_Store
-scripts/_*.ts
+scripts/_*
 __pycache__/

@@ -1,0 +1,70 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "averages.py": "def total_pages(papers):\n    total = 0\n    for paper in papers:\n        total = total + paper[\"pages\"]\n    return total\n\n\ndef average_pages(papers):\n    return total_pages(papers) / len(papers)\n\n\npapers = [{\"pages\": 15}, {\"pages\": 12}, {\"pages\": 15}]\nprint(total_pages(papers))\nprint(average_pages(papers))\n",
+    "calls.py": "def reading_time(pages, minutes_per_page=2):\n    return pages * minutes_per_page\n\n\nprint(reading_time(15))\nprint(reading_time(15, 3))\nprint(reading_time(15, minutes_per_page=3))\n",
+    "no_return.py": "def reading_time(pages):\n    print(pages * 2)\n\ntotal = reading_time(15) + reading_time(12)\n",
+    "not_called.py": "def reading_time(pages=15):\n    return pages * 2\n\nprint(reading_time)\n",
+    "reading_time.py": "def reading_time(pages, minutes_per_page=2):\n    \"\"\"Return a rough reading time in minutes.\"\"\"\n    return pages * minutes_per_page\n\n\ndef advice(minutes):\n    \"\"\"Say when to read something this long.\"\"\"\n    if minutes > 25:\n        return \"Read it tonight\"\n    return \"Read it now\"\n\n\npapers = [\n    {\"title\": \"Adam\", \"pages\": 15},\n    {\"title\": \"Deep Residual Learning\", \"pages\": 12},\n]\n\nfor paper in papers:\n    title = paper[\"title\"]\n    minutes = reading_time(paper[\"pages\"])\n    print(f\"{title}: {minutes} min. {advice(minutes)}\")\n",
+    "scope.py": "def reading_time(pages):\n    minutes = pages * 2\n    return minutes\n\n\nprint(reading_time(15))\nprint(minutes)\n",
+    "shared_default.py": "def add_topic(topic, topics=[]):\n    topics.append(topic)\n    return topics\n\nprint(add_topic(\"nlp\"))\nprint(add_topic(\"vision\"))\n"
+  },
+  "sessions": {
+    "calls": [
+      {
+        "kind": "shell",
+        "input": "python3 calls.py",
+        "output": "30\n45\n45\n",
+        "exitCode": 0
+      }
+    ],
+    "scope": [
+      {
+        "kind": "shell",
+        "input": "python3 scope.py",
+        "output": "30\nTraceback (most recent call last):\n  File \"/home/you/assistant/scope.py\", line 7, in <module>\n    print(minutes)\n          ^^^^^^^\nNameError: name 'minutes' is not defined\n",
+        "exitCode": 1
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "python3 reading_time.py",
+        "output": "Adam: 30 min. Read it tonight\nDeep Residual Learning: 24 min. Read it now\n",
+        "exitCode": 0
+      }
+    ],
+    "no-return": [
+      {
+        "kind": "shell",
+        "input": "python3 no_return.py",
+        "output": "30\n24\nTraceback (most recent call last):\n  File \"/home/you/assistant/no_return.py\", line 4, in <module>\n    total = reading_time(15) + reading_time(12)\n            ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'NoneType' and 'NoneType'\n",
+        "exitCode": 1
+      }
+    ],
+    "shared-default": [
+      {
+        "kind": "shell",
+        "input": "python3 shared_default.py",
+        "output": "['nlp']\n['nlp', 'vision']\n",
+        "exitCode": 0
+      }
+    ],
+    "not-called": [
+      {
+        "kind": "shell",
+        "input": "python3 not_called.py",
+        "output": "<function reading_time at 0x7f3d0e9bb5e0>\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "python3 averages.py",
+        "output": "42\n14.0\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

@@ -1,11 +1,19 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useCues } from "../lib/scene";
+import { useCues, useRamp } from "../lib/scene";
 import { color, font, STAGE, toneColor, type Tone } from "../theme/tokens";
-import { CodeBlock } from "./CodeBlock";
+import { CodeBlock, type FocusStep } from "./CodeBlock";
 import { Reveal } from "./Reveal";
 import { Terminal, typedBy, type TerminalStep } from "./Terminal";
+import { Definition, Mono, Points } from "./Text";
 
 const H = STAGE.height;
+
+/** Lines `from`..`to` of a file, 1-based and inclusive. */
+export const part = (code: string, from: number, to?: number) =>
+  code
+    .split("\n")
+    .slice(from - 1, to)
+    .join("\n");
 
 export type LineNote = {
   /** The note is shown, and its lines are lit, while this beat is spoken. */
@@ -21,19 +29,25 @@ export const Walkthrough = ({
   filename,
   notes,
   fontSize = 29,
+  from = 1,
+  to,
 }: {
   filename: string;
+  /** Line numbers are those of the file, also when only a part of it is shown. */
   notes: LineNote[];
   fontSize?: number;
+  from?: number;
+  to?: number;
 }) => {
   const { at, file, scene } = useCues();
   return (
     <div style={{ display: "flex", gap: 60 }}>
       <CodeBlock
-        code={file(filename)}
+        code={part(file(filename), from, to)}
+        firstLine={from}
         filename={filename}
         fontSize={fontSize}
-        focus={notes.map((n) => ({ lines: n.lines, at: at(n.beat), tone: n.tone }))}
+        focus={notes.map((n) => ({ lines: n.lines.map((l) => l - from + 1), at: at(n.beat), tone: n.tone }))}
         style={{ width: 1060, height: H - 60 }}
       />
       <div style={{ flex: 1, position: "relative" }}>
@@ -75,6 +89,8 @@ export const Mistake = ({
   codeAt,
   runAt,
   fix,
+  fontSize = 28,
+  terminalFontSize = 26,
 }: {
   file: string;
   from: number;
@@ -85,16 +101,14 @@ export const Mistake = ({
   runAt: number;
   /** The corrected line, shown under the error. */
   fix?: { at: number; code: string; label?: string };
+  fontSize?: number;
+  terminalFontSize?: number;
 }) => {
   const { file, session } = useCues();
   const run = session(sessionName)[0]!;
-  const fontSize = 28;
   const codeHeight = 54 + 48 + (to - from + 1) * Math.round(fontSize * 1.62);
   const gap = 22;
-  const code = file(name)
-    .split("\n")
-    .slice(from - 1, to)
-    .join("\n");
+  const code = part(file(name), from, to);
   return (
     <>
       <Reveal at={codeAt}>
@@ -112,7 +126,7 @@ export const Mistake = ({
       <Reveal at={runAt - 14} style={{ marginTop: gap }}>
         <Terminal
           height={H - codeHeight - gap - 54 - (fix ? 92 : 0)}
-          fontSize={26}
+          fontSize={terminalFontSize}
           steps={[{ run, typeAt: runAt }]}
         />
       </Reveal>
@@ -178,6 +192,204 @@ export const useSessionSteps = (name: string, cues: { at: number; outputAt?: num
     return { run, typeAt, outputAt };
   });
 };
+
+/** Something being shown on the left, and the terms it introduces on the right. */
+export const Explained = ({
+  children,
+  terms,
+  width = 1080,
+  gap = 44,
+}: {
+  children: ReactNode;
+  terms: { at: number; term: string; code?: boolean; tone?: Tone; body: ReactNode }[];
+  width?: number;
+  gap?: number;
+}) => (
+  <div style={{ display: "flex", gap: 50 }}>
+    <div style={{ width, flexShrink: 0 }}>{children}</div>
+    <div style={{ flex: 1, paddingTop: 30, display: "flex", flexDirection: "column", gap }}>
+      {terms.map((t) => (
+        <Definition
+          key={t.term}
+          at={t.at}
+          tone={t.tone}
+          term={t.code ? <Mono tone={t.tone}>{t.term}</Mono> : t.term}
+        >
+          {t.body}
+        </Definition>
+      ))}
+    </div>
+  </div>
+);
+
+/** The lesson's exercise: numbered tasks, then a pause. */
+export const ExerciseTasks = ({
+  tasks,
+  pauseAt,
+}: {
+  tasks: { at: number; text: ReactNode }[];
+  pauseAt: number;
+}) => (
+  <div style={{ paddingTop: 20 }}>
+    <Points size={42} gap={36} items={tasks} />
+    <PausePrompt at={pauseAt} />
+  </div>
+);
+
+/** A solution file with its recorded run beside it. */
+export const SolutionRun = ({
+  filename,
+  focus,
+  sessionName,
+  runAt,
+  outputAt,
+  fontSize = 27,
+  codeWidth = 1000,
+  terminalFontSize = 24,
+}: {
+  filename: string;
+  /** Lit lines, by line number of the file. */
+  focus: FocusStep[];
+  sessionName: string;
+  runAt: number;
+  outputAt?: number;
+  fontSize?: number;
+  codeWidth?: number;
+  terminalFontSize?: number;
+}) => {
+  const { file, session } = useCues();
+  const code = file(filename);
+  const height = 48 + code.split("\n").length * Math.round(fontSize * 1.62);
+  const run = session(sessionName)[0]!;
+  return (
+    <div style={{ display: "flex", gap: 30, alignItems: "flex-start" }}>
+      <CodeBlock
+        code={code}
+        filename={filename}
+        fontSize={fontSize}
+        style={{ width: codeWidth }}
+        focus={[{ lines: [], at: 0 }, ...focus]}
+      />
+      <Terminal
+        height={height}
+        fontSize={terminalFontSize}
+        style={{ flex: 1 }}
+        steps={[
+          {
+            run,
+            typeAt: runAt,
+            outputAt:
+              outputAt === undefined ? undefined : Math.max(outputAt, typedBy({ run, typeAt: runAt })),
+          },
+        ]}
+      />
+    </div>
+  );
+};
+
+/** What to remember, and what comes next. */
+export const Recap = ({
+  points,
+  nextAt,
+  next,
+}: {
+  points: { at: number; text: ReactNode }[];
+  nextAt: number;
+  next: string;
+}) => (
+  <div style={{ paddingTop: 16 }}>
+    <Points size={42} gap={38} items={points} />
+    <NextUp at={nextAt} title={next} />
+  </div>
+);
+
+/** One input of a demo, and what the program decided about it. */
+export const Outcome = ({
+  title,
+  detail,
+  verdict,
+  tone,
+  at,
+}: {
+  title: string;
+  detail: string;
+  verdict: string;
+  tone: Tone;
+  at: number;
+}) => {
+  const shown = useRamp(at);
+  return (
+    <div
+      style={{
+        position: "relative",
+        flex: 1,
+        height: 210,
+        padding: "30px 32px",
+        borderRadius: 14,
+        border: `2px solid ${color.line}`,
+        background: color.panel,
+        fontFamily: font.sans,
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: -2,
+          borderRadius: 14,
+          border: `2px solid ${toneColor[tone]}`,
+          opacity: shown,
+        }}
+      />
+      <div style={{ fontSize: 32, fontWeight: 600, color: color.text }}>{title}</div>
+      <div style={{ marginTop: 10, fontFamily: font.mono, fontSize: 34, color: color.textSoft }}>
+        {detail}
+      </div>
+      <div style={{ marginTop: 16, fontSize: 30, color: toneColor[tone], opacity: shown }}>{verdict}</div>
+    </div>
+  );
+};
+
+/** The opening title of an episode. */
+export const EpisodeTitle = ({ kicker, title }: { kicker: string; title: string }) => (
+  <Reveal at={6} duration={30} style={{ position: "absolute", left: 120, top: 130, fontFamily: font.sans }}>
+    <div style={{ fontSize: 34, color: color.blue, fontWeight: 500 }}>{kicker}</div>
+    <div
+      style={{ marginTop: 14, fontSize: 84, fontWeight: 600, letterSpacing: "-0.035em", color: color.text }}
+    >
+      {title}
+    </div>
+  </Reveal>
+);
+
+/** One sentence, large, on an otherwise empty stage. */
+export const Statement = ({
+  at,
+  until,
+  top = 200,
+  children,
+}: {
+  at: number;
+  until?: number;
+  top?: number;
+  children: ReactNode;
+}) => (
+  <Reveal
+    at={at}
+    until={until}
+    style={{
+      position: "absolute",
+      top,
+      left: 0,
+      right: 0,
+      fontFamily: font.sans,
+      fontSize: 48,
+      lineHeight: 1.4,
+      color: color.text,
+    }}
+  >
+    {children}
+  </Reveal>
+);
 
 /** Asks the viewer to stop and work on the exercise. */
 export const PausePrompt = ({ at }: { at: number }) => (

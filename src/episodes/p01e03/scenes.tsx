@@ -9,6 +9,7 @@ import {
   Mistake,
   Mono,
   NextUp,
+  Outcome,
   PausePrompt,
   Points,
   Reveal,
@@ -716,47 +717,14 @@ export const RunIt = () => {
           <Outcome
             key={title}
             title={title!}
-            year={year!}
-            kept={i < 2}
+            detail={year!}
+            verdict={i < 2 ? "Kept" : "Skipped"}
+            tone={i < 2 ? "green" : "red"}
             at={at("t-out", i < 2 ? "Two" : "Adam")}
           />
         ))}
       </Reveal>
     </>
-  );
-};
-
-const Outcome = ({ title, year, kept, at }: { title: string; year: string; kept: boolean; at: number }) => {
-  const shown = ramp(useCurrentFrame(), at);
-  const tone = kept ? color.green : color.red;
-  return (
-    <div
-      style={{
-        position: "relative",
-        flex: 1,
-        height: 210,
-        padding: "30px 32px",
-        borderRadius: 14,
-        border: `2px solid ${color.line}`,
-        background: color.panel,
-        fontFamily: font.sans,
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          inset: -2,
-          borderRadius: 14,
-          border: `2px solid ${tone}`,
-          opacity: shown,
-        }}
-      />
-      <div style={{ fontSize: 32, fontWeight: 600, color: color.text }}>{title}</div>
-      <div style={{ marginTop: 10, fontFamily: font.mono, fontSize: 34, color: color.textSoft }}>{year}</div>
-      <div style={{ marginTop: 16, fontSize: 30, color: tone, opacity: shown }}>
-        {kept ? "Kept" : "Skipped"}
-      </div>
-    </div>
   );
 };
 
