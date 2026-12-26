@@ -1,0 +1,157 @@
+{
+  "_sync": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "_b": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev before.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "leak": [
+    {
+      "cmd": "curl http://localhost:8000/papers/1"
+    }
+  ],
+  "crash": [
+    {
+      "cmd": "curl -i http://localhost:8000/papers/99"
+    }
+  ],
+  "_s0": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_m": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "clean": [
+    {
+      "cmd": "curl http://localhost:8000/papers/1"
+    }
+  ],
+  "missing": [
+    {
+      "cmd": "curl -i http://localhost:8000/papers/99"
+    }
+  ],
+  "create": [
+    {
+      "cmd": "curl -i --json '{\"title\": \"LoRA\", \"year\": 2021}' http://localhost:8000/papers"
+    }
+  ],
+  "delete": [
+    {
+      "cmd": "curl -i -X DELETE http://localhost:8000/papers/3"
+    }
+  ],
+  "again": [
+    {
+      "cmd": "curl -i -X DELETE http://localhost:8000/papers/3"
+    }
+  ],
+  "_c": [
+    {
+      "cmd": "cp src/research_assistant/second.py src/research_assistant/main.py; sleep 3"
+    }
+  ],
+  "handler": [
+    {
+      "cmd": "curl http://localhost:8000/papers/99"
+    },
+    {
+      "cmd": "curl -X DELETE http://localhost:8000/papers/99"
+    }
+  ],
+  "_s1": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_f": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev fine.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "fine": [
+    {
+      "cmd": "curl -i http://localhost:8000/papers/99"
+    }
+  ],
+  "_s2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_br": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev broken.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "broken": [
+    {
+      "cmd": "curl http://localhost:8000/papers/latest"
+    }
+  ],
+  "broken-log": [
+    {
+      "log": "server",
+      "last": 4
+    }
+  ],
+  "_s3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_ch": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev chatty.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "chatty": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "_s4": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_so": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl -w '\\n%{http_code}\\n' --json '{\"title\": \"LoRA\", \"year\": 2021}' http://localhost:8000/papers"
+    },
+    {
+      "cmd": "curl -w '\\n%{http_code}\\n' --json '{\"title\": \"lora\", \"year\": 2021}' http://localhost:8000/papers"
+    }
+  ]
+}

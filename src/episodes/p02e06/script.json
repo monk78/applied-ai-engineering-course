@@ -1,0 +1,295 @@
+{
+  "id": "p02e06",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Dependency injection",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Until now, every function in our API simply reached out and took what it needed. One global list, and everybody grabs it. That's like a shared kitchen without any rules."
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today, we turn it around. Your functions say what they need, and FastAPI brings it. The name for this sounds terrible. Dependency injection. But the idea is simple, and you will use it every day."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three words for one idea",
+      "beats": [
+        {
+          "id": "c-dep",
+          "text": "A dependency is anything that a function needs to do its job. Our library of papers. Later, a database, or the user who is signed in."
+        },
+        {
+          "id": "c-inject",
+          "text": "Injection means: the function doesn't fetch it. It gets it from outside, as a parameter. You know that already. Every parameter works that way. What's new is who fills it in."
+        },
+        {
+          "id": "c-depends",
+          "text": "In FastAPI, you write depends, and the name of a function. FastAPI calls that function first, and gives you the result."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "What is wrong with grabbing?",
+      "beats": [
+        {
+          "id": "w-global",
+          "text": "This is the old way. The library is a global variable. And both functions use it directly."
+        },
+        {
+          "id": "w-test",
+          "text": "Now you want to test it with three small papers instead of the real ones. How? The functions don't accept anything. And the file is read as soon as somebody imports this module, even if nobody needs it."
+        },
+        {
+          "id": "w-later",
+          "text": "It gets worse with a database. Every request needs its own connection, and it has to be closed again. Even when something fails. You don't want to write that into every function."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The surgeon and the nurse",
+      "beats": [
+        {
+          "id": "a-ask",
+          "text": "Think of a surgeon. During an operation, they don't walk to the cupboard. They say, scalpel, and somebody puts it into their hand."
+        },
+        {
+          "id": "a-who",
+          "text": "The surgeon doesn't know which cupboard it came from, or who cleaned it. And in a training room, the very same surgeon can work with a plastic one."
+        },
+        {
+          "id": "a-after",
+          "text": "And afterwards, somebody counts the tools, and puts them away. Even if the operation didn't go well."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "Who calls whom",
+      "beats": [
+        {
+          "id": "f-request",
+          "text": "A request comes in, for the list of papers. FastAPI looks at your function, and sees that it needs a library."
+        },
+        {
+          "id": "f-provide",
+          "text": "So it first calls get library. That is a small function that knows where to find one."
+        },
+        {
+          "id": "f-call",
+          "text": "Then it calls your function, and puts the library into its hand. Your function has no idea where it came from."
+        },
+        {
+          "id": "f-chain",
+          "text": "And a dependency can have its own dependencies. FastAPI works out the right order, and calls each one only once per request."
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "section": "code",
+      "heading": "Your first dependency",
+      "beats": [
+        {
+          "id": "p-code",
+          "text": "Let's build it. Get library is a normal function. It opens the file, and returns a library."
+        },
+        {
+          "id": "p-depends",
+          "text": "And here is the new part. You know annotated from the parameters. A type, plus a note. This time, the note says: call get library, and give me the result."
+        },
+        {
+          "id": "p-run",
+          "text": "The client doesn't notice anything. But there is still a problem. This opens the file again for every single request. Some things should happen only once."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Once at the start, once at the end",
+      "beats": [
+        {
+          "id": "l10",
+          "text": "That is what the lifespan is for. It's a function that surrounds the whole life of your application. You know this shape from the context managers."
+        },
+        {
+          "id": "l12",
+          "text": "Everything before the yield happens once, when the server starts. We open the library, and keep it in the state of the app."
+        },
+        {
+          "id": "l14",
+          "text": "At the yield, the application is running. For seconds, or for months."
+        },
+        {
+          "id": "l15",
+          "text": "And everything after it happens when the server stops. That's the place to close things."
+        },
+        {
+          "id": "l18",
+          "text": "We hand it to the application, here."
+        },
+        {
+          "id": "l22",
+          "text": "Now, get library doesn't open anything. It just takes the one that is already there."
+        },
+        {
+          "id": "l25",
+          "text": "And on line twenty-four, we give the long type a short name. So our endpoints stay nice and readable."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Watch the order",
+      "beats": [
+        {
+          "id": "t-start",
+          "text": "We start the server, and there is our message. The library is open, before the first request arrives."
+        },
+        {
+          "id": "t-use",
+          "text": "Two requests, one library. And when we stop the server, it gets closed."
+        },
+        {
+          "id": "t-yield",
+          "text": "There is a second kind of yield, for a single request. This dependency opens a file, gives it to the endpoint, and closes it afterwards. The finally makes sure of that."
+        },
+        {
+          "id": "t-order",
+          "text": "The order is easy to see. Opened, working, and at the end, closed. In the next phase, every database connection will work exactly like this."
+        },
+        {
+          "id": "t-swap",
+          "text": "And now, the reward. For a test, we replace get library with something else. One line. The endpoints don't change at all, and they work with our test paper."
+        }
+      ]
+    },
+    {
+      "id": "mistake-call",
+      "section": "mistakes",
+      "heading": "Mistake 1: calling it yourself",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. Here are two small brackets too many. We call the function ourselves, and hand over the result."
+        },
+        {
+          "id": "m1-error",
+          "text": "The server doesn't even start. It is not a callable object. Give FastAPI the function, not its result. It wants to call it by itself."
+        }
+      ]
+    },
+    {
+      "id": "mistake-slow",
+      "section": "mistakes",
+      "heading": "Mistake 2: heavy work in every request",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, a dependency that loads something large. Here, it takes two seconds."
+        },
+        {
+          "id": "m2-error",
+          "text": "And every request pays for it. Two seconds, and again two seconds. Things that are expensive and stay the same belong in the lifespan."
+        }
+      ]
+    },
+    {
+      "id": "mistake-leak",
+      "section": "mistakes",
+      "heading": "Mistake 3: a yield without finally",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, we clean up after the yield, but without a finally. Then the endpoint crashes."
+        },
+        {
+          "id": "m3-error",
+          "text": "Connected. And then? The word disconnected never appears. The error jumped over it. After a hundred such errors, your database has no connections left. So always use try and finally."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Two endpoints need the same paper. One returns all of it, and one returns only its title."
+        },
+        {
+          "id": "e-second",
+          "text": "Write one dependency that finds the paper, or answers with {404.|four oh four.} It needs the number from the path, and the library."
+        },
+        {
+          "id": "e-third",
+          "text": "So your dependency will have a dependency of its own."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and see how short your endpoints become."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. Get paper has two parameters. FastAPI fills in both, the number from the path, and the library from our dependency."
+        },
+        {
+          "id": "z-short",
+          "text": "And look at the endpoints. They only have one line left. If they run at all, the paper exists."
+        },
+        {
+          "id": "z-run",
+          "text": "BERT for paper two. And a clean {404,|four oh four,} for both endpoints, written only once."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. A function says what it needs, and FastAPI brings it."
+        },
+        {
+          "id": "sum-2",
+          "text": "What should exist once belongs in the lifespan."
+        },
+        {
+          "id": "sum-3",
+          "text": "What each request needs for itself belongs in a dependency with yield and finally."
+        },
+        {
+          "id": "sum-4",
+          "text": "And in a test, you can replace any of them."
+        },
+        {
+          "id": "sum-next",
+          "text": "Our main file is getting crowded, though. In the next episode, we give every part its own place, with routers, a service layer, and proper settings. See you there."
+        }
+      ]
+    }
+  ]
+}

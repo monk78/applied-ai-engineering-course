@@ -7,118 +7,283 @@
       "heading": "Request bodies with Pydantic",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "intro-one",
+          "text": "So far, people can only read from our assistant. Today, they can add a paper. That means, a stranger sends us data, and we have to deal with it."
+        },
+        {
+          "id": "intro-goal",
+          "text": "Maybe the title is missing. Maybe the year is the word, soon. You will learn how to describe good data once, and never write a check by hand again."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-body",
+          "text": "You know that a request can have a body. That's the place for bigger things. A paper has a title, a year, and a list of authors. That doesn't fit into an address."
+        },
+        {
+          "id": "c-schema",
+          "text": "A schema is a description of how the data must look. Which fields are there? Which type do they have? Which ones may be missing?"
+        },
+        {
+          "id": "c-pydantic",
+          "text": "And Pydantic is the library that works with such schemas. You write a class. Pydantic checks the data, converts it, and gives you a clean object. FastAPI is built on top of it."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "The same checks, by hand",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-code",
+          "text": "Here is what we would have to write without it. Is it an object at all? Is there a title? Is it text? Is it too long? That is only one field."
+        },
+        {
+          "id": "w-more",
+          "text": "And the worst part is this. We stop at the first problem. The client fixes it, sends it again, and gets the next complaint. Good validation reports everything at once."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The form at the front desk",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-form",
+          "text": "Think of a form at the doctor's. There are boxes for your name and your birthday. Some have a star, so you must fill them in."
+        },
+        {
+          "id": "a-check",
+          "text": "The person at the front desk looks at the form before it goes to the doctor. They mark every mistake with a red pen, and give it back."
+        },
+        {
+          "id": "a-doctor",
+          "text": "So the doctor never sees a broken form. The empty form is the schema. The front desk is Pydantic. And the doctor is your function."
         }
       ]
     },
     {
-      "id": "architecture",
+      "id": "flow",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "From text to object",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "f-text",
+          "text": "The body arrives as plain text. First, it is read as JSON. If a bracket is missing, it ends right here."
+        },
+        {
+          "id": "f-model",
+          "text": "Then Pydantic compares it with your model, field by field. It converts what it can, and collects every problem it finds."
+        },
+        {
+          "id": "f-ok",
+          "text": "If everything is fine, your function gets an object. With real attributes, and real types."
+        },
+        {
+          "id": "f-bad",
+          "text": "If not, the client gets a {422,|four twenty-two,} and a list with all problems. Your function never hears about it."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "model",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Describe a paper",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "d-code",
+          "text": "Let's describe a new paper. It looks almost like a dataclass, but it inherits from base model."
+        },
+        {
+          "id": "d-required",
+          "text": "Title and year have no default value, so they are required. For the title, we allow up to two hundred characters. The year must make sense, too."
+        },
+        {
+          "id": "d-optional",
+          "text": "Pages may be missing. Then it's None. And authors is a list of texts, which is empty by default. In a normal class, an empty list as a default would be dangerous. Pydantic makes a fresh copy for every object."
+        },
+        {
+          "id": "d-try",
+          "text": "Now we play with it. We give it the year as text. Look, it became a real number. We can even calculate with it. And model dump turns the object into a dictionary."
+        },
+        {
+          "id": "d-bad",
+          "text": "And with nonsense, we get a validation error. With both problems at once, and with a reason for each."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "endpoint",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Use it in the API",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l14",
+          "text": "Now the endpoint. Line fourteen says post instead of get, because we want to create something."
+        },
+        {
+          "id": "l15",
+          "text": "Line fifteen is the important one. The parameter has our model as its type. That is how FastAPI knows: this comes from the body."
+        },
+        {
+          "id": "l16",
+          "text": "On line sixteen, we find the next free number. That is good enough for today. Later, a database will do that."
+        },
+        {
+          "id": "l17",
+          "text": "Line seventeen stores the paper as a dictionary, like the other ones."
+        },
+        {
+          "id": "l18",
+          "text": "And at the end, we return the new paper together with its number. The client needs that number, to find it again."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Send a paper",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-send",
+          "text": "Let's send one. With dash dash JSON, curl sends a post request with a JSON body. The paper gets the number four, and the missing fields have their default values."
+        },
+        {
+          "id": "t-read",
+          "text": "And now we can read it. It is really stored."
+        },
+        {
+          "id": "t-verbose",
+          "text": "What did curl send? There is the method, post. And there is the content type. It tells the server that this body is JSON. If it is missing or wrong, FastAPI doesn't accept the body."
+        },
+        {
+          "id": "t-errors",
+          "text": "Now an empty title, and the year, soon. Both problems, in one answer. Body, title. Body, year."
+        },
+        {
+          "id": "t-nested",
+          "text": "It even looks inside of lists. This one says: body, authors, one. The second author isn't text."
+        },
+        {
+          "id": "t-docs",
+          "text": "And in the documentation, there is an example for your colleagues. Again, we wrote nothing for it."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-quotes",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: Python quotes in JSON",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "m1-code",
+          "text": "Three common mistakes. This looks right, doesn't it? But the answer is: JSON decode error."
+        },
+        {
+          "id": "m1-error",
+          "text": "In Python, single quotes are fine. In JSON, only double quotes are allowed. If you see this message, the problem is not a field. It's the text itself."
+        }
+      ]
+    },
+    {
+      "id": "mistake-dict",
+      "section": "mistakes",
+      "heading": "Mistake 2: accepting any dictionary",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, a dictionary as the type. It works immediately, and that is the problem."
+        },
+        {
+          "id": "m2-error",
+          "text": "The title is misspelled, and it is a number. And we happily store it. The error will appear weeks later, somewhere else. Always describe what you expect."
+        }
+      ]
+    },
+    {
+      "id": "mistake-extra",
+      "section": "mistakes",
+      "heading": "Mistake 3: the field that disappears",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, somebody sends page instead of pages. The paper is saved, but the number is gone. By default, Pydantic ignores fields that it doesn't know."
+        },
+        {
+          "id": "m3-error",
+          "text": "With extra, forbid, it tells the client instead. For your own API, that is often the friendlier choice."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-start",
+          "text": "Your turn. Add an optional link to a paper. Pydantic has a type for that. It's called {HttpUrl.|HTTP URL.}"
+        },
+        {
+          "id": "e-second",
+          "text": "And a title that consists only of spaces should be refused. Look for {str_strip_whitespace|strip whitespace} in the model config."
+        },
+        {
+          "id": "e-third",
+          "text": "Send one good paper, and one with two problems."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and come back when you see both."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. The setting removes spaces at both ends, before the length is checked. And the link is a URL, or None."
+        },
+        {
+          "id": "z-run",
+          "text": "The good paper arrives, with a clean title. The bad one is refused. After removing the spaces, nothing is left of the title. And the link isn't a real address."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What to remember",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "sum-1",
+          "text": "Let's recap. A Pydantic model describes good data, once."
+        },
+        {
+          "id": "sum-2",
+          "text": "A parameter with a model as its type comes from the body."
+        },
+        {
+          "id": "sum-3",
+          "text": "All problems are reported together, before your function runs."
+        },
+        {
+          "id": "sum-4",
+          "text": "And unknown fields are ignored, unless you forbid them."
+        },
+        {
+          "id": "sum-next",
+          "text": "The way in is now safe. But what about the way out? We still answer with {200|two hundred} for everything, and paper ninety-nine still crashes the server. We fix both in the next episode."
         }
       ]
     }

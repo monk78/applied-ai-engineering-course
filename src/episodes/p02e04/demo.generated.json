@@ -63,7 +63,7 @@
     "send": [
       {
         "kind": "shell",
-        "input": "curl -s --json '{\"title\": \"RAG\", \"year\": 2020}' http://localhost:8000/papers",
+        "input": "curl --json '{\"title\": \"RAG\", \"year\": 2020}' http://localhost:8000/papers",
         "output": "{\"id\":4,\"title\":\"RAG\",\"year\":2020,\"pages\":null,\"authors\":[]}",
         "exitCode": 0
       }
@@ -87,7 +87,7 @@
     "errors": [
       {
         "kind": "shell",
-        "input": "curl -s --json '{\"title\": \"\", \"year\": \"soon\"}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
+        "input": "curl --json '{\"title\": \"\", \"year\": \"soon\"}' localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
         "output": "{\"loc\":[\"body\",\"title\"],\"msg\":\"String should have at least 1 character\"}\n{\"loc\":[\"body\",\"year\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}\n",
         "exitCode": 0
       }
@@ -95,7 +95,7 @@
     "nested": [
       {
         "kind": "shell",
-        "input": "curl -s --json '{\"title\": \"GPT\", \"year\": 2018, \"authors\": [\"Alec\", 7]}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
+        "input": "curl --json '{\"title\": \"GPT\", \"year\": 2018, \"authors\": [\"Alec\", 7]}' localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
         "output": "{\"loc\":[\"body\",\"authors\",1],\"msg\":\"Input should be a valid string\"}\n",
         "exitCode": 0
       }
@@ -103,7 +103,7 @@
     "quotes": [
       {
         "kind": "shell",
-        "input": "curl -s --json \"{'title': 'RAG'}\" http://localhost:8000/papers | jq -c '.detail[] | {type, msg}'",
+        "input": "curl --json \"{'title': 'RAG'}\" localhost:8000/papers | jq -c '.detail[] | {type, msg}'",
         "output": "{\"type\":\"json_invalid\",\"msg\":\"JSON decode error\"}\n",
         "exitCode": 0
       }
@@ -111,7 +111,7 @@
     "dict": [
       {
         "kind": "shell",
-        "input": "curl -s --json '{\"titel\": 42}' http://localhost:8000/papers",
+        "input": "curl --json '{\"titel\": 42}' http://localhost:8000/papers",
         "output": "{\"titel\":42}",
         "exitCode": 0
       }
@@ -119,7 +119,7 @@
     "loose": [
       {
         "kind": "shell",
-        "input": "curl -s --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers",
+        "input": "curl --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers",
         "output": "{\"title\":\"RAG\",\"pages\":null}",
         "exitCode": 0
       }
@@ -127,7 +127,7 @@
     "strict": [
       {
         "kind": "shell",
-        "input": "curl -s --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
+        "input": "curl --json '{\"title\": \"RAG\", \"page\": 19}' localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
         "output": "{\"loc\":[\"body\",\"page\"],\"msg\":\"Extra inputs are not permitted\"}\n",
         "exitCode": 0
       }
@@ -135,13 +135,13 @@
     "solution": [
       {
         "kind": "shell",
-        "input": "curl -s --json '{\"title\": \"  RAG \", \"link\": \"https://arxiv.org/abs/2005.11401\"}' http://localhost:8000/papers",
+        "input": "curl --json '{\"title\": \"  RAG \", \"link\": \"https://arxiv.org/abs/2005.11401\"}' http://localhost:8000/papers",
         "output": "{\"title\":\"RAG\",\"link\":\"https://arxiv.org/abs/2005.11401\"}",
         "exitCode": 0
       },
       {
         "kind": "shell",
-        "input": "curl -s --json '{\"title\": \"   \", \"link\": \"arxiv\"}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
+        "input": "curl --json '{\"title\": \"   \", \"link\": \"arxiv\"}' localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
         "output": "{\"loc\":[\"body\",\"title\"],\"msg\":\"String should have at least 1 character\"}\n{\"loc\":[\"body\",\"link\"],\"msg\":\"Input should be a valid URL, relative URL without a base\"}\n",
         "exitCode": 0
       }

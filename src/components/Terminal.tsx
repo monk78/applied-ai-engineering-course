@@ -23,6 +23,8 @@ type Props = {
 };
 
 const FRAMES_PER_CHAR = 1.5;
+/** A long command is typed faster, so that nobody waits for it. */
+const framesPerChar = (text: string) => Math.min(FRAMES_PER_CHAR, 48 / Math.max(1, text.length));
 const RUN_DELAY = 9;
 
 type Row = { key: string; prompt?: string; text: string; caret: boolean; error?: boolean; opacity: number };
@@ -60,7 +62,7 @@ export const Terminal = ({
     const previousDone = previous ? (previous.outputAt ?? typedBy(previous)) : -1;
     if (frame < previousDone) return;
 
-    const typed = Math.max(0, Math.floor((frame - typeAt) / FRAMES_PER_CHAR));
+    const typed = Math.max(0, Math.floor((frame - typeAt) / framesPerChar(run.input)));
     const done = frame >= (outputAt ?? typedBy({ run, typeAt }));
     // A server that is already running writes without being asked.
     if (run.kind !== "log")
@@ -125,4 +127,4 @@ export const Terminal = ({
 
 /** Frame at which a command has been typed and Enter pressed. */
 export const typedBy = ({ run, typeAt }: Pick<TerminalStep, "run" | "typeAt">) =>
-  run.kind === "log" ? typeAt : Math.ceil(typeAt + run.input.length * FRAMES_PER_CHAR + RUN_DELAY);
+  run.kind === "log" ? typeAt : Math.ceil(typeAt + run.input.length * framesPerChar(run.input) + RUN_DELAY);

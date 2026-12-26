@@ -1,0 +1,126 @@
+{
+  "id": "p02e07",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Routers and application structure",
+      "beats": [
+        {
+          "id": "intro-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "concept-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "why-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "analogy-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "architecture-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "code-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "line-by-line",
+      "section": "line-by-line",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "line-by-line-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "terminal-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "mistakes",
+      "section": "mistakes",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "mistakes-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "exercise-1",
+          "text": "TODO"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "TODO",
+      "beats": [
+        {
+          "id": "summary-1",
+          "text": "TODO"
+        }
+      ]
+    }
+  ]
+}

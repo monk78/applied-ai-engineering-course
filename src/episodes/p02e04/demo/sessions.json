@@ -30,7 +30,7 @@
   ],
   "send": [
     {
-      "cmd": "curl -s --json '{\"title\": \"RAG\", \"year\": 2020}' http://localhost:8000/papers"
+      "cmd": "curl --json '{\"title\": \"RAG\", \"year\": 2020}' http://localhost:8000/papers"
     }
   ],
   "read": [
@@ -45,17 +45,17 @@
   ],
   "errors": [
     {
-      "cmd": "curl -s --json '{\"title\": \"\", \"year\": \"soon\"}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
+      "cmd": "curl --json '{\"title\": \"\", \"year\": \"soon\"}' localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
     }
   ],
   "nested": [
     {
-      "cmd": "curl -s --json '{\"title\": \"GPT\", \"year\": 2018, \"authors\": [\"Alec\", 7]}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
+      "cmd": "curl --json '{\"title\": \"GPT\", \"year\": 2018, \"authors\": [\"Alec\", 7]}' localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
     }
   ],
   "quotes": [
     {
-      "cmd": "curl -s --json \"{'title': 'RAG'}\" http://localhost:8000/papers | jq -c '.detail[] | {type, msg}'"
+      "cmd": "curl --json \"{'title': 'RAG'}\" localhost:8000/papers | jq -c '.detail[] | {type, msg}'"
     }
   ],
   "_s1": [
@@ -73,7 +73,7 @@
   ],
   "dict": [
     {
-      "cmd": "curl -s --json '{\"titel\": 42}' http://localhost:8000/papers"
+      "cmd": "curl --json '{\"titel\": 42}' http://localhost:8000/papers"
     }
   ],
   "_s2": [
@@ -91,7 +91,7 @@
   ],
   "loose": [
     {
-      "cmd": "curl -s --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers"
+      "cmd": "curl --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers"
     }
   ],
   "_s3": [
@@ -109,7 +109,7 @@
   ],
   "strict": [
     {
-      "cmd": "curl -s --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
+      "cmd": "curl --json '{\"title\": \"RAG\", \"page\": 19}' localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
     }
   ],
   "_s4": [
@@ -127,10 +127,10 @@
   ],
   "solution": [
     {
-      "cmd": "curl -s --json '{\"title\": \"  RAG \", \"link\": \"https://arxiv.org/abs/2005.11401\"}' http://localhost:8000/papers"
+      "cmd": "curl --json '{\"title\": \"  RAG \", \"link\": \"https://arxiv.org/abs/2005.11401\"}' http://localhost:8000/papers"
     },
     {
-      "cmd": "curl -s --json '{\"title\": \"   \", \"link\": \"arxiv\"}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
+      "cmd": "curl --json '{\"title\": \"   \", \"link\": \"arxiv\"}' localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
     }
   ]
 }

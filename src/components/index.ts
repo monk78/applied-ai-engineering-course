@@ -9,6 +9,7 @@ export * from "./Icon";
 export * from "./Lesson";
 export * from "./Panel";
 export * from "./Reveal";
+export * from "./Story";
 export * from "./Subtitles";
 export * from "./Terminal";
 export * from "./Text";

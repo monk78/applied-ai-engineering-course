@@ -1,0 +1,174 @@
+{
+  "_sync": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "tree": [
+    {
+      "cmd": "tree -P '*.py' --noreport -I __pycache__ src"
+    }
+  ],
+  "missing": [
+    {
+      "cmd": "uv run python -c 'from research_assistant.settings import Settings; Settings()' 2>&1 | tail -4"
+    }
+  ],
+  "_env": [
+    {
+      "cmd": "cp example.env .env"
+    }
+  ],
+  "settings": [
+    {
+      "repl": [
+        "from research_assistant.settings import Settings",
+        "settings = Settings()",
+        "settings.page_size",
+        "settings.api_key",
+        "settings.api_key.get_secret_value()"
+      ]
+    }
+  ],
+  "override": [
+    {
+      "cmd": "ASSISTANT_PAGE_SIZE=1 uv run python -c 'from research_assistant.settings import Settings; print(Settings().page_size)'"
+    }
+  ],
+  "typo": [
+    {
+      "cmd": "ASSISTANT_PAGE_SIZE=many uv run python -c 'from research_assistant.settings import Settings; Settings()' 2>&1 | tail -4"
+    }
+  ],
+  "_m": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "list": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "health": [
+    {
+      "cmd": "curl http://localhost:8000/health"
+    }
+  ],
+  "add": [
+    {
+      "cmd": "curl --json '{\"title\": \"bert\", \"year\": 2018}' http://localhost:8000/papers"
+    }
+  ],
+  "_s": [
+    {
+      "stop": "server"
+    }
+  ],
+  "job": [
+    {
+      "cmd": "uv run import_job.py"
+    }
+  ],
+  "_small": [
+    {
+      "start": {
+        "cmd": "env ASSISTANT_PAGE_SIZE=1 uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "small": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "_s1": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_t": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev twice.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "twice": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    },
+    {
+      "cmd": "curl http://localhost:8000/papers/papers"
+    }
+  ],
+  "_s2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_f": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev forgotten.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "forgotten": [
+    {
+      "cmd": "curl http://localhost:8000/authors"
+    }
+  ],
+  "_s3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_patch": [
+    {
+      "cmd": "sed -i 's/    api_key/    recent_since: int = 2015\\n    api_key/' src/research_assistant/settings.py"
+    }
+  ],
+  "_so": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl http://localhost:8000/stats"
+    }
+  ],
+  "_s4": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_so2": [
+    {
+      "start": {
+        "cmd": "env ASSISTANT_RECENT_SINCE=2000 uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution2": [
+    {
+      "cmd": "curl http://localhost:8000/stats"
+    }
+  ],
+  "_s5": [
+    {
+      "stop": "server"
+    }
+  ]
+}

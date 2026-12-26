@@ -1,0 +1,302 @@
+{
+  "id": "p02e05",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Responses, status codes and errors",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Our assistant has a dark secret. If you ask it for a paper that doesn't exist, it crashes. And when you ask for one that does exist, it tells you far too much."
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today, we design the answers. You will send the right status code, give errors that a program can understand, and make sure that private data stays private."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "An answer is a promise",
+      "beats": [
+        {
+          "id": "c-promise",
+          "text": "Everything you send back is a promise to your clients. Other programs will read it, and they will rely on it. So let's look at its three parts."
+        },
+        {
+          "id": "c-status",
+          "text": "The status code says how it went, in one number. Programs look at it first, before they read anything else."
+        },
+        {
+          "id": "c-shape",
+          "text": "The shape of the body is the second part. Which fields can the client expect? With a response model, we write that down."
+        },
+        {
+          "id": "c-error",
+          "text": "And an error has a shape, too. The client should be able to see what went wrong, and what to do about it."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Two problems in one endpoint",
+      "beats": [
+        {
+          "id": "w-leak",
+          "text": "Here is our endpoint from the last episode. We ask for paper one. And there it is. The email address of the person who added it. Nobody wanted to show that. We just returned the whole dictionary."
+        },
+        {
+          "id": "w-crash",
+          "text": "And paper ninety-nine gives us a {500.|five hundred.} That means, the server is broken. But it isn't! There is simply no such paper. The client can't know that. It may even try again and again."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The counter at the post office",
+      "beats": [
+        {
+          "id": "a-found",
+          "text": "Imagine the counter at the post office. You ask for a parcel. They give you the parcel, but not the list with everybody's names and addresses. That is the response model."
+        },
+        {
+          "id": "a-missing",
+          "text": "If there is no parcel, they say so. Sorry, nothing here for this number. That's a {404.|four oh four.} An honest, useful answer."
+        },
+        {
+          "id": "a-broken",
+          "text": "And if the clerk faints when you ask, that is a {500.|five hundred.} It is not your fault, and there is nothing you can do."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "The way out",
+      "beats": [
+        {
+          "id": "f-function",
+          "text": "Let's look at the way out. Your function has finished. It can end in two ways. It returns something, or it raises an exception."
+        },
+        {
+          "id": "f-model",
+          "text": "If it returns something, the response model acts as a filter. Only the fields from the model get through. The email address doesn't."
+        },
+        {
+          "id": "f-out",
+          "text": "Then, the status code is added, and the answer leaves the house."
+        },
+        {
+          "id": "f-raise",
+          "text": "But an exception leaves the function immediately. FastAPI looks for a handler that knows this exception, and that handler writes the answer."
+        },
+        {
+          "id": "f-unknown",
+          "text": "Is there no handler? Then it's a {500.|five hundred.} Something happened that nobody has thought about."
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "section": "code",
+      "heading": "A model for the answer",
+      "beats": [
+        {
+          "id": "m-schema",
+          "text": "First, the model. A new paper has a title and a year. A paper has the same fields, and in addition, a number. So it inherits from the first one. The email address isn't mentioned at all."
+        },
+        {
+          "id": "m-use",
+          "text": "Then we give it to the endpoint. Response model, paper. The function still returns the whole dictionary."
+        },
+        {
+          "id": "m-clean",
+          "text": "But look what arrives. Title, year, and number. The rest is gone. You list what may go out, instead of what may not. That is much safer, because you can't forget anything."
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "section": "code",
+      "heading": "Say what went wrong",
+      "beats": [
+        {
+          "id": "e-raise",
+          "text": "Now the missing paper. If the number isn't in our dictionary, we raise an HTTP exception, with a status and a text."
+        },
+        {
+          "id": "e-missing",
+          "text": "And the client gets a clear answer. {404,|four oh four,} there is no paper ninety-nine. Our function stopped right there. It never reached the return."
+        },
+        {
+          "id": "e-create",
+          "text": "When something was created, {201|two hundred one} is better than {200.|two hundred.} We write it into the decorator, because it's the same for every success."
+        },
+        {
+          "id": "e-delete",
+          "text": "And when we delete something, there is nothing left to show. That is {204,|two hundred four,} no content. If we try it again, the paper is really gone."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "One place for the same error",
+      "beats": [
+        {
+          "id": "l24",
+          "text": "But now we have the same check in two functions, and soon in ten. So we move it into a function called find. If there is no paper, it raises our own exception."
+        },
+        {
+          "id": "l12",
+          "text": "And on line eleven, we tell FastAPI: whenever this exception arrives, call this function."
+        },
+        {
+          "id": "l13",
+          "text": "It gets the request and the error. The error knows which number was wrong."
+        },
+        {
+          "id": "l14",
+          "text": "Line thirteen builds the answer by hand, because there is no return value that FastAPI could convert."
+        },
+        {
+          "id": "l16",
+          "text": "The text is for people. The code is for programs. A program should never have to compare whole sentences."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "The same answer everywhere",
+      "beats": [
+        {
+          "id": "t-same",
+          "text": "Let's try it. Reading paper ninety-nine, and deleting paper ninety-nine. Exactly the same error, from one single place."
+        },
+        {
+          "id": "t-which",
+          "text": "And here are the numbers that you will use the most. {200,|Two hundred,} here it is. {201,|two hundred one,} created. {204,|two hundred four,} done, nothing to show."
+        },
+        {
+          "id": "t-client",
+          "text": "{404,|Four oh four,} it doesn't exist. {409,|four oh nine,} it conflicts with something that is already there. And {422,|four twenty-two,} the data is wrong. FastAPI sends that one by itself."
+        }
+      ]
+    },
+    {
+      "id": "mistake-fine",
+      "section": "mistakes",
+      "heading": "Mistake 1: an error that says OK",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. This function returns an error as a dictionary. It looks reasonable."
+        },
+        {
+          "id": "m1-error",
+          "text": "But the status is {200.|two hundred.} OK! Every client will believe that this is a paper. Raise an exception, and don't return errors."
+        }
+      ]
+    },
+    {
+      "id": "mistake-promise",
+      "section": "mistakes",
+      "heading": "Mistake 2: breaking your own promise",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, the function forgets the year. But the model says that a paper always has one."
+        },
+        {
+          "id": "m2-error",
+          "text": "FastAPI checks your answers, too. The client sees a {500,|five hundred,} and the reason is in the log of the server. Response, year, field required. Be glad about it. The client would have crashed instead."
+        }
+      ]
+    },
+    {
+      "id": "mistake-chatty",
+      "section": "mistakes",
+      "heading": "Mistake 3: telling strangers too much",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, somebody catches everything, and sends the text of the error to the client."
+        },
+        {
+          "id": "m3-error",
+          "text": "Now a stranger knows how the folders on your server are called. Let unknown errors be a plain {500.|five hundred.} The details belong in your log."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "x-start",
+          "text": "Your turn. Nobody should be able to add the same paper twice."
+        },
+        {
+          "id": "x-second",
+          "text": "Compare the titles, and ignore capital letters. If the paper is already there, answer with {409.|four oh nine.}"
+        },
+        {
+          "id": "x-third",
+          "text": "And if it is new, the answer must be {201.|two hundred one.}"
+        },
+        {
+          "id": "x-pause",
+          "text": "Pause here, and try the same paper two times."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. Any is true, as soon as one title is the same. Then we raise the exception, before anything is stored."
+        },
+        {
+          "id": "z-run",
+          "text": "The first time, {201.|two hundred one.} The second time, with a small letter, {409.|four oh nine.} The client knows exactly what happened, without reading a single word."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. The status code is the first thing a client looks at. So make it honest."
+        },
+        {
+          "id": "sum-2",
+          "text": "A response model lists what may leave the house."
+        },
+        {
+          "id": "sum-3",
+          "text": "Raise errors, and don't return them."
+        },
+        {
+          "id": "sum-4",
+          "text": "And with an exception handler, one kind of error always gets the same answer."
+        },
+        {
+          "id": "sum-next",
+          "text": "Did you notice that all our functions simply grab the same global dictionary? That will cause trouble soon. In the next episode, we hand them what they need. It's called dependency injection."
+        }
+      ]
+    }
+  ]
+}

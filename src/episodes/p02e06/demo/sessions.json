@@ -1,0 +1,166 @@
+{
+  "_sync": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "_b": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev simple.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "simple": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "_s0": [
+    {
+      "stop": "server"
+    }
+  ],
+  "start": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "use": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    },
+    {
+      "cmd": "curl http://localhost:8000/papers/count"
+    }
+  ],
+  "use-log": [
+    {
+      "log": "server"
+    }
+  ],
+  "close-log": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_v": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev visit.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "visit": [
+    {
+      "cmd": "curl http://localhost:8000/"
+    }
+  ],
+  "visit-log": [
+    {
+      "log": "server"
+    }
+  ],
+  "_s2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_w": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev swap.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "swap": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "_s3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "called": [
+    {
+      "cmd": "uv run python called.py 2>&1 | tail -1"
+    }
+  ],
+  "_sl": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev slow.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "slow": [
+    {
+      "cmd": "curl -w '\\n%{time_total} s\\n' http://localhost:8000/model"
+    },
+    {
+      "cmd": "curl -w '\\n%{time_total} s\\n' http://localhost:8000/model"
+    }
+  ],
+  "_s4": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_l": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev leak.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "leak": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "leak-log": [
+    {
+      "log": "server",
+      "match": "^(connected|disconnected|ZeroDivision)|500"
+    }
+  ],
+  "_s5": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_so": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl http://localhost:8000/papers/2/title"
+    },
+    {
+      "cmd": "curl http://localhost:8000/papers/99/title"
+    },
+    {
+      "cmd": "curl http://localhost:8000/papers/99"
+    }
+  ],
+  "_s6": [
+    {
+      "stop": "server"
+    }
+  ]
+}

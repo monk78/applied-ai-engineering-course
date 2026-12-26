@@ -1,0 +1,150 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "called.py": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\nfrom research_assistant.library import Library\n\napp = FastAPI()\n\n\ndef get_library() -> Library:\n    return Library(\"library.json\")\n\n\n@app.get(\"/papers\")\ndef list_papers(library: Annotated[Library, Depends(get_library())]):\n    return library.all()\n",
+    "grab.py": "from fastapi import FastAPI\n\nfrom research_assistant.library import Library\n\nlibrary = Library(\"library.json\")\napp = FastAPI()\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return library.all()\n\n\n@app.get(\"/papers/count\")\ndef count_papers():\n    return len(library.all())\n",
+    "leak.py": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\n\ndef get_connection():\n    print(\"connected\")\n    yield \"connection\"\n    print(\"disconnected\")\n\n\n@app.get(\"/papers\")\ndef list_papers(connection: Annotated[str, Depends(get_connection)]):\n    return 15 / 0\n",
+    "library.json": "[\n  { \"id\": 1, \"title\": \"Adam\", \"year\": 2014 },\n  { \"id\": 2, \"title\": \"BERT\", \"year\": 2018 }\n]\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "simple.py": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\nfrom research_assistant.library import Library\n\napp = FastAPI()\n\n\ndef get_library() -> Library:\n    return Library(\"library.json\")\n\n\n@app.get(\"/papers\")\ndef list_papers(library: Annotated[Library, Depends(get_library)]):\n    return library.all()\n",
+    "slow.py": "import time\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\n\ndef get_model() -> dict:\n    time.sleep(2)  # load a large file\n    return {\"name\": \"summary model\"}\n\n\n@app.get(\"/model\")\ndef show_model(model: Annotated[dict, Depends(get_model)]):\n    return model\n",
+    "solution.py": "from typing import Annotated\n\nfrom fastapi import Depends, HTTPException\n\nfrom research_assistant.main import LibraryDep, app\n\n\ndef get_paper(paper_id: int, library: LibraryDep) -> dict:\n    paper = library.find(paper_id)\n    if paper is None:\n        raise HTTPException(status_code=404, detail=f\"There is no paper {paper_id}\")\n    return paper\n\n\nPaperDep = Annotated[dict, Depends(get_paper)]\n\n\n@app.get(\"/papers/{paper_id}\")\ndef read_paper(paper: PaperDep):\n    return paper\n\n\n@app.get(\"/papers/{paper_id}/title\")\ndef read_title(paper: PaperDep):\n    return paper[\"title\"]\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/library.py": "import json\nfrom pathlib import Path\n\n\nclass Library:\n    \"\"\"All papers from one file.\"\"\"\n\n    def __init__(self, file: str):\n        self.papers = json.loads(Path(file).read_text(encoding=\"utf-8\"))\n\n    def all(self) -> list[dict]:\n        return self.papers\n\n    def find(self, paper_id: int) -> dict | None:\n        return next((paper for paper in self.papers if paper[\"id\"] == paper_id), None)\n",
+    "src/research_assistant/main.py": "from contextlib import asynccontextmanager\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, Request\n\nfrom research_assistant.library import Library\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    app.state.library = Library(\"library.json\")\n    print(\"The library is open\")\n    yield\n    print(\"The library is closed\")\n\n\napp = FastAPI(title=\"Research Assistant\", lifespan=lifespan)\n\n\ndef get_library(request: Request) -> Library:\n    return request.app.state.library\n\n\nLibraryDep = Annotated[Library, Depends(get_library)]\n\n\n@app.get(\"/papers\")\ndef list_papers(library: LibraryDep):\n    return library.all()\n\n\n@app.get(\"/papers/count\")\ndef count_papers(library: LibraryDep):\n    return len(library.all())\n",
+    "src/research_assistant/py.typed": "",
+    "swap.py": "from research_assistant.library import Library\nfrom research_assistant.main import app, get_library\n\napp.dependency_overrides[get_library] = lambda: Library(\"test_library.json\")\n",
+    "test_library.json": "[{ \"id\": 7, \"title\": \"Test paper\", \"year\": 2000 }]\n",
+    "visit.py": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI\n\napp = FastAPI()\n\n\ndef open_log():\n    file = open(\"visits.txt\", \"a\", encoding=\"utf-8\")\n    print(\"opened\")\n    try:\n        yield file\n    finally:\n        file.close()\n        print(\"closed\")\n\n\n@app.get(\"/\")\ndef visit(log: Annotated[object, Depends(open_log)]):\n    print(\"working\")\n    return {\"message\": \"Welcome\"}\n"
+  },
+  "sessions": {
+    "simple": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "[{\"id\":1,\"title\":\"Adam\",\"year\":2014},{\"id\":2,\"title\":\"BERT\",\"year\":2018}]",
+        "exitCode": 0
+      }
+    ],
+    "start": [
+      {
+        "kind": "shell",
+        "input": "uv run fastapi dev src/research_assistant/main.py",
+        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: research_assistant.main:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [12128] using WatchFiles\nINFO:     Started server process [12197]\nINFO:     Waiting for application startup.\nThe library is open\nINFO:     Application startup complete.",
+        "exitCode": 0
+      }
+    ],
+    "use": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "[{\"id\":1,\"title\":\"Adam\",\"year\":2014},{\"id\":2,\"title\":\"BERT\",\"year\":2018}]",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/count",
+        "output": "2",
+        "exitCode": 0
+      }
+    ],
+    "use-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "INFO:     127.0.0.1:49004 - \"GET /papers HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:53568 - \"GET /papers/count HTTP/1.1\" 200 OK",
+        "exitCode": 0
+      }
+    ],
+    "close-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "INFO:     Shutting down\nINFO:     Waiting for application shutdown.\nThe library is closed\nINFO:     Application shutdown complete.\nINFO:     Finished server process [12197]\nINFO:     Stopping reloader process [12128]",
+        "exitCode": 0
+      }
+    ],
+    "visit": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/",
+        "output": "{\"message\":\"Welcome\"}",
+        "exitCode": 0
+      }
+    ],
+    "visit-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "opened\nworking\nINFO:     127.0.0.1:53570 - \"GET / HTTP/1.1\" 200 OK\nclosed",
+        "exitCode": 0
+      }
+    ],
+    "swap": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "[{\"id\":7,\"title\":\"Test paper\",\"year\":2000}]",
+        "exitCode": 0
+      }
+    ],
+    "called": [
+      {
+        "kind": "shell",
+        "input": "uv run python called.py 2>&1 | tail -1",
+        "output": "TypeError: <research_assistant.library.Library object at 0x7fce32c4dd30> is not a callable object\n",
+        "exitCode": 0
+      }
+    ],
+    "slow": [
+      {
+        "kind": "shell",
+        "input": "curl -w '\\n%{time_total} s\\n' http://localhost:8000/model",
+        "output": "{\"name\":\"summary model\"}\n2.107789 s\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -w '\\n%{time_total} s\\n' http://localhost:8000/model",
+        "output": "{\"name\":\"summary model\"}\n2.011333 s\n",
+        "exitCode": 0
+      }
+    ],
+    "leak": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "Internal Server Error",
+        "exitCode": 0
+      }
+    ],
+    "leak-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "connected\nINFO:     127.0.0.1:57966 - \"GET /papers HTTP/1.1\" 500 Internal Server Error\nZeroDivisionError: division by zero",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/2/title",
+        "output": "\"BERT\"",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/99/title",
+        "output": "{\"detail\":\"There is no paper 99\"}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/99",
+        "output": "{\"detail\":\"There is no paper 99\"}",
+        "exitCode": 0
+      }
+    ]
+  }
+}

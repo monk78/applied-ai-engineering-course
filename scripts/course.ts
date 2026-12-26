@@ -212,6 +212,8 @@ type Step = {
   log?: string;
   /** Only this many of its last lines, for a long traceback. */
   last?: number;
+  /** Only the lines that match this expression. */
+  match?: string;
   /** Stops it with Ctrl and C. */
   stop?: string;
 };
@@ -292,7 +294,9 @@ const capture = (id: string) => {
       return [{ kind: "shell", input: cmd, output: newOutput(name), exitCode: 0 }];
     }
     if (step.log) {
-      const lines = newOutput(step.log).split("\n");
+      const lines = newOutput(step.log)
+        .split("\n")
+        .filter((line) => !step.match || new RegExp(step.match).test(line));
       return [
         { kind: "log", input: "", output: lines.slice(-(step.last ?? lines.length)).join("\n"), exitCode: 0 },
       ];
