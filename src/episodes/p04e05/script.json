@@ -23,7 +23,7 @@
     {
       "id": "concept",
       "section": "concept",
-      "heading": "Three new words",
+      "heading": "Four new words",
       "beats": [
         {
           "id": "c-stream",
@@ -46,19 +46,20 @@
     {
       "id": "race",
       "section": "why",
-      "heading": "The same seven seconds",
+      "heading": "One answer, shown two ways",
       "beats": [
         {
           "id": "w-start",
-          "text": "Let's watch both, in real time. This is a recording of our model. Go."
+          "text": "Let's watch both, in real time. On the left, we wait for the whole answer. On the right, we show each token when it arrives."
         },
         {
-          "id": "w-left",
-          "text": "On the left, we wait for the whole answer. On the right, we show each token when it arrives."
+          "id": "w-go",
+          "text": "Ready? Go."
         },
         {
           "id": "w-read",
-          "text": "You've been reading for a while now. And on the left, there's still nothing."
+          "text": "You're already reading. And on the left, there's still nothing.",
+          "holdSec": 4.4
         },
         {
           "id": "w-end",

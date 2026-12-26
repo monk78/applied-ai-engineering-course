@@ -258,6 +258,7 @@ const capture = (id: string) => {
         "SSL_CERT_FILE",
         "NODE_EXTRA_CA_CERTS",
         "NODE_PATH",
+        "PLAYWRIGHT_BROWSERS_PATH",
       ].flatMap((name) => (process.env[name] ? [[name, process.env[name]]] : [])),
     ),
     NO_COLOR: "1",
