@@ -1,8 +1,9 @@
 // Takes a picture of a page of a running demo, for example FastAPI's documentation.
 //   node scripts/browser-shot.mjs <url> <out.png> [steps.json]
 // Steps are done in order: {"click": "selector"}, {"fill": ["selector", "text"]}, {"show": "selector"}, {"wait": 500}, {"shot": "other.png"}.
+// {"console": "file.json"} saves what the page has written to the console so far, and {"goto": "url"} opens another page.
 // Swagger UI normally comes from a CDN. Set SWAGGER_DIR to an unpacked `swagger-ui-dist` to work offline.
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { createRequire } from "node:module";
 
@@ -22,6 +23,8 @@ if (process.env.SWAGGER_DIR)
       contentType: route.request().url().endsWith(".css") ? "text/css" : "text/javascript",
     }),
   );
+const messages = [];
+page.on("console", (m) => messages.push({ type: m.type(), text: m.text() }));
 await page.goto(url);
 await page.waitForTimeout(1500);
 // The dark theme that Swagger UI brings along.
@@ -35,6 +38,8 @@ for (const step of steps ? JSON.parse(readFileSync(steps, "utf8")) : []) {
       .first()
       .evaluate((node) => node.scrollIntoView({ block: "start" }));
   if (step.wait) await page.waitForTimeout(step.wait);
+  if (step.goto) await page.goto(step.goto);
+  if (step.console) writeFileSync(step.console, JSON.stringify(messages.splice(0), null, 2));
   if (step.shot) await page.screenshot({ path: step.shot });
 }
 await page.screenshot({ path: out });

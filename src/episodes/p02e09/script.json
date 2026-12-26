@@ -1,0 +1,283 @@
+{
+  "id": "p02e09",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Async endpoints and background work",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Ten people open our app at the same moment. Each request needs one second. How long does the last one wait? One second, or ten?"
+        },
+        {
+          "id": "intro-goal",
+          "text": "With FastAPI, the answer depends on one single word in your code. Today, you will see both. And after that, we answer people immediately, even if the real work takes minutes."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three ways to wait",
+      "beats": [
+        {
+          "id": "c-async",
+          "text": "You know {async|a-sync} functions. While they await something, the event loop takes care of others. An endpoint can be such a function, too."
+        },
+        {
+          "id": "c-def",
+          "text": "A normal function can't step aside. So FastAPI puts it into a thread. A thread is like a second worker in the same program. While it waits, the event loop is free. All the endpoints we have written so far work that way."
+        },
+        {
+          "id": "c-blocking",
+          "text": "And then there is the dangerous combination. An {async|a-sync} function that does something slow, without await. It's called a blocking call. It stops the event loop, and everybody waits."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "One word, ten seconds",
+      "beats": [
+        {
+          "id": "w-load",
+          "text": "Here are ten visitors at the same time. With await, they are all done after a good second. With a normal function, too."
+        },
+        {
+          "id": "w-blocked",
+          "text": "And now the third one. Ten seconds! The same work, and the same visitors. They stand in a line, one behind the other, because one line of code holds up everybody."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A receptionist",
+      "beats": [
+        {
+          "id": "a-polite",
+          "text": "Imagine a receptionist in a hotel. A guest has a question, and somebody has to be called. A good receptionist leaves a message, and helps the next guest while they wait. That's await."
+        },
+        {
+          "id": "a-thread",
+          "text": "Or they say to a colleague, please take care of this. That's a thread. There is a limited number of colleagues, but it works."
+        },
+        {
+          "id": "a-blocked",
+          "text": "But if the receptionist holds the phone to their ear, and stares at the wall until somebody answers, the whole lobby has to wait. Even the guest who only wants a key."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "What FastAPI does with your function",
+      "beats": [
+        {
+          "id": "f-look",
+          "text": "How does FastAPI decide? It looks at your function. Is there the word {async|a-sync} in front of it?"
+        },
+        {
+          "id": "f-async",
+          "text": "If yes, it runs directly on the event loop. Fast, and good for thousands of requests. But you give a promise: I will never block."
+        },
+        {
+          "id": "f-thread",
+          "text": "If not, it goes into the thread pool. That's a group of up to forty threads. If all of them are busy, the next request waits."
+        },
+        {
+          "id": "f-rule",
+          "text": "So here is the rule. Do you have something to await? Then write {async.|a-sync.} If not, or if you are not sure, write a normal function. It's never wrong, and only a little slower."
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "section": "code",
+      "heading": "Three endpoints",
+      "beats": [
+        {
+          "id": "p-async",
+          "text": "Let's look at the code. The first one is {async,|a-sync,} and awaits. It could be a call to a language model."
+        },
+        {
+          "id": "p-thread",
+          "text": "The second one is a normal function, with a normal sleep. Many libraries work like that."
+        },
+        {
+          "id": "p-blocked",
+          "text": "And the third one mixes both. An {async|a-sync} function, with a normal sleep. No error, no warning. In your own tests, with one visitor, it's perfectly fast."
+        },
+        {
+          "id": "p-hundred",
+          "text": "And with a hundred visitors, you can see the size of the thread pool. {Async|A-sync} still needs a good second. With threads, it's three. Forty, forty, and the last twenty."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Answer first, work later",
+      "beats": [
+        {
+          "id": "l08",
+          "text": "Now to the second question. A summary may take a minute. Nobody wants to wait that long for a response. So we answer immediately, and do the work afterwards."
+        },
+        {
+          "id": "l11",
+          "text": "This is the work. Slow, but a completely normal function."
+        },
+        {
+          "id": "l18",
+          "text": "The status {202|two hundred two} means accepted. I have understood it, and I will take care of it."
+        },
+        {
+          "id": "l19",
+          "text": "Background tasks is something FastAPI gives us. We only ask for it with a parameter."
+        },
+        {
+          "id": "l21",
+          "text": "Line twenty puts the job on the list. We pass the function and its argument, but without calling it."
+        },
+        {
+          "id": "l22",
+          "text": "And then we return. First the client gets the answer, and only then the work begins."
+        },
+        {
+          "id": "l25",
+          "text": "With a second address, the client can ask how it's going."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Watch the order",
+      "beats": [
+        {
+          "id": "t-post",
+          "text": "We ask for a summary. {202,|Two hundred two,} accepted, and the answer is there immediately."
+        },
+        {
+          "id": "t-status",
+          "text": "We ask for the status. Still working. A few seconds later, we ask again, and it is finished."
+        },
+        {
+          "id": "t-log",
+          "text": "The log of the server shows the order. First the answer, and then, working on paper one."
+        }
+      ]
+    },
+    {
+      "id": "mistake-await",
+      "section": "mistakes",
+      "heading": "Mistake 1: forgetting await",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. Here, we call an {async|a-sync} function, but we forget the word await."
+        },
+        {
+          "id": "m1-error",
+          "text": "Then the title is not a text. It's a coroutine, a promise that nobody has kept. And that can't be turned into JSON. If you ever read the word coroutine in an error, look for a missing await."
+        }
+      ]
+    },
+    {
+      "id": "mistake-silent",
+      "section": "mistakes",
+      "heading": "Mistake 2: nobody hears the error",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, the background job crashes. But the client has already gone home with a {202.|two hundred two.}"
+        },
+        {
+          "id": "m2-error",
+          "text": "The error is only in the log. So save the status of a job, and also save it when it fails. Then somebody can ask."
+        }
+      ]
+    },
+    {
+      "id": "mistake-lost",
+      "section": "mistakes",
+      "heading": "Mistake 3: trusting it with everything",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, important work in a background task. It lives in the memory of this one server. If you restart it, the job is gone. Nobody will ever know."
+        },
+        {
+          "id": "m3-error",
+          "text": "For an email, or a small clean-up, that's fine. For paid orders, or for a job of an hour, you need a real job queue, which survives a restart. We will build one later in this course."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. You have an old library that needs a second, and can't await. But your endpoint is {async,|a-sync,} because it also waits for something else."
+        },
+        {
+          "id": "e-second",
+          "text": "Run the old function without blocking the others. Look for {asyncio.to_thread.|a-sync eye oh, to thread.}"
+        },
+        {
+          "id": "e-third",
+          "text": "And let both things happen at the same time."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and measure it with five visitors."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. To thread puts the old function into a thread, and gives us something to await. And gather, which you already know, waits for both."
+        },
+        {
+          "id": "z-run",
+          "text": "Five visitors, each with two jobs of one second. And everybody is done after a good second."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. {Async|A-sync} endpoints run on the event loop. They must never block."
+        },
+        {
+          "id": "sum-2",
+          "text": "Normal functions run in a thread. When in doubt, use them."
+        },
+        {
+          "id": "sum-3",
+          "text": "Slow work goes into a background task, and the client gets a {202.|two hundred two.}"
+        },
+        {
+          "id": "sum-4",
+          "text": "But important work needs a real queue."
+        },
+        {
+          "id": "sum-next",
+          "text": "Our API is getting really good. But if a web page tries to use it, the browser says no. Even though curl says yes. Why? That's a story about safety, and it's next."
+        }
+      ]
+    }
+  ]
+}

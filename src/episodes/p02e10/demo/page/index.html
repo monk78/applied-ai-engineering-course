@@ -1,0 +1,37 @@
+<!doctype html>
+<title>My papers</title>
+<style>
+  body { background: #0f1218; color: #e8ecf4; font: 26px system-ui, sans-serif; padding: 28px 44px; }
+  button { font: inherit; padding: 10px 26px; margin-right: 16px; border: 0; border-radius: 8px; background: #6ea8fe; color: #0b0d12; }
+  #result { margin-top: 26px; font-size: 30px; }
+</style>
+<h2>My papers</h2>
+<button onclick="load()">Load papers</button>
+<button onclick="add()">Add a paper</button>
+<div id="result">Nothing loaded yet</div>
+<script>
+  const api = "http://localhost:8000/papers";
+  const show = (text) => (document.getElementById("result").textContent = text);
+
+  async function load() {
+    try {
+      const response = await fetch(api);
+      show((await response.json()).join(", "));
+    } catch (error) {
+      show("Error: " + error.message);
+    }
+  }
+
+  async function add() {
+    try {
+      const response = await fetch(api, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "LoRA" }),
+      });
+      show("Added: " + (await response.json()).title);
+    } catch (error) {
+      show("Error: " + error.message);
+    }
+  }
+</script>

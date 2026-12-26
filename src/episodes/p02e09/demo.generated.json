@@ -1,0 +1,128 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "forgot_await.py": "import asyncio\n\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\nasync def load_title():\n    await asyncio.sleep(0.1)\n    return \"Adam\"\n\n\n@app.get(\"/title\")\nasync def read_title():\n    title = load_title()\n    return {\"title\": title}\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\", \"httpx>=0.28.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "silent.py": "from fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI()\n\n\ndef summarise(paper_id: int) -> None:\n    raise RuntimeError(\"The model is not available\")\n\n\n@app.post(\"/papers/{paper_id}/summary\", status_code=202)\ndef request_summary(paper_id: int, tasks: BackgroundTasks):\n    tasks.add_task(summarise, paper_id)\n    return {\"status\": \"working\"}\n",
+    "solution.py": "import asyncio\nimport time\n\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\ndef count_words() -> int:\n    time.sleep(1)  # an old library that can't await\n    return 5210\n\n\n@app.get(\"/words\")\nasync def read_words():\n    words, _ = await asyncio.gather(asyncio.to_thread(count_words), asyncio.sleep(1))\n    return {\"words\": words}\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/main.py": "import time\n\nfrom fastapi import BackgroundTasks, FastAPI\n\napp = FastAPI(title=\"Research Assistant\")\n\njobs: dict[int, str] = {}\n\n\ndef summarise(paper_id: int) -> None:\n    print(\"working on paper\", paper_id)\n    time.sleep(3)  # read the paper, ask the model\n    jobs[paper_id] = \"finished\"\n    print(\"finished paper\", paper_id)\n\n\n@app.post(\"/papers/{paper_id}/summary\", status_code=202)\ndef request_summary(paper_id: int, tasks: BackgroundTasks):\n    jobs[paper_id] = \"working\"\n    tasks.add_task(summarise, paper_id)\n    return {\"status\": \"working\"}\n\n\n@app.get(\"/papers/{paper_id}/summary\")\ndef summary_status(paper_id: int):\n    return {\"status\": jobs.get(paper_id, \"unknown\")}\n",
+    "src/research_assistant/py.typed": "",
+    "visitors.py": "import asyncio\nimport sys\nimport time\n\nimport httpx\n\n\nasync def main(path, visitors=10):\n    async with httpx.AsyncClient(base_url=\"http://localhost:8000\", timeout=60) as client:\n        start = time.perf_counter()\n        await asyncio.gather(*[client.get(path) for _ in range(visitors)])\n        print(f\"{visitors} visitors, {time.perf_counter() - start:.1f} seconds\")\n\n\nasyncio.run(main(sys.argv[1], *map(int, sys.argv[2:])))\n",
+    "waiting.py": "import asyncio\nimport time\n\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/async\")\nasync def waits_politely():\n    await asyncio.sleep(1)\n    return \"done\"\n\n\n@app.get(\"/thread\")\ndef waits_in_a_thread():\n    time.sleep(1)\n    return \"done\"\n\n\n@app.get(\"/blocked\")\nasync def blocks_everybody():\n    time.sleep(1)\n    return \"done\"\n"
+  },
+  "sessions": {
+    "async": [
+      {
+        "kind": "shell",
+        "input": "uv run visitors.py /async",
+        "output": "10 visitors, 1.2 seconds\n",
+        "exitCode": 0
+      }
+    ],
+    "thread": [
+      {
+        "kind": "shell",
+        "input": "uv run visitors.py /thread",
+        "output": "10 visitors, 1.2 seconds\n",
+        "exitCode": 0
+      }
+    ],
+    "blocked": [
+      {
+        "kind": "shell",
+        "input": "uv run visitors.py /blocked",
+        "output": "10 visitors, 10.1 seconds\n",
+        "exitCode": 0
+      }
+    ],
+    "hundred": [
+      {
+        "kind": "shell",
+        "input": "uv run visitors.py /async 100",
+        "output": "100 visitors, 1.4 seconds\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run visitors.py /thread 100",
+        "output": "100 visitors, 3.3 seconds\n",
+        "exitCode": 0
+      }
+    ],
+    "job": [
+      {
+        "kind": "shell",
+        "input": "curl -i -X POST http://localhost:8000/papers/1/summary",
+        "output": "HTTP/1.1 202 Accepted\r\ndate: Sat, 26 Dec 2026 15:17:31 GMT\r\nserver: uvicorn\r\ncontent-length: 20\r\ncontent-type: application/json\r\n\r\n{\"status\":\"working\"}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/1/summary",
+        "output": "{\"status\":\"working\"}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "sleep 3",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/1/summary",
+        "output": "{\"status\":\"finished\"}",
+        "exitCode": 0
+      }
+    ],
+    "job-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "INFO:     127.0.0.1:34244 - \"POST /papers/1/summary HTTP/1.1\" 202 Accepted\nworking on paper 1\nINFO:     127.0.0.1:34248 - \"GET /papers/1/summary HTTP/1.1\" 200 OK\nfinished paper 1\nINFO:     127.0.0.1:51496 - \"GET /papers/1/summary HTTP/1.1\" 200 OK",
+        "exitCode": 0
+      }
+    ],
+    "forgot": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/title",
+        "output": "Internal Server Error",
+        "exitCode": 0
+      }
+    ],
+    "forgot-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "TypeError: 'coroutine' object is not iterable",
+        "exitCode": 0
+      }
+    ],
+    "silent": [
+      {
+        "kind": "shell",
+        "input": "curl -X POST http://localhost:8000/papers/1/summary",
+        "output": "{\"status\":\"working\"}",
+        "exitCode": 0
+      }
+    ],
+    "silent-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "INFO:     127.0.0.1:50594 - \"POST /papers/1/summary HTTP/1.1\" 202 Accepted\nRuntimeError: The model is not available",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run visitors.py /words 5",
+        "output": "5 visitors, 1.3 seconds\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

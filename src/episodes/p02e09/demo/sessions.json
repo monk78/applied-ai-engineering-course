@@ -1,0 +1,142 @@
+{
+  "_sync": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "_w": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev waiting.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "async": [
+    {
+      "cmd": "uv run visitors.py /async"
+    }
+  ],
+  "thread": [
+    {
+      "cmd": "uv run visitors.py /thread"
+    }
+  ],
+  "blocked": [
+    {
+      "cmd": "uv run visitors.py /blocked"
+    }
+  ],
+  "hundred": [
+    {
+      "cmd": "uv run visitors.py /async 100"
+    },
+    {
+      "cmd": "uv run visitors.py /thread 100"
+    }
+  ],
+  "_s": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_m": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "job": [
+    {
+      "cmd": "curl -i -X POST http://localhost:8000/papers/1/summary"
+    },
+    {
+      "cmd": "curl http://localhost:8000/papers/1/summary"
+    },
+    {
+      "cmd": "sleep 3"
+    },
+    {
+      "cmd": "curl http://localhost:8000/papers/1/summary"
+    }
+  ],
+  "job-log": [
+    {
+      "log": "server",
+      "match": "^(?!WARN)."
+    }
+  ],
+  "_s1": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_f": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev forgot_await.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "forgot": [
+    {
+      "cmd": "curl http://localhost:8000/title"
+    }
+  ],
+  "forgot-log": [
+    {
+      "log": "server",
+      "match": "^TypeError: .coroutine"
+    }
+  ],
+  "_s2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_q": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev silent.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "silent": [
+    {
+      "cmd": "curl -X POST http://localhost:8000/papers/1/summary"
+    }
+  ],
+  "silent-log": [
+    {
+      "log": "server",
+      "match": "^(INFO|RuntimeError)"
+    }
+  ],
+  "_s3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_so": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run visitors.py /words 5"
+    }
+  ],
+  "_s4": [
+    {
+      "stop": "server"
+    }
+  ]
+}

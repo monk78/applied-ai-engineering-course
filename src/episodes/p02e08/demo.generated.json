@@ -1,14 +1,200 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "first.py": "from fastapi import FastAPI, Request\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")\nasync def watch(request: Request, call_next):\n    print(\"before\", request.url.path)\n    response = await call_next(request)\n    print(\"after\", response.status_code)\n    return response\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    print(\"    working\")\n    return [\"Adam\", \"BERT\"]\n",
+    "no_return.py": "from fastapi import FastAPI, Request\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")\nasync def watch(request: Request, call_next):\n    response = await call_next(request)\n    print(\"after\", response.status_code)\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return [\"Adam\", \"BERT\"]\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "raise_here.py": "from fastapi import FastAPI, HTTPException, Request\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")\nasync def check_key(request: Request, call_next):\n    if \"x-api-key\" not in request.headers:\n        raise HTTPException(status_code=401, detail=\"Please send a key\")\n    return await call_next(request)\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return [\"Adam\", \"BERT\"]\n",
+    "return_here.py": "from fastapi import FastAPI, Request\nfrom fastapi.responses import JSONResponse\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")\nasync def check_key(request: Request, call_next):\n    if \"x-api-key\" not in request.headers:\n        return JSONResponse(status_code=401, content={\"detail\": \"Please send a key\"})\n    return await call_next(request)\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return [\"Adam\", \"BERT\"]\n",
+    "solution.py": "from pathlib import Path\n\nfrom fastapi import Request\nfrom fastapi.responses import JSONResponse\n\nfrom research_assistant.main import app\n\n\n@app.middleware(\"http\")\nasync def maintenance(request: Request, call_next):\n    if Path(\"maintenance\").exists() and request.url.path != \"/health\":\n        return JSONResponse(\n            status_code=503,\n            content={\"detail\": \"Back in a few minutes\"},\n            headers={\"Retry-After\": \"300\"},\n        )\n    return await call_next(request)\n\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/main.py": "import time\nimport uuid\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI(title=\"Research Assistant\")\n\n\n@app.middleware(\"http\")\nasync def log_time(request: Request, call_next):\n    request_id = request.state.id\n    start = time.perf_counter()\n    response = await call_next(request)\n    ms = (time.perf_counter() - start) * 1000\n    print(f\"{request_id} {request.url.path} {response.status_code} {ms:.0f} ms\")\n    return response\n\n\n@app.middleware(\"http\")\nasync def add_request_id(request: Request, call_next):\n    request.state.id = uuid.uuid4().hex[:8]\n    response = await call_next(request)\n    response.headers[\"X-Request-ID\"] = request.state.id\n    return response\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    time.sleep(0.1)  # a slow database\n    return [\"Adam\", \"BERT\"]\n",
+    "src/research_assistant/py.typed": "",
+    "trace.py": "from typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException, Request\n\napp = FastAPI()\n\n\n@app.middleware(\"http\")\nasync def first(request: Request, call_next):\n    print(\"  first: in\")\n    response = await call_next(request)\n    print(\"  first: out\", response.status_code)\n    return response\n\n\n@app.middleware(\"http\")\nasync def second(request: Request, call_next):\n    print(\"second: in\")\n    response = await call_next(request)\n    print(\"second: out\", response.status_code)\n    return response\n\n\ndef get_library():\n    print(\"    dependency\")\n    return [\"Adam\", \"BERT\"]\n\n\n@app.get(\"/papers/{number}\")\ndef read_paper(number: int, library: Annotated[list, Depends(get_library)]):\n    print(\"      endpoint\")\n    if number >= len(library):\n        raise HTTPException(status_code=404)\n    return library[number]\n",
+    "wrong_order.py": "import time\nimport uuid\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI(title=\"Research Assistant\")\n\n\n@app.middleware(\"http\")\nasync def add_request_id(request: Request, call_next):\n    request.state.id = uuid.uuid4().hex[:8]\n    response = await call_next(request)\n    response.headers[\"X-Request-ID\"] = request.state.id\n    return response\n\n\n@app.middleware(\"http\")\nasync def log_time(request: Request, call_next):\n    request_id = request.state.id\n    start = time.perf_counter()\n    response = await call_next(request)\n    ms = (time.perf_counter() - start) * 1000\n    print(f\"{request_id} {request.url.path} {response.status_code} {ms:.0f} ms\")\n    return response\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    time.sleep(0.1)  # a slow database\n    return [\"Adam\", \"BERT\"]\n"
   },
   "sessions": {
-    "run": [
+    "first": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
+        "input": "curl http://localhost:8000/papers",
+        "output": "[\"Adam\",\"BERT\"]",
+        "exitCode": 0
+      }
+    ],
+    "first-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "before /papers\n    working\nafter 200",
+        "exitCode": 0
+      }
+    ],
+    "trace": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/0",
+        "output": "\"Adam\"",
+        "exitCode": 0
+      }
+    ],
+    "trace-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "second: in\n  first: in\n    dependency\n      endpoint\n  first: out 200\nsecond: out 200",
+        "exitCode": 0
+      }
+    ],
+    "trace404": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/9",
+        "output": "{\"detail\":\"Not Found\"}",
+        "exitCode": 0
+      }
+    ],
+    "trace404-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "second: in\n  first: in\n    dependency\n      endpoint\n  first: out 404\nsecond: out 404",
+        "exitCode": 0
+      }
+    ],
+    "trace422": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/x | jq '.detail[0].type'",
+        "output": "\"int_parsing\"\n",
+        "exitCode": 0
+      }
+    ],
+    "trace422-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "second: in\n  first: in\n    dependency\n  first: out 422\nsecond: out 422",
+        "exitCode": 0
+      }
+    ],
+    "nowhere": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/nowhere",
+        "output": "{\"detail\":\"Not Found\"}",
+        "exitCode": 0
+      }
+    ],
+    "nowhere-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "second: in\n  first: in\n  first: out 404\nsecond: out 404",
+        "exitCode": 0
+      }
+    ],
+    "main": [
+      {
+        "kind": "shell",
+        "input": "curl -i http://localhost:8000/papers",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 15:12:31 GMT\r\nserver: uvicorn\r\ncontent-length: 15\r\ncontent-type: application/json\r\nx-request-id: 4eec63e6\r\n\r\n[\"Adam\",\"BERT\"]",
+        "exitCode": 0
+      }
+    ],
+    "main2": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/nowhere",
+        "output": "{\"detail\":\"Not Found\"}",
+        "exitCode": 0
+      }
+    ],
+    "main-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "4eec63e6 /papers 200 107 ms\n6bad725b /nowhere 404 0 ms",
+        "exitCode": 0
+      }
+    ],
+    "noreturn": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "Internal Server Error",
+        "exitCode": 0
+      }
+    ],
+    "noreturn-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "after 200\nTypeError: 'NoneType' object is not callable",
+        "exitCode": 0
+      }
+    ],
+    "wrong": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "Internal Server Error",
+        "exitCode": 0
+      }
+    ],
+    "wrong-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "AttributeError: 'State' object has no attribute 'id'",
+        "exitCode": 0
+      }
+    ],
+    "raise": [
+      {
+        "kind": "shell",
+        "input": "curl -w '\\n%{http_code}\\n' http://localhost:8000/papers",
+        "output": "Internal Server Error\n500\n",
+        "exitCode": 0
+      }
+    ],
+    "return": [
+      {
+        "kind": "shell",
+        "input": "curl -w '\\n%{http_code}\\n' http://localhost:8000/papers",
+        "output": "{\"detail\":\"Please send a key\"}\n401\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "touch maintenance",
         "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "{\"detail\":\"Back in a few minutes\"}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/health",
+        "output": "{\"status\":\"ok\"}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "rm maintenance",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "[\"Adam\",\"BERT\"]",
         "exitCode": 0
       }
     ]

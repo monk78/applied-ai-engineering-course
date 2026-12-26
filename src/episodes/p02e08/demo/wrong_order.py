@@ -16,10 +16,11 @@ async def add_request_id(request: Request, call_next):
 
 @app.middleware("http")
 async def log_time(request: Request, call_next):
+    request_id = request.state.id
     start = time.perf_counter()
     response = await call_next(request)
     ms = (time.perf_counter() - start) * 1000
-    print(f"{request.state.id} {request.url.path} {response.status_code} {ms:.0f} ms")
+    print(f"{request_id} {request.url.path} {response.status_code} {ms:.0f} ms")
     return response
 
 

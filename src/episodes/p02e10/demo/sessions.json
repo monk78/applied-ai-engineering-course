@@ -1,0 +1,129 @@
+{
+  "_sync": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "page": [
+    {
+      "start": {
+        "name": "page",
+        "cmd": "python3 -m http.server 3000 -d page",
+        "ready": "Serving"
+      }
+    }
+  ],
+  "_b": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev before.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "curl": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "before": [
+    {
+      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers"
+    }
+  ],
+  "_s": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_m": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "after": [
+    {
+      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers"
+    }
+  ],
+  "evil": [
+    {
+      "cmd": "curl -i -H 'Origin: https://evil.example' http://localhost:8000/papers"
+    }
+  ],
+  "preflight": [
+    {
+      "cmd": "curl -i -X OPTIONS -H 'Origin: http://localhost:3000' -H 'Access-Control-Request-Method: POST' http://localhost:8000/papers"
+    }
+  ],
+  "_s1": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_sl": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev slash.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "slash": [
+    {
+      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers | grep -i allow-origin || echo 'no header'"
+    }
+  ],
+  "_s2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_c": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev crash.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "crash": [
+    {
+      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers"
+    }
+  ],
+  "_s3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_s4": [
+    {
+      "stop": "page"
+    }
+  ],
+  "_so": [
+    {
+      "start": {
+        "cmd": "env ASSISTANT_ORIGINS='[\"https://papers.example.com\"]' uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl -i -H 'Origin: https://papers.example.com' http://localhost:8000/papers | grep -i allow"
+    },
+    {
+      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers | grep -i allow"
+    }
+  ],
+  "_s5": [
+    {
+      "stop": "server"
+    }
+  ]
+}

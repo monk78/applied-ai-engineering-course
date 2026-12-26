@@ -7,118 +7,287 @@
       "heading": "The request lifecycle and middleware order",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "intro-one",
+          "text": "A customer writes: your API was slow yesterday, around noon. You open the log. There are ten thousand requests. Which one was theirs?"
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today, every request gets a number and a stopwatch, without changing a single endpoint. And you will be able to say exactly what happens to a request, and in which order. Even in job interviews, few people can."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "One new word",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-middleware",
+          "text": "The new word is middleware. That is a function that sits between the server and your endpoints. Every request passes through it on the way in, and every response on the way out."
+        },
+        {
+          "id": "c-both",
+          "text": "So it can do something before, and something after. And it can even answer by itself, and send the request home."
+        },
+        {
+          "id": "c-lifecycle",
+          "text": "The whole trip, from the first byte that arrives to the last byte that leaves, is called the request lifecycle. Lifecycle simply means: everything that happens between the beginning and the end."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Things that concern everybody",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-copy",
+          "text": "You could start a stopwatch in every endpoint. With thirty endpoints, that is thirty copies. And the one that you forget will be the slow one."
+        },
+        {
+          "id": "w-which",
+          "text": "Some things concern every request. Numbers, times, logs, security. They don't belong in an endpoint, because they have nothing to do with papers. They belong around all of them."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The onion",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-layers",
+          "text": "Think of an onion. In the middle is your endpoint. Around it are layers. A request has to go through all of them to get to the middle."
+        },
+        {
+          "id": "a-back",
+          "text": "And then, the answer has to go through the same layers again. But in the opposite order! The last layer on the way in is the first one on the way out."
+        },
+        {
+          "id": "a-stop",
+          "text": "And any layer can say stop. Then the inner layers never hear about this request."
         }
       ]
     },
     {
-      "id": "architecture",
+      "id": "flow",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "The complete trip",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "f-in",
+          "text": "Let's draw the whole trip. The request arrives at the server. Then it goes through your middleware, from the outside to the inside."
+        },
+        {
+          "id": "f-route",
+          "text": "Next, FastAPI looks for a matching path. If there is none, it's a {404,|four oh four,} and we turn around right here."
+        },
+        {
+          "id": "f-deps",
+          "text": "Then, the parameters are checked, and the dependencies are called. If something is wrong, it's a {422.|four twenty-two.}"
+        },
+        {
+          "id": "f-endpoint",
+          "text": "Now, finally, your endpoint. It returns something, or it raises an exception."
+        },
+        {
+          "id": "f-out",
+          "text": "The response model filters the result, or an exception handler writes the error. Then everything goes back through the middleware, and out."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "first",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Your first middleware",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "w1-code",
+          "text": "Here is the smallest useful one. It gets the request, and a function called call next. Everything above call next happens before. Everything below it happens after."
+        },
+        {
+          "id": "w1-next",
+          "text": "And call next itself means: do all the rest. All inner layers, and the endpoint. It returns the response, and we have to pass it on."
+        },
+        {
+          "id": "w1-run",
+          "text": "We send one request. Before, working, after. It surrounds the endpoint, and the endpoint doesn't know."
+        },
+        {
+          "id": "w1-two",
+          "text": "Now the big question. We have two of them. The first one in the file is called first, and then comes second. Which one runs first? Make a guess."
+        },
+        {
+          "id": "w1-order",
+          "text": "It's second! The one that was added last is on the outside. Each new middleware is wrapped around everything that is already there. Like a new layer of an onion."
+        },
+        {
+          "id": "w1-inside",
+          "text": "Look at the way back, too. First comes out, and then second. And in between, you can see the dependency, and the endpoint."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Numbers and times",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l20",
+          "text": "Now the real ones. The lower one is the outer one. So it runs first, and that's important. It creates the number."
+        },
+        {
+          "id": "l22",
+          "text": "Line twenty-one makes a random number, and keeps the first eight characters. We put it into the state of the request. That's a small bag that travels along with it."
+        },
+        {
+          "id": "l24",
+          "text": "On the way back, we write the number into a header. So the customer has it, too."
+        },
+        {
+          "id": "l12",
+          "text": "Then comes the inner one. It takes the number out of the bag, and starts the stopwatch."
+        },
+        {
+          "id": "l14",
+          "text": "All the rest happens here."
+        },
+        {
+          "id": "l16",
+          "text": "And at the end, one line for the log. The number, the path, the status, and the time."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Watch it work",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-run",
+          "text": "One request, and there is the number in the headers. Our endpoint knows nothing about it."
+        },
+        {
+          "id": "t-log",
+          "text": "And in the log, there is the same number, with a hundred milliseconds. If a customer sends us that number, we find their request in seconds."
+        },
+        {
+          "id": "t-nowhere",
+          "text": "Even an address that doesn't exist gets a number. The middleware runs before anybody looks for a path."
+        },
+        {
+          "id": "t-error",
+          "text": "And with a paper that doesn't exist, the trace shows how the error travels. The endpoint raises it. But both layers see a normal response with a {404.|four oh four.} The exception was already translated, further inside."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-return",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: forgetting the response",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "m1-code",
+          "text": "Three common mistakes. This middleware calls the rest, and prints something. But it returns nothing."
+        },
+        {
+          "id": "m1-error",
+          "text": "Now every single address is broken. The endpoint worked, the status was {200,|two hundred,} and then the answer got lost. Always return the response."
+        }
+      ]
+    },
+    {
+      "id": "mistake-order",
+      "section": "mistakes",
+      "heading": "Mistake 2: the wrong order",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, we swap the two functions. It looks harmless. But now the stopwatch is on the outside, and it asks for the number first."
+        },
+        {
+          "id": "m2-error",
+          "text": "And there is no number yet. State has no attribute id. If one middleware needs something from another one, the one that provides it must be further outside. So it comes later in the file."
+        }
+      ]
+    },
+    {
+      "id": "mistake-raise",
+      "section": "mistakes",
+      "heading": "Mistake 3: raising an exception here",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, a middleware that raises an HTTP exception. In an endpoint, that is perfect."
+        },
+        {
+          "id": "m3-error",
+          "text": "But here, the client gets a {500.|five hundred.} The exception handlers live further inside, so nobody catches it. In a middleware, return a response instead. Then it's a clean {401.|four oh one.}"
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-start",
+          "text": "Your turn. Write a maintenance mode. If there is a file called maintenance, every request gets a {503,|five oh three,} which means, not available at the moment."
+        },
+        {
+          "id": "e-second",
+          "text": "But the health check must still work."
+        },
+        {
+          "id": "e-third",
+          "text": "And don't call the endpoint at all. The onion should say stop."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and test it with and without the file."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. If the file exists, and it isn't the health check, we return our own response. Call next is never reached. The header tells clients when to try again."
+        },
+        {
+          "id": "z-run",
+          "text": "With the file, back in a few minutes. The health check still answers. We remove the file, and everything is normal again. Without a restart."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What to remember",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "sum-1",
+          "text": "Let's recap. A middleware surrounds every request. Before, call next, after."
+        },
+        {
+          "id": "sum-2",
+          "text": "The one that was added last is on the outside, and runs first."
+        },
+        {
+          "id": "sum-3",
+          "text": "On the way back, the order is reversed."
+        },
+        {
+          "id": "sum-4",
+          "text": "And in a middleware, return errors as responses."
+        },
+        {
+          "id": "sum-next",
+          "text": "Our slow endpoint took a hundred milliseconds. What did the other customers do during that time? Did they have to wait? In the next episode, we find out. It's about {async|a-sync} endpoints, and work in the background."
         }
       ]
     }
