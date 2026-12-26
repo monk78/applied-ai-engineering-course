@@ -53,7 +53,7 @@ export const Terminal = ({
   const blink = Math.floor(frame / 16) % 2 === 0;
   let used = 0;
 
-  const promptFor = (run: Recorded) => (run.kind === "repl" ? ">>> " : `${cwd} $ `);
+  const promptFor = (run: Recorded) => run.prompt ?? (run.kind === "repl" ? ">>> " : `${cwd} $ `);
 
   steps.forEach(({ run, typeAt, outputAt }, i) => {
     const previous = steps[i - 1];

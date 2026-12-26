@@ -78,6 +78,8 @@ export const demoSchema = z.object({
     z.array(
       z.object({
         kind: z.enum(["shell", "repl"]),
+        /** What stands before the input, when it is not the usual prompt. */
+        prompt: z.string().optional(),
         input: z.string(),
         output: z.string(),
         exitCode: z.number(),

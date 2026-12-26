@@ -1,0 +1,169 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "count_pages.py": "import asyncio\n\nfrom research_assistant.counter import PageCounter\n\n\nasync def main():\n    counter = PageCounter()\n    async with asyncio.TaskGroup() as group:\n        for pages in [15, 16, 12]:\n            group.create_task(counter.add(pages))\n    print(\"Total:\", counter.total)\n\n\nasyncio.run(main())\n",
+    "count_pages_trace.py": "import asyncio\n\nfrom research_assistant.counter import PageCounter\n\n\nclass Traced(PageCounter):\n    async def add(self, pages):\n        print(\"start\", pages, \"total is\", self.total)\n        await super().add(pages)\n        print(\"end  \", pages, \"total is\", self.total)\n\n\nasync def main():\n    counter = Traced()\n    async with asyncio.TaskGroup() as group:\n        for pages in [15, 16, 12]:\n            group.create_task(counter.add(pages))\n\n\nasyncio.run(main())\n",
+    "fixed/counter.py": "import asyncio\n\n\nclass PageCounter:\n    def __init__(self) -> None:\n        self.total = 0\n        self.lock = asyncio.Lock()\n\n    async def add(self, pages: int) -> None:\n        async with self.lock:\n            before = self.total\n            await asyncio.sleep(0.1)  # save to the database\n            self.total = before + pages\n",
+    "fixed/library.py": "import logging\nfrom pathlib import Path\n\nlogger = logging.getLogger(__name__)\n\nFILE = Path.home() / \"assistant\" / \"library.txt\"\n\n\ndef add(title: str) -> None:\n    logger.info(\"Writing to %s\", FILE.absolute())\n    with FILE.open(\"a\", encoding=\"utf-8\") as file:\n        file.write(title + \"\\n\")\n\n\ndef titles() -> list[str]:\n    logger.info(\"Reading from %s\", FILE.absolute())\n    if not FILE.exists():\n        logger.warning(\"No library yet, starting empty\")\n        return []\n    return FILE.read_text(encoding=\"utf-8\").splitlines()\n",
+    "fixed/search.py": "import re\n\n\ndef count_word(text: str, word: str) -> int:\n    \"\"\"Count how often a word appears in a text.\"\"\"\n    words = re.findall(r\"\\w+\", text.lower())\n    return words.count(word.lower())\n",
+    "forgotten.py": "from research_assistant.search import count_word\n\ntext = \"Every weight counts\"\nbreakpoint()\nprint(count_word(text, \"weight\"))\n",
+    "jobs/add_paper.py": "import logging\n\nfrom research_assistant.library import add\n\nlogging.basicConfig(\n    level=logging.INFO,\n    format=\"%(asctime)s %(levelname)s %(message)s\",\n)\nadd(\"Adam\")\n",
+    "jobs/report.py": "import logging\n\nfrom research_assistant.library import titles\n\nlogging.basicConfig(\n    level=logging.INFO,\n    format=\"%(asctime)s %(levelname)s %(message)s\",\n)\nprint(\"Papers:\", len(titles()))\n",
+    "loud.py": "import logging\n\nlogging.basicConfig(format=\"%(levelname)s %(message)s\")\npaper = {\"title\": \"Adam\"}\n\ntry:\n    print(paper[\"pages\"] * 2)\nexcept KeyError:\n    logging.exception(\"Report failed\")\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"rich>=15.0.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "search.py": "from research_assistant.search import count_word\n\nabstract = \"Adam adapts the step size of every weight. A weight, once learned, stays.\"\n\nprint(count_word(abstract, \"weight\"))\n",
+    "silent.py": "import logging\n\nlogging.basicConfig(format=\"%(levelname)s %(message)s\")\npaper = {\"title\": \"Adam\"}\n\ntry:\n    print(paper[\"pages\"] * 2)\nexcept KeyError as error:\n    logging.error(\"Report failed: %s\", error)\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/counter.py": "import asyncio\n\n\nclass PageCounter:\n    def __init__(self) -> None:\n        self.total = 0\n\n    async def add(self, pages: int) -> None:\n        before = self.total\n        await asyncio.sleep(0.1)  # save to the database\n        self.total = before + pages\n",
+    "src/research_assistant/library.py": "import logging\nfrom pathlib import Path\n\nlogger = logging.getLogger(__name__)\n\nFILE = Path(\"library.txt\")\n\n\ndef add(title: str) -> None:\n    logger.info(\"Writing to %s\", FILE.absolute())\n    with FILE.open(\"a\", encoding=\"utf-8\") as file:\n        file.write(title + \"\\n\")\n\n\ndef titles() -> list[str]:\n    logger.info(\"Reading from %s\", FILE.absolute())\n    if not FILE.exists():\n        logger.warning(\"No library yet, starting empty\")\n        return []\n    return FILE.read_text(encoding=\"utf-8\").splitlines()\n",
+    "src/research_assistant/py.typed": "",
+    "src/research_assistant/search.py": "def count_word(text: str, word: str) -> int:\n    \"\"\"Count how often a word appears in a text.\"\"\"\n    words = text.lower().split()\n    return words.count(word.lower())\n",
+    "symptom.py": "abstract = \"Adam adapts the step size of every weight. A weight, once learned, stays.\"\n\n\ndef count_word(text, word):\n    words = text.lower().replace(\".\", \"\").split()\n    return words.count(word)\n\n\nprint(count_word(abstract, \"weight\"))\n",
+    "tests/test_bugs.py": "import asyncio\n\nfrom research_assistant import library\nfrom research_assistant.counter import PageCounter\nfrom research_assistant.search import count_word\n\n\ndef test_punctuation_does_not_hide_a_word():\n    assert count_word(\"A weight. A weight, too\", \"weight\") == 2\n\n\ndef test_the_library_does_not_depend_on_the_folder():\n    assert library.FILE.is_absolute()\n\n\ndef test_no_pages_are_lost():\n    async def add_all():\n        counter = PageCounter()\n        async with asyncio.TaskGroup() as group:\n            for pages in [15, 16, 12]:\n                group.create_task(counter.add(pages))\n        return counter.total\n\n    assert asyncio.run(add_all()) == 43\n"
+  },
+  "sessions": {
+    "wrong": [
+      {
+        "kind": "shell",
+        "input": "uv run search.py",
+        "output": "0\n",
+        "exitCode": 0
+      }
+    ],
+    "pdb": [
+      {
+        "kind": "shell",
+        "input": "uv run search.py",
+        "output": "> /home/you/assistant/src/research_assistant/search.py(3)count_word()\n-> breakpoint()\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "(Pdb) ",
+        "input": "p word",
+        "output": "'weight'",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "(Pdb) ",
+        "input": "n",
+        "output": "> /home/you/assistant/src/research_assistant/search.py(4)count_word()\n-> words = text.lower().split()",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "(Pdb) ",
+        "input": "n",
+        "output": "> /home/you/assistant/src/research_assistant/search.py(5)count_word()\n-> return words.count(word.lower())",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "(Pdb) ",
+        "input": "p words",
+        "output": "['adam', 'adapts', 'the', 'step', 'size', 'of', 'every', 'weight.', 'a', 'weight,', 'once', 'learned,', 'stays.']",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "(Pdb) ",
+        "input": "c",
+        "output": "0",
+        "exitCode": 0
+      }
+    ],
+    "nightly": [
+      {
+        "kind": "shell",
+        "input": "uv run jobs/add_paper.py",
+        "output": "2026-12-26 14:08:41,937 INFO Writing to /home/you/assistant/library.txt\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "cd jobs && uv run report.py",
+        "output": "2026-12-26 14:08:42,173 INFO Reading from /home/you/assistant/jobs/library.txt\n2026-12-26 14:08:42,174 WARNING No library yet, starting empty\nPapers: 0\n",
+        "exitCode": 0
+      }
+    ],
+    "race": [
+      {
+        "kind": "shell",
+        "input": "uv run count_pages.py",
+        "output": "Total: 12\n",
+        "exitCode": 0
+      }
+    ],
+    "trace": [
+      {
+        "kind": "shell",
+        "input": "uv run count_pages_trace.py",
+        "output": "start 15 total is 0\nstart 16 total is 0\nstart 12 total is 0\nend   15 total is 15\nend   16 total is 16\nend   12 total is 12\n",
+        "exitCode": 0
+      }
+    ],
+    "symptom": [
+      {
+        "kind": "shell",
+        "input": "uv run symptom.py",
+        "output": "1\n",
+        "exitCode": 0
+      }
+    ],
+    "silent": [
+      {
+        "kind": "shell",
+        "input": "uv run silent.py",
+        "output": "ERROR Report failed: 'pages'\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run loud.py",
+        "output": "ERROR Report failed\nTraceback (most recent call last):\n  File \"/home/you/assistant/loud.py\", line 7, in <module>\n    print(paper[\"pages\"] * 2)\n          ~~~~~^^^^^^^^^\nKeyError: 'pages'\n",
+        "exitCode": 0
+      }
+    ],
+    "forgotten": [
+      {
+        "kind": "shell",
+        "input": "uv run ruff check --select T100 --output-format concise forgotten.py",
+        "output": "forgotten.py:4:1: T100 Trace found: `breakpoint` used\nFound 1 error.\n",
+        "exitCode": 1
+      }
+    ],
+    "red": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest -q --tb=no tests",
+        "output": "FFF                                                                      [100%]\n=========================== short test summary info ============================\nFAILED tests/test_bugs.py::test_punctuation_does_not_hide_a_word - AssertionE...\nFAILED tests/test_bugs.py::test_the_library_does_not_depend_on_the_folder - A...\nFAILED tests/test_bugs.py::test_no_pages_are_lost - assert 12 == 43\n3 failed in 0.12s\n",
+        "exitCode": 1
+      }
+    ],
+    "green": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest -q --tb=no tests",
+        "output": "...                                                                      [100%]\n3 passed in 0.32s\n",
+        "exitCode": 0
+      }
+    ],
+    "search-fixed": [
+      {
+        "kind": "shell",
+        "input": "uv run search.py",
+        "output": "2\n",
+        "exitCode": 0
+      }
+    ],
+    "race-fixed": [
+      {
+        "kind": "shell",
+        "input": "uv run count_pages.py",
+        "output": "Total: 43\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

@@ -128,32 +128,56 @@ export const Intro = () => {
 
 export const Concept = () => {
   const { at } = useCues();
+  const cards = at("c-concurrency");
+  const kind = (when: number, tone: Tone, title: string, body: string) => (
+    <Reveal
+      at={when}
+      style={{
+        padding: "36px 42px",
+        borderRadius: 14,
+        border: `2px ${tone === "amber" ? "dashed" : "solid"} ${toneColor[tone]}`,
+        background: color.panel,
+        fontFamily: font.sans,
+      }}
+    >
+      <div style={{ fontSize: 48, fontWeight: 600, color: toneColor[tone] }}>{title}</div>
+      <div style={{ marginTop: 12, fontSize: 36, color: color.text }}>{body}</div>
+    </Reveal>
+  );
   return (
-    <Cards
-      cards={[
-        {
-          at: at("c-concurrency", "Doing"),
-          name: "Concurrency",
-          example: "wait for A, start B",
-          meaning: "Several things in overlapping time",
-          tone: "blue",
-        },
-        {
-          at: at("c-coroutine"),
-          name: "Coroutine",
-          example: "async def fetch(title):",
-          meaning: "A function that can pause, and continue later",
-          tone: "violet",
-        },
-        {
-          at: at("c-await"),
-          name: "await",
-          example: "await asyncio.sleep(1)",
-          meaning: "Pause here. Do something else until it is ready",
-          tone: "green",
-        },
-      ]}
-    />
+    <>
+      <Layer at={4} until={cards}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 36, paddingTop: 20 }}>
+          {kind(at("c-work", "working"), "blue", "Working", "A big calculation: the processor is busy")}
+          {kind(at("c-work", "waiting"), "amber", "Waiting", "A website, a database, a language model")}
+        </div>
+      </Layer>
+      <Cards
+        cards={[
+          {
+            at: at("c-concurrency", "Doing"),
+            name: "Concurrency",
+            example: "wait for A, start B",
+            meaning: "Several things in overlapping time",
+            tone: "blue",
+          },
+          {
+            at: at("c-coroutine"),
+            name: "Coroutine",
+            example: "async def fetch(title):",
+            meaning: "A function that can pause, and continue later",
+            tone: "violet",
+          },
+          {
+            at: at("c-await"),
+            name: "await",
+            example: "await asyncio.sleep(1)",
+            meaning: "Pause here. Do something else until it is ready",
+            tone: "green",
+          },
+        ]}
+      />
+    </>
   );
 };
 
@@ -167,7 +191,7 @@ export const Why = () => {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(12, 1fr)", gap: 26, maxWidth: 1400 }}>
         {people.map((_, i) => {
           const served = i === 0 ? ramp(frame, 20) : ramp(frame, swap + 20 + i * 2);
-          const waits = i === 0 ? 0 : ramp(frame, at("w-llm", "others")) * (1 - served);
+          const waits = i === 0 ? 0 : ramp(frame, at("w-llm", "other")) * (1 - served);
           return (
             <svg key={i} viewBox="0 0 60 70" opacity={0.25 + 0.75 * Math.max(served, waits)}>
               <g
@@ -540,7 +564,7 @@ export const Solution = () => {
     <Demo
       filename="timeout.py"
       from={9}
-      to={23}
+      to={22}
       focus={[
         { lines: [11, 12], at: at("z-code", "block"), tone: "violet" },
         { lines: [13, 14], at: at("z-code", "except"), tone: "amber" },

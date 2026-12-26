@@ -7,118 +7,307 @@
       "heading": "Testing with pytest",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "intro-one",
+          "text": "You change one line in a program. It looks harmless. But does everything else still work? You could click through the whole program again, every single time. Or you could be afraid of changing anything, which is what usually happens."
+        },
+        {
+          "id": "intro-goal",
+          "text": "In this episode, you will write small programs that check your program. You run them with one command, in less than a second. And we will find a real bug in our assistant."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Four new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-test",
+          "text": "An automated test is a function that runs a piece of your code, and compares the result with what you expected."
+        },
+        {
+          "id": "c-assert",
+          "text": "The comparison is done by one word, assert. Assert means: I claim that this is true. If it isn't, the test fails."
+        },
+        {
+          "id": "c-fixture",
+          "text": "A fixture prepares something that a test needs. For example, two papers, or an empty folder."
+        },
+        {
+          "id": "c-double",
+          "text": "And a test double replaces something that is slow, or expensive, or far away. Like a stunt double in a film, who looks like the actor, but is easier to throw off a roof."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Fear is expensive",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-fear",
+          "text": "Without tests, every change is a risk. So people change as little as possible, and the code gets older and stranger."
+        },
+        {
+          "id": "w-docs",
+          "text": "With tests, you change something, and one second later, you know. And a good test also explains your code. It shows, with an example, what a function should do."
+        },
+        {
+          "id": "w-ai",
+          "text": "And there is a new reason. More and more code is written by AI models. Somebody has to check it. A test does that every time, and it is never tired."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The smoke detector",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-detector",
+          "text": "A test is like a smoke detector. You install it once. Most of the time, it is silent, and you forget that it exists."
+        },
+        {
+          "id": "a-alarm",
+          "text": "But when something burns, it tells you immediately, and it tells you in which room. Not three weeks later, when a customer calls."
+        },
+        {
+          "id": "a-button",
+          "text": "And there is one more thing that good people do: they press the test button. A detector that you have never heard could simply be broken. We will come back to that."
         }
       ]
     },
     {
-      "id": "architecture",
+      "id": "shape",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "The shape of every test",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "s-arrange",
+          "text": "Nearly every test has the same three steps. First, arrange. You prepare the situation. For example, a new paper."
+        },
+        {
+          "id": "s-act",
+          "text": "Then, act. You do the one thing that you want to check. Here, we split a text."
+        },
+        {
+          "id": "s-assert",
+          "text": "And last, assert. You compare the result with your expectation. If they are equal, the test is green. If not, it is red."
+        },
+        {
+          "id": "s-find",
+          "text": "You don't have to list your tests anywhere. {Pytest|pie-test} looks for files that start with test, and in them, for functions that start with test. It runs them all, each one on its own."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "split",
       "section": "code",
-      "heading": "TODO",
+      "heading": "A test that finds a bug",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "t-code",
+          "text": "Let's start with split, the method that cuts a text into chunks. The first test uses four words, in chunks of two. The second one uses three words. What should happen with the last one? It must not get lost."
+        },
+        {
+          "id": "t-run",
+          "text": "We add {pytest|pie-test} to our project, and run it. A dot means passed. A capital F means failed. The second test has failed."
+        },
+        {
+          "id": "t-read",
+          "text": "And {pytest|pie-test} shows you why. We expected two chunks, one two, and three. But we only got the first one. The last words of our papers are thrown away. Nobody had noticed that."
         }
       ]
     },
     {
-      "id": "line-by-line",
-      "section": "line-by-line",
-      "heading": "TODO",
+      "id": "fix",
+      "section": "code",
+      "heading": "Fix it, and prove it",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "f-line",
+          "text": "Here is the reason. The loop stops too early, because it only accepts complete chunks."
+        },
+        {
+          "id": "f-fix",
+          "text": "We take this part away. Now the last chunk may be shorter."
+        },
+        {
+          "id": "f-green",
+          "text": "And we run the same tests again. Two dots. The bug is gone, and as long as this test exists, it can't come back unnoticed."
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "section": "code",
+      "heading": "A fake download",
+      "beats": [
+        {
+          "id": "d-code",
+          "text": "Next, the function that imports a paper. It needs a function that fetches the text. In real life, that goes over the network."
+        },
+        {
+          "id": "d-fake",
+          "text": "But in the test, we hand over a fake one. It ignores the title, and always returns the same sentence. No network, no waiting, no cost. Later, we will replace language models in exactly the same way."
+        },
+        {
+          "id": "d-run",
+          "text": "The import creates two chunks of four words, just as we claimed."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Fixtures, line by line",
+      "beats": [
+        {
+          "id": "l07",
+          "text": "Our last test file is about storage. Line seven marks a fixture. The function below it creates two papers."
+        },
+        {
+          "id": "l12",
+          "text": "Line twelve asks for it, simply by using its name as a parameter. {Pytest|pie-test} sees the name, calls the fixture, and hands over the result. {tmp_path|temp path} is a fixture that comes with {pytest.|pie-test.} It is an empty folder, just for this test."
+        },
+        {
+          "id": "l15",
+          "text": "Line fifteen is the claim. We save, and load again, and get equal papers. Remember, dataclasses compare their content."
+        },
+        {
+          "id": "l19",
+          "text": "And line nineteen checks the unusual case. A file that doesn't exist is an empty library, and not a crash."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Run them all",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "r-run",
+          "text": "Now we run everything. With dash v, for verbose, {pytest|pie-test} prints the name of every test."
+        },
+        {
+          "id": "r-names",
+          "text": "Read these names. A missing file is an empty library. Split keeps the last words. That is a description of our program, and it can never be out of date."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-lost",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: a test that nobody runs",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "m1-code",
+          "text": "Three common mistakes. First, a function that isn't called test something. This claim is wrong, so it should fail."
+        },
+        {
+          "id": "m1-error",
+          "text": "But {pytest|pie-test} says: no tests ran. It didn't find it. In a big project, you wouldn't notice. Always look at the number of tests."
+        }
+      ]
+    },
+    {
+      "id": "mistake-shared",
+      "section": "mistakes",
+      "heading": "Mistake 2: tests that share things",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, two tests that use the same paper. Each of them looks correct on its own."
+        },
+        {
+          "id": "m2-error",
+          "text": "But the second one finds two chunks, because the first one has already left one there. A test should never depend on another one. Use a fixture. It creates a new paper for every test."
+        }
+      ]
+    },
+    {
+      "id": "mistake-green",
+      "section": "mistakes",
+      "heading": "Mistake 3: a test that can't fail",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, the smoke detector without a battery. We wanted to check that every chunk is short. But we forgot to call split. So there are no chunks, the loop runs zero times, and nothing is checked."
+        },
+        {
+          "id": "m3-error",
+          "text": "And the test is green. That is why you should see every test fail once. Break the code on purpose, and watch. Press the button."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-start",
+          "text": "Your turn. Our import should reject an empty text, with a value error. Test that."
+        },
+        {
+          "id": "e-second",
+          "text": "{Pytest|pie-test} has a tool for it. With {pytest.raises,|pytest dot raises,} you say: the following block must raise this error."
+        },
+        {
+          "id": "e-third",
+          "text": "But try three different texts. An empty one, one that has only spaces, and one with only a line break."
+        },
+        {
+          "id": "e-pause",
+          "text": "You may be surprised. Pause here, and come back when you have a result.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. Parametrize runs the same test three times, each time with another text. And the lambda is our fake download."
+        },
+        {
+          "id": "z-run",
+          "text": "One passes, and two fail. Spaces are not empty, so our import accepted them. You have just found the second bug of today."
+        },
+        {
+          "id": "z-fix",
+          "text": "The fix is one word, strip. It removes the spaces first. Eight tests, all green."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What to remember",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "sum-1",
+          "text": "Let's recap. A test has three steps. Arrange, act, assert."
+        },
+        {
+          "id": "sum-2",
+          "text": "Fixtures prepare what a test needs, and make it new every time."
+        },
+        {
+          "id": "sum-3",
+          "text": "Doubles replace what is slow, expensive, or far away."
+        },
+        {
+          "id": "sum-4",
+          "text": "And look at the unusual cases. The last chunk, the empty text, the missing file. That is where the bugs live."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, tests alone are not enough. We hunt three real bugs with a debugger. See you there.",
+          "holdSec": 1.5
         }
       ]
     }

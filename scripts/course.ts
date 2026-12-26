@@ -201,6 +201,9 @@ ${SECTIONS.map((s) => `    "${s}": S.Todo,`).join("\n")}
   console.log(`Created src/episodes/${id}. Write script.json first, then demo/, then scenes.tsx.`);
 };
 
+/** One command, a few lines for the Python prompt, or a program that asks for input, such as a debugger. */
+type Step = { cmd?: string; repl?: string[]; ask?: { cmd: string; prompt: string; lines: string[] } };
+
 /** Runs the episode's real commands and records what they print. */
 const capture = (id: string) => {
   // The commands run in a copy, so files that they create don't end up in the lesson.
@@ -230,7 +233,7 @@ const capture = (id: string) => {
     GIT_CONFIG_GLOBAL: "/dev/null",
   };
   const clean = (s: string) => shownHome(s.replaceAll(demoDir, SHOWN_DIR));
-  const plan = read(join(demoDir, "sessions.json")) as Record<string, { cmd?: string; repl?: string[] }[]>;
+  const plan = read(join(demoDir, "sessions.json")) as Record<string, Step[]>;
   rmSync(join(demoDir, "sessions.json"));
   const sessions: Demo["sessions"] = {};
 
@@ -247,6 +250,26 @@ const capture = (id: string) => {
       if (step.cmd) {
         const r = spawnSync("bash", ["-c", `${step.cmd} 2>&1`], { cwd: demoDir, env, encoding: "utf8" });
         return [{ kind: "shell", input: step.cmd, output: clean(r.stdout), exitCode: r.status ?? 1 }];
+      }
+      if (step.ask) {
+        const { cmd, prompt, lines } = step.ask;
+        const r = spawnSync("bash", ["-c", `${cmd} 2>&1`], {
+          cwd: demoDir,
+          env,
+          encoding: "utf8",
+          input: `${lines.join("\n")}\n`,
+        });
+        const [before = "", ...answers] = clean(r.stdout).split(prompt);
+        return [
+          { kind: "shell", input: cmd, output: before, exitCode: 0 },
+          ...lines.map((input, i) => ({
+            kind: "repl" as const,
+            prompt,
+            input,
+            output: (answers[i] ?? "").trimEnd(),
+            exitCode: 0,
+          })),
+        ];
       }
       // One interpreter runs all the lines. Its prompts separate the answers.
       const lines = step.repl ?? [];

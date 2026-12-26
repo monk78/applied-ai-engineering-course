@@ -1,0 +1,22 @@
+{
+  "_setup": [{ "cmd": "uv sync -q && uv add --dev -q pytest ruff" }],
+  "wrong": [{ "cmd": "uv run search.py" }],
+  "_pause": [{ "cmd": "sed -i 's/^    words = /    breakpoint()\\n&/' src/research_assistant/search.py" }],
+  "pdb": [
+    {
+      "ask": { "cmd": "uv run search.py", "prompt": "(Pdb) ", "lines": ["p word", "n", "n", "p words", "c"] }
+    }
+  ],
+  "_resume": [{ "cmd": "sed -i '/breakpoint/d' src/research_assistant/search.py" }],
+  "nightly": [{ "cmd": "uv run jobs/add_paper.py" }, { "cmd": "cd jobs && uv run report.py" }],
+  "race": [{ "cmd": "uv run count_pages.py" }],
+  "trace": [{ "cmd": "uv run count_pages_trace.py" }],
+  "symptom": [{ "cmd": "uv run symptom.py" }],
+  "silent": [{ "cmd": "uv run silent.py" }, { "cmd": "uv run loud.py" }],
+  "forgotten": [{ "cmd": "uv run ruff check --select T100 --output-format concise forgotten.py" }],
+  "red": [{ "cmd": "uv run pytest -q --tb=no tests" }],
+  "_fix": [{ "cmd": "cp fixed/*.py src/research_assistant/" }],
+  "green": [{ "cmd": "uv run pytest -q --tb=no tests" }],
+  "search-fixed": [{ "cmd": "uv run search.py" }],
+  "race-fixed": [{ "cmd": "uv run count_pages.py" }]
+}

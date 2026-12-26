@@ -1,0 +1,319 @@
+{
+  "id": "p01e14",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Debugging practical applications",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "A colleague writes to you. The search doesn't find anything. It worked yesterday, and I didn't change a thing. You open the code, and start to change lines, here and there, hoping that it helps."
+        },
+        {
+          "id": "intro-goal",
+          "text": "There is a better way. In this episode, we hunt three real bugs in our assistant. One with a debugger, one with a log file, and one that hides between two tasks. And you will learn a method that works for all of them."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four tools",
+      "beats": [
+        {
+          "id": "c-traceback",
+          "text": "You already know the first tool, the traceback. It tells you where a program crashed. But many bugs don't crash. They only give you a wrong answer."
+        },
+        {
+          "id": "c-debugger",
+          "text": "For those, there is the debugger. It stops your program in the middle, and lets you look around. The one that comes with Python is called {pdb.|pee dee bee.}"
+        },
+        {
+          "id": "c-log",
+          "text": "But you can't stop a program that runs at night, at a customer. There, you need a log. That is a diary, which the program writes while it works."
+        },
+        {
+          "id": "c-test",
+          "text": "And the last tool is the test. It proves that the bug is really gone, and it keeps it away."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why guessing doesn't work",
+      "beats": [
+        {
+          "id": "w-guess",
+          "text": "Guessing feels fast. You change something, and try again. But after ten changes, you no longer know which one helped. And some of them have created new bugs."
+        },
+        {
+          "id": "w-most",
+          "text": "Professionals spend more time with reading and debugging than with writing. So this is one of the most valuable skills you can have. And it is a method, not a talent."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The doctor",
+      "beats": [
+        {
+          "id": "a-doctor",
+          "text": "Think of a good doctor. You say: my stomach hurts. They don't operate immediately. They ask questions. When does it hurt? Since when? What did you eat?"
+        },
+        {
+          "id": "a-test",
+          "text": "Then they have an idea, and they check it with a small test. A blood sample, for example. Only when they are sure, they treat you."
+        },
+        {
+          "id": "a-symptom",
+          "text": "A bad doctor just gives you painkillers. The pain is gone, but the cause is still there. In programming, we do that surprisingly often."
+        }
+      ]
+    },
+    {
+      "id": "method",
+      "section": "architecture",
+      "heading": "The method",
+      "beats": [
+        {
+          "id": "m-reproduce",
+          "text": "Step one, reproduce it. Find a way to make the bug happen, every time. If you can't do that, you can't know whether you fixed it."
+        },
+        {
+          "id": "m-narrow",
+          "text": "Step two, narrow it down. Which half of the program is still right, and which one is already wrong? Look in the middle, and repeat."
+        },
+        {
+          "id": "m-explain",
+          "text": "Step three, explain it. Say in one sentence why it happens. If you can't, you are not finished with looking."
+        },
+        {
+          "id": "m-fix",
+          "text": "Step four, fix the cause. One change, not five. And step five, write a test, so that it never comes back."
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "section": "code",
+      "heading": "Bug one: the search finds nothing",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Bug one. Our search should count a word. In this text, weight appears twice. You can see it. But the program says, zero."
+        },
+        {
+          "id": "s-pause",
+          "text": "It doesn't crash, so there is no traceback. We put a breakpoint into the function. It is one line. When Python gets there, it stops."
+        },
+        {
+          "id": "s-look",
+          "text": "Now we have a new prompt, and the program is frozen. With p, we print a value. The word is fine. With n, for next, we run one line, and then one more."
+        },
+        {
+          "id": "s-found",
+          "text": "Now we look at the words. And there it is. Weight with a full stop, and weight with a comma. For Python, those are different texts. With c, the program continues."
+        },
+        {
+          "id": "s-fix",
+          "text": "Now we can explain it in one sentence, so we can fix the cause. Instead of splitting at spaces, we collect only letters and digits. The pattern, backslash w plus, means one or more of them. And the answer is two."
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "section": "code",
+      "heading": "Bug two: the empty library",
+      "beats": [
+        {
+          "id": "b-story",
+          "text": "Bug two. In the evening, one job adds a paper. At night, another job writes a report, and says: zero papers. On your computer, everything works."
+        },
+        {
+          "id": "b-log",
+          "text": "You can't sit next to it at night. But both programs write a log. Every line has the time, the level, and a message. Info is normal. Warning means, something is strange."
+        },
+        {
+          "id": "b-read",
+          "text": "Look at the two paths. One job writes into the folder assistant. The other one reads from assistant, jobs. They use two different files!"
+        },
+        {
+          "id": "b-cause",
+          "text": "Because this path is relative. It depends on the folder in which the program was started. The scheduler at the customer starts it somewhere else."
+        },
+        {
+          "id": "b-fix",
+          "text": "So we give it a complete path, starting at the home folder. Notice what solved this bug. Not a clever idea, but one good line in a log."
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "section": "code",
+      "heading": "Bug three: the lost pages",
+      "beats": [
+        {
+          "id": "r-run",
+          "text": "Bug three is the meanest one. We add up the pages of three papers, at the same time. Fifteen, sixteen, and twelve. That should be forty-three. We get twelve."
+        },
+        {
+          "id": "r-trace",
+          "text": "A debugger doesn't help here. It stops everything, and the timing changes. So we print when each task starts and ends. All three start with a total of zero!"
+        },
+        {
+          "id": "r-cause",
+          "text": "Now read the code again. The task remembers the total. Then comes an await, and you know what that means. The others get their turn, and read the same old value. At the end, each one overwrites the others. This is called a race condition."
+        },
+        {
+          "id": "r-fix",
+          "text": "The fix is a lock. Only one task can be inside at a time. The others wait at the door, until it is finished."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "How to log",
+      "beats": [
+        {
+          "id": "l04",
+          "text": "Let's look at the logging more closely. Line four creates a logger with the name of this module. So later, you can see who wrote a line."
+        },
+        {
+          "id": "l10",
+          "text": "Line ten writes a message. The percent sign is a gap, and the value comes after the comma. Notice that it writes the absolute path. A log should contain facts, not only the words, saving file."
+        },
+        {
+          "id": "l18",
+          "text": "And line eighteen is a warning. It is not an error, but somebody might want to know. That was our second clue."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Three bugs, three tests",
+      "beats": [
+        {
+          "id": "t-red",
+          "text": "Now we lock the door behind us. We write one test for each bug, and run them against the old code. All three are red. That is good! It proves that they can really see the bugs."
+        },
+        {
+          "id": "t-green",
+          "text": "Then we put in the three fixes, and run them again. All green. None of these bugs will ever come back unnoticed."
+        }
+      ]
+    },
+    {
+      "id": "mistake-symptom",
+      "section": "mistakes",
+      "heading": "Mistake 1: treating the symptom",
+      "beats": [
+        {
+          "id": "x1-code",
+          "text": "Three common mistakes. First, painkillers. Somebody sees the full stop, and removes full stops."
+        },
+        {
+          "id": "x1-error",
+          "text": "Now it finds one of two. Better, but still wrong, because of the comma. And tomorrow, there will be a question mark. Ask, why, until you reach the cause."
+        }
+      ]
+    },
+    {
+      "id": "mistake-silent",
+      "section": "mistakes",
+      "heading": "Mistake 2: a log without the reason",
+      "beats": [
+        {
+          "id": "x2-code",
+          "text": "Second, catching an error, and logging only its message. Report failed, pages. What does that mean? Where?"
+        },
+        {
+          "id": "x2-error",
+          "text": "With {logging.exception,|logging dot exception,} you get the complete traceback in your log. Line seven, a missing key. Your future self will be grateful."
+        }
+      ]
+    },
+    {
+      "id": "mistake-forgotten",
+      "section": "mistakes",
+      "heading": "Mistake 3: a forgotten breakpoint",
+      "beats": [
+        {
+          "id": "x3-code",
+          "text": "Third, you find the bug, you are happy, and you forget the breakpoint. On a server, the program would stop there, and wait for somebody to type."
+        },
+        {
+          "id": "x3-error",
+          "text": "Ruff can find it for you. Add this rule to your project, and it checks every change."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Write the three tests yourself, before you look at mine."
+        },
+        {
+          "id": "e-second",
+          "text": "The first one checks a word with a comma behind it. The second one checks that the path is absolute. And the third one adds pages in a task group."
+        },
+        {
+          "id": "e-pause",
+          "text": "And make sure that each of them fails with the old code. Pause here, and come back when you have seen red three times.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here are mine. The first two are only one line each. The third one starts three tasks, and expects forty-three pages."
+        },
+        {
+          "id": "z-names",
+          "text": "And look at the names. Punctuation does not hide a word. No pages are lost. In a year, when one of them turns red, you will know immediately what is broken."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. Reproduce, narrow down, explain, fix, and test. In this order."
+        },
+        {
+          "id": "sum-2",
+          "text": "A breakpoint shows you the values in the middle of your program."
+        },
+        {
+          "id": "sum-3",
+          "text": "A log is the only witness when you are not there. So write down facts."
+        },
+        {
+          "id": "sum-4",
+          "text": "And between a read and a write, an await is dangerous."
+        },
+        {
+          "id": "sum-next",
+          "text": "And with this, you have finished the Python foundation. In the next phase, we put our assistant on the web, with FastAPI. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}
