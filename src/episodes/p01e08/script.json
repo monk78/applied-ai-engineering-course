@@ -1,0 +1,345 @@
+{
+  "id": "p01e08",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Errors, files and context managers",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Close our program, and every paper in its library is gone. To remember something, it has to write to a file. And once you deal with files, things go wrong. The file is missing. The disk is full. Someone typed twelve as a word."
+        },
+        {
+          "id": "intro-goal",
+          "text": "In this episode, you will learn how Python reports a problem, how you decide what to do about it, and how to save the library, so that it survives a restart."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three ideas",
+      "beats": [
+        {
+          "id": "c-exception",
+          "text": "When Python can't continue, it raises an exception. That is an object which describes what went wrong. If nobody handles it, the program stops."
+        },
+        {
+          "id": "c-try",
+          "text": "With try and except, you handle it. You say: try this, and if that particular thing goes wrong, do something else."
+        },
+        {
+          "id": "c-with",
+          "text": "And a context manager takes care of something that must be cleaned up again, such as an open file. You use it with the word with. It cleans up even if there was an error in between."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not just check everything first?",
+      "beats": [
+        {
+          "id": "w-return",
+          "text": "Older languages report errors through a return value. Minus one, for example. If you forget to check it, the program happily calculates with minus one, and you find out much later."
+        },
+        {
+          "id": "w-loud",
+          "text": "An exception can't be ignored by accident. It stops the program right where the problem is, and tells you the file, and the line."
+        },
+        {
+          "id": "w-files",
+          "text": "And why do we need help with files? An open file is something that you borrow from the operating system. If you forget to give it back, data may never reach the disk, and after a few thousand of them, you can't open any more."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Passing a problem up",
+      "beats": [
+        {
+          "id": "a-shop",
+          "text": "Imagine a customer with an unusual request. The person at the counter can't decide, so the question goes up to the shift manager. If the shift manager can't decide either, it goes up to the owner."
+        },
+        {
+          "id": "a-stop",
+          "text": "Whoever can answer it, does, and work continues. If even the owner doesn't know, the shop closes for the day. That is a program that crashes."
+        },
+        {
+          "id": "a-rule",
+          "text": "The lesson for your code is this. Handle a problem where you know what to do about it. If you don't, let it go up."
+        },
+        {
+          "id": "a-limit",
+          "text": "One difference: in the shop, the question comes back down with an answer. An exception never returns to the line that raised it. The rest of that block is skipped."
+        }
+      ]
+    },
+    {
+      "id": "travel",
+      "section": "architecture",
+      "heading": "How an exception travels",
+      "beats": [
+        {
+          "id": "x-calls",
+          "text": "Look at a real case. The program calls report, and report calls average, with an empty list."
+        },
+        {
+          "id": "x-raise",
+          "text": "Average divides by the length, which is zero. That is impossible, so an exception is raised. Average has no answer to it, and ends immediately."
+        },
+        {
+          "id": "x-up",
+          "text": "The exception arrives in report. No handler there either, so report ends too. It reaches the top of the program, and Python stops and prints what happened."
+        }
+      ]
+    },
+    {
+      "id": "traceback",
+      "section": "architecture",
+      "heading": "Reading a traceback",
+      "beats": [
+        {
+          "id": "y-what",
+          "text": "This printout is called a traceback. Many people are afraid of it. Read it from the bottom. The last line says what happened: division by zero."
+        },
+        {
+          "id": "y-where",
+          "text": "Right above, you see where: line two, in average. And above that, how we got there: report called average, and our file called report."
+        },
+        {
+          "id": "y-order",
+          "text": "So: what, where, and then the way there. The place where it crashed is often not the place where the mistake is. Here, dividing is fine. Passing an empty list was the problem."
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "section": "code",
+      "heading": "Handling what you expect",
+      "beats": [
+        {
+          "id": "t-loop",
+          "text": "Now let's handle one. We get page counts as text, and want to convert them. The second one is a word, so the conversion will fail."
+        },
+        {
+          "id": "t-try",
+          "text": "The risky lines go into the try block. After except comes the kind of exception that we expect: a {ValueError,|value error,} which means that the type was right, but the value makes no sense. As error gives it a name, so that we can print it."
+        },
+        {
+          "id": "t-out",
+          "text": "The first text works. The second fails, so Python jumps straight into except, and skips the print. Then the loop goes on with the third."
+        }
+      ]
+    },
+    {
+      "id": "raise",
+      "section": "code",
+      "heading": "Raising your own",
+      "beats": [
+        {
+          "id": "r-why",
+          "text": "You can also raise an exception yourself. A paper with minus three pages is nonsense. If we return a reading time anyway, somebody will show it to a customer."
+        },
+        {
+          "id": "r-how",
+          "text": "So we check, and raise a {ValueError|value error} with a sentence that helps. Include the value that was wrong. The person reading it at three in the morning might be you."
+        }
+      ]
+    },
+    {
+      "id": "with",
+      "section": "code",
+      "heading": "Opening a file safely",
+      "beats": [
+        {
+          "id": "w-open",
+          "text": "Now, files. Open gives us a file object. UTF-8 is the encoding. It says how letters are stored as numbers. Always write it down, because the default has not been the same on every computer."
+        },
+        {
+          "id": "w-with",
+          "text": "With makes sure that the file is closed when the block ends. Whether it ends normally, or with an exception, doesn't matter."
+        },
+        {
+          "id": "w-stream",
+          "text": "And a file is an iterator. The loop reads one line at a time, so even a huge file fits in memory. This is the real streaming that I promised in episode five."
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "section": "code",
+      "heading": "Saving the library",
+      "beats": [
+        {
+          "id": "s-json",
+          "text": "To save our papers, we need a format. JSON is text that looks almost like Python dictionaries and lists. Nearly every programming language can read it, and it is the language of web services."
+        },
+        {
+          "id": "s-save",
+          "text": "Our first function turns the papers into JSON text, and writes it to a file. For small files, a path can write everything at once, and closes the file for us."
+        },
+        {
+          "id": "s-load",
+          "text": "The second one reads it back. The first time, there is no file yet. That is not a failure. It simply means that the library is empty."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l7",
+          "text": "Line seven converts. {Dumps|Dump ess} is short for dump to string. The indent makes it readable for people."
+        },
+        {
+          "id": "l8",
+          "text": "Line eight writes that text to the file, and replaces whatever was in there."
+        },
+        {
+          "id": "l13",
+          "text": "Line thirteen starts the try block, and there is only one line in it: the one that can fail in a way that we understand. Keep these blocks small."
+        },
+        {
+          "id": "l15",
+          "text": "Line fifteen catches one precise situation, a file that doesn't exist. If we are not allowed to read it, that is another kind of exception, and it goes up, as it should."
+        },
+        {
+          "id": "l17",
+          "text": "And line seventeen turns the text back into lists and dictionaries."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "g-run",
+          "text": "This small program loads the library, adds a paper, and saves it again. We run it once. One paper."
+        },
+        {
+          "id": "g-again",
+          "text": "Now again. If the library only lived in memory, we would see one again. But it is two. Our program remembers."
+        },
+        {
+          "id": "g-file",
+          "text": "And this is the file. You can open it in any editor, and read every word."
+        }
+      ]
+    },
+    {
+      "id": "mistake-hidden",
+      "section": "mistakes",
+      "heading": "Mistake 1: catching everything",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, except without a type. Fifteen is a perfectly good number. But look at line three. There is a typing error in it. It says page, not pages."
+        },
+        {
+          "id": "m1-error",
+          "text": "So we get a message that is simply wrong. The bare except swallowed a bug in our own code. Always name the exception that you expect, and let the others through."
+        }
+      ]
+    },
+    {
+      "id": "mistake-write",
+      "section": "mistakes",
+      "heading": "Mistake 2: opening a file in the wrong mode",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, the letter w. It stands for write. We have a file with notes, and want to add a line."
+        },
+        {
+          "id": "m2-error",
+          "text": "But Adam is gone. The mode w empties the file as soon as it is opened. To add something at the end, use a, for append."
+        }
+      ]
+    },
+    {
+      "id": "mistake-keys",
+      "section": "mistakes",
+      "heading": "Mistake 3: trusting the round trip",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, assuming that you get back exactly what you saved. This dictionary has a number as its key. We turn it into JSON, and back."
+        },
+        {
+          "id": "m3-error",
+          "text": "And the key is gone. In JSON, every key is text, so the number came back as a string. Tuples come back as lists, too. Test the way back, not only the way there."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Write a function called count words. It takes the path of a text file, and returns how many words are in it."
+        },
+        {
+          "id": "e-second",
+          "text": "Use with, and read line by line. Split gives you the words of a line."
+        },
+        {
+          "id": "e-pause",
+          "text": "If the file doesn't exist, print a message, and return zero. Try it with a real file, and with one that is missing. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. The with block sits inside the try block. If open fails, we go straight to except."
+        },
+        {
+          "id": "z-run",
+          "text": "Seventeen words, then the message, and a zero. Is zero a good answer for a missing file? It depends. In a report, perhaps. In a payment system, you should let the exception through. That decision is the real work."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. Read a traceback from the bottom: what, where, and the way there."
+        },
+        {
+          "id": "sum-2",
+          "text": "Catch only what you expect, and where you know what to do."
+        },
+        {
+          "id": "sum-3",
+          "text": "Open files using with, and name the encoding."
+        },
+        {
+          "id": "sum-4",
+          "text": "And JSON is text. Check what comes back."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we give our papers a proper form, with classes and dataclasses. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

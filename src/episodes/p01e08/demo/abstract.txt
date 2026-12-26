@@ -1,0 +1,3 @@
+Transformers read every word at once.
+They use attention instead of recurrence.
+Training them takes less time.

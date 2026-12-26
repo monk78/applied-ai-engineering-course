@@ -1,0 +1,117 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "abstract.txt": "Transformers read every word at once.\nThey use attention instead of recurrence.\nTraining them takes less time.\n",
+    "add_paper.py": "from research_assistant.storage import load, save\n\npapers = load(\"library.json\")\npapers.append({\"title\": \"Adam\", \"pages\": 15})\nsave(papers, \"library.json\")\nprint(\"Papers in the library:\", len(papers))\n",
+    "check.py": "def reading_time(pages):\n    if pages < 1:\n        raise ValueError(f\"A paper can't have {pages} pages\")\n    return pages * 2\n\n\nprint(reading_time(15))\nprint(reading_time(-3))\n",
+    "convert.py": "for text in [\"15\", \"twelve\", \"12\"]:\n    try:\n        minutes = int(text) * 2\n        print(minutes, \"minutes\")\n    except ValueError as error:\n        print(\"Skipped:\", error)\n",
+    "count_words.py": "def count_words(path):\n    total = 0\n    try:\n        with open(path, encoding=\"utf-8\") as file:\n            for line in file:\n                total = total + len(line.split())\n    except FileNotFoundError:\n        print(\"There is no file called\", path)\n    return total\n\n\nprint(count_words(\"abstract.txt\"))\nprint(count_words(\"missing.txt\"))\n",
+    "hidden.py": "try:\n    pages = int(\"15\")\n    print(page * 2)\nexcept:\n    print(\"That is not a number\")\n",
+    "keys.py": "import json\n\ntitles = {2014: \"Adam\"}\ncopy = json.loads(json.dumps(titles))\nprint(copy[2014])\n",
+    "notes.txt": "Read Adam\n",
+    "overwrite.py": "with open(\"notes.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"Read BERT\\n\")\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"rich>=15.0.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "report.py": "def average(numbers):\n    return sum(numbers) / len(numbers)\n\n\ndef report(papers):\n    pages = [paper[\"pages\"] for paper in papers]\n    print(\"Average pages:\", average(pages))\n\n\nreport([])\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/storage.py": "import json\nfrom pathlib import Path\n\n\ndef save(papers, path):\n    \"\"\"Write the papers to a JSON file.\"\"\"\n    text = json.dumps(papers, indent=2)\n    Path(path).write_text(text, encoding=\"utf-8\")\n\n\ndef load(path):\n    \"\"\"Read the papers, or start with an empty library.\"\"\"\n    try:\n        text = Path(path).read_text(encoding=\"utf-8\")\n    except FileNotFoundError:\n        return []\n    return json.loads(text)\n",
+    "stream.py": "with open(\"abstract.txt\", encoding=\"utf-8\") as file:\n    for line in file:\n        print(len(line.split()), \"words\")\nprint(\"Closed:\", file.closed)\n"
+  },
+  "sessions": {
+    "report": [
+      {
+        "kind": "shell",
+        "input": "uv run report.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/report.py\", line 10, in <module>\n    report([])\n    ~~~~~~^^^^\n  File \"/home/you/assistant/report.py\", line 7, in report\n    print(\"Average pages:\", average(pages))\n                            ~~~~~~~^^^^^^^\n  File \"/home/you/assistant/report.py\", line 2, in average\n    return sum(numbers) / len(numbers)\n           ~~~~~~~~~~~~~^~~~~~~~~~~~~~\nZeroDivisionError: division by zero\n",
+        "exitCode": 1
+      }
+    ],
+    "convert": [
+      {
+        "kind": "shell",
+        "input": "uv run convert.py",
+        "output": "30 minutes\nSkipped: invalid literal for int() with base 10: 'twelve'\n24 minutes\n",
+        "exitCode": 0
+      }
+    ],
+    "check": [
+      {
+        "kind": "shell",
+        "input": "uv run check.py",
+        "output": "30\nTraceback (most recent call last):\n  File \"/home/you/assistant/check.py\", line 8, in <module>\n    print(reading_time(-3))\n          ~~~~~~~~~~~~^^^^\n  File \"/home/you/assistant/check.py\", line 3, in reading_time\n    raise ValueError(f\"A paper can't have {pages} pages\")\nValueError: A paper can't have -3 pages\n",
+        "exitCode": 1
+      }
+    ],
+    "stream": [
+      {
+        "kind": "shell",
+        "input": "uv run stream.py",
+        "output": "6 words\n6 words\n5 words\nClosed: True\n",
+        "exitCode": 0
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "uv run add_paper.py",
+        "output": "Papers in the library: 1\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run add_paper.py",
+        "output": "Papers in the library: 2\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "cat library.json",
+        "output": "[\n  {\n    \"title\": \"Adam\",\n    \"pages\": 15\n  },\n  {\n    \"title\": \"Adam\",\n    \"pages\": 15\n  }\n]",
+        "exitCode": 0
+      }
+    ],
+    "hidden": [
+      {
+        "kind": "shell",
+        "input": "uv run hidden.py",
+        "output": "That is not a number\n",
+        "exitCode": 0
+      }
+    ],
+    "overwrite": [
+      {
+        "kind": "shell",
+        "input": "cat notes.txt",
+        "output": "Read Adam\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run overwrite.py",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "cat notes.txt",
+        "output": "Read BERT\n",
+        "exitCode": 0
+      }
+    ],
+    "keys": [
+      {
+        "kind": "shell",
+        "input": "uv run keys.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/keys.py\", line 5, in <module>\n    print(copy[2014])\n          ~~~~^^^^^^\nKeyError: 2014\n",
+        "exitCode": 1
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run count_words.py",
+        "output": "17\nThere is no file called missing.txt\n0\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

@@ -46,7 +46,7 @@ Put real files in `demo/`. List the commands in `demo/sessions.json`:
 }
 ```
 
-`capture` runs them with the course's Python and records the output and exit code. This machine's folder path is replaced with `/home/you/assistant`. Nothing else is changed.
+`capture` runs them with the course's Python and records the output and exit code. This machine's folder path is replaced with `/home/you/assistant`. Nothing else is changed. The commands run in a copy of `demo/`, so they may create files. A session whose name starts with `_` prepares that copy, for example with `uv sync`, and is not recorded.
 
 ## 3. The scenes
 

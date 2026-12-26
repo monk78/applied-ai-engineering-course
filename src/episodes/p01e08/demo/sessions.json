@@ -1,0 +1,12 @@
+{
+  "_setup": [{ "cmd": "uv sync -q" }],
+  "report": [{ "cmd": "uv run report.py" }],
+  "convert": [{ "cmd": "uv run convert.py" }],
+  "check": [{ "cmd": "uv run check.py" }],
+  "stream": [{ "cmd": "uv run stream.py" }],
+  "run": [{ "cmd": "uv run add_paper.py" }, { "cmd": "uv run add_paper.py" }, { "cmd": "cat library.json" }],
+  "hidden": [{ "cmd": "uv run hidden.py" }],
+  "overwrite": [{ "cmd": "cat notes.txt" }, { "cmd": "uv run overwrite.py" }, { "cmd": "cat notes.txt" }],
+  "keys": [{ "cmd": "uv run keys.py" }],
+  "solution": [{ "cmd": "uv run count_words.py" }]
+}

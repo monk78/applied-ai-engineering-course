@@ -93,6 +93,7 @@ const demoIsStale = (id: string) => {
     JSON.stringify(demoFiles(id)) !== JSON.stringify(demo.files) ||
     Object.entries(plan).some(
       ([name, steps]) =>
+        !name.startsWith("_") &&
         JSON.stringify(inputs(steps)) !== JSON.stringify(demo.sessions[name]?.map((s) => s.input)),
     )
   );
@@ -226,6 +227,14 @@ const capture = (id: string) => {
   const sessions: Demo["sessions"] = {};
 
   for (const [name, steps] of Object.entries(plan)) {
+    // Preparation, such as installing the project's packages. It is not shown in the lesson.
+    if (name.startsWith("_")) {
+      for (const step of steps) {
+        const r = spawnSync("bash", ["-c", step.cmd ?? ""], { cwd: demoDir, env, encoding: "utf8" });
+        if (r.status) fail(`${name}: "${step.cmd}" failed:\n${r.stdout}${r.stderr}`);
+      }
+      continue;
+    }
     sessions[name] = steps.flatMap((step): Demo["sessions"][string] => {
       if (step.cmd) {
         const r = spawnSync("bash", ["-c", `${step.cmd} 2>&1`], { cwd: demoDir, env, encoding: "utf8" });
