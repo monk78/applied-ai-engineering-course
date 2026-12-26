@@ -1,0 +1,338 @@
+{
+  "id": "p03e05",
+  "scenes": [
+    {
+      "id": "title",
+      "section": "intro",
+      "heading": "SQLAlchemy models",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "You know SQL, and you know Python classes. Today, we connect the two."
+        },
+        {
+          "id": "i-plan",
+          "text": "We'll describe our tables as classes. Then Python can create them, fill them and read them."
+        },
+        {
+          "id": "i-end",
+          "text": "And we'll see why text from a user must never become part of a query."
+        }
+      ]
+    },
+    {
+      "id": "driver",
+      "section": "concept",
+      "heading": "How Python talks to a database",
+      "beats": [
+        {
+          "id": "d-what",
+          "text": "First, Python needs a translator. A driver is a package that speaks the language of one database."
+        },
+        {
+          "id": "d-psy",
+          "text": "For {PostgreSQL,|post-gress Q L,} it's called {psycopg.|psycho pee gee.}"
+        },
+        {
+          "id": "d-connect",
+          "text": "We connect with an address. It holds the user, the password, the machine, the port and the name of the database."
+        },
+        {
+          "id": "d-exec",
+          "text": "Then we send SQL as text, and get back rows."
+        },
+        {
+          "id": "d-row",
+          "text": "But look at what a row is. Row zero, row one. Just values, and we have to remember what each number means."
+        }
+      ]
+    },
+    {
+      "id": "orm",
+      "section": "why",
+      "heading": "From rows to objects",
+      "beats": [
+        {
+          "id": "o-gap",
+          "text": "Our program thinks in objects. A paper has a title. The database thinks in rows."
+        },
+        {
+          "id": "o-hand",
+          "text": "So somebody has to translate, in every function, by hand."
+        },
+        {
+          "id": "o-orm",
+          "text": "A tool that does this is an {ORM.|O R M.} That's short for object relational mapper."
+        },
+        {
+          "id": "o-sa",
+          "text": "The best known one in Python is {SQLAlchemy.|sequel alchemy.}"
+        },
+        {
+          "id": "o-still",
+          "text": "It doesn't replace SQL. It writes SQL for you, and you should always be able to read it."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A form and a filing cabinet",
+      "beats": [
+        {
+          "id": "a-form",
+          "text": "Think of a printed form, for example for a new patient. It says which fields exist, and which ones are required."
+        },
+        {
+          "id": "a-class",
+          "text": "The form is our class. One filled in form is one object."
+        },
+        {
+          "id": "a-drawer",
+          "text": "And the drawer, full of forms, is the table."
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "section": "architecture",
+      "heading": "The way to the database",
+      "beats": [
+        {
+          "id": "e-model",
+          "text": "Let's put the pieces in order. Our code works with models. That's what we call these classes."
+        },
+        {
+          "id": "e-sa",
+          "text": "{SQLAlchemy|sequel alchemy} turns them into SQL."
+        },
+        {
+          "id": "e-engine",
+          "text": "The engine knows the address, and looks after the connections."
+        },
+        {
+          "id": "e-driver",
+          "text": "{Psycopg|Psycho pee gee} carries the SQL to {PostgreSQL,|post-gress Q L,} and brings the rows back."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "The first model",
+      "beats": [
+        {
+          "id": "c-engine",
+          "text": "The engine needs a single call. The address says which database we use, and which driver."
+        },
+        {
+          "id": "c-base",
+          "text": "Next, the models. We start with a class called base. {SQLAlchemy|sequel alchemy} collects all our tables there."
+        },
+        {
+          "id": "c-paper",
+          "text": "Then comes the paper. It inherits from base, and gets a table name."
+        },
+        {
+          "id": "c-map",
+          "text": "Every column is a line with a type. Mapped means: this attribute is a column."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Line by line",
+      "beats": [
+        {
+          "id": "l-id",
+          "text": "Line twelve. {Mapped_column|Mapped column} adds what a type can't say. Here, this is the primary key."
+        },
+        {
+          "id": "l-title",
+          "text": "The title must be unique, just like in our SQL."
+        },
+        {
+          "id": "l-year",
+          "text": "The year needs nothing more. An {int|int} becomes an integer, and it's required."
+        },
+        {
+          "id": "l-pages",
+          "text": "Pages may also be none. So this column may be empty."
+        },
+        {
+          "id": "l-fk",
+          "text": "Now the chunk. Line twenty-three is the foreign key. It points to the ID of a paper. And if the paper is deleted, its chunks go, too."
+        },
+        {
+          "id": "l-rel",
+          "text": "Lines sixteen and twenty-five are different. A relationship isn't a column. It lets us walk from a paper to its chunks, and back."
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "section": "terminal",
+      "heading": "What it really creates",
+      "beats": [
+        {
+          "id": "s-show",
+          "text": "Now let's look behind the curtain, and print the SQL for these classes."
+        },
+        {
+          "id": "s-read",
+          "text": "You can read every word of it. Not null, primary key, unique, references."
+        },
+        {
+          "id": "s-create",
+          "text": "{Create_all|Create all} sends it to the database."
+        },
+        {
+          "id": "s-check",
+          "text": "And psql confirms it. The table chunks is there, with its foreign key."
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "section": "terminal",
+      "heading": "Papers as objects",
+      "beats": [
+        {
+          "id": "u-new",
+          "text": "Let's use it. We create a paper like any other object, and append a chunk to it."
+        },
+        {
+          "id": "u-session",
+          "text": "The session collects our changes, and commit saves them. Sessions get their own episode, right after this one."
+        },
+        {
+          "id": "u-select",
+          "text": "To read, we build the question in Python. Select papers, where the year is at least 2018."
+        },
+        {
+          "id": "u-run",
+          "text": "Printed, it's plain SQL. And in the loop we get real papers, with a title and with chunks."
+        }
+      ]
+    },
+    {
+      "id": "mistake-inject",
+      "section": "mistakes",
+      "heading": "Mistake 1: text inside the query",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Mistake one is a dangerous one. This query is built with an {f-string,|F string,} and a stranger typed the title."
+        },
+        {
+          "id": "m1-quote",
+          "text": "The stranger's text contains a quote. That ends the title early, and the rest becomes SQL."
+        },
+        {
+          "id": "m1-all",
+          "text": "Or A equals A is always true. So the stranger gets every paper. This attack is called SQL injection."
+        },
+        {
+          "id": "m1-fix",
+          "text": "With a parameter, the text travels separately. It's only ever a value, and nothing is found."
+        },
+        {
+          "id": "m1-sa",
+          "text": "{SQLAlchemy|sequel alchemy} uses parameters for every value. That's what the colon in its SQL means."
+        }
+      ]
+    },
+    {
+      "id": "mistake-column",
+      "section": "mistakes",
+      "heading": "Mistake 2: the table doesn't follow",
+      "beats": [
+        {
+          "id": "m2-add",
+          "text": "Mistake two. We add a column to the class, and call {create_all|create all} again."
+        },
+        {
+          "id": "m2-nothing",
+          "text": "It reports no problem, but it only creates tables that are missing. It never changes an existing one."
+        },
+        {
+          "id": "m2-error",
+          "text": "So the next insert fails. The column doesn't exist. The answer is called migrations, and we'll get there in two episodes."
+        }
+      ]
+    },
+    {
+      "id": "mistake-late",
+      "section": "mistakes",
+      "heading": "Mistake 3: the engine looks fine",
+      "beats": [
+        {
+          "id": "m3-wrong",
+          "text": "Mistake three. The password in this address is wrong, and the engine doesn't complain."
+        },
+        {
+          "id": "m3-late",
+          "text": "It's lazy. It only connects when the first query needs it. So the error appears later, in a different place."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Exercise",
+      "beats": [
+        {
+          "id": "x-task",
+          "text": "Your turn. Write a model for authors. A unique name, and a website that may be missing."
+        },
+        {
+          "id": "x-time",
+          "text": "Then add the moment when the author was added. Let the database fill it in."
+        },
+        {
+          "id": "x-hint",
+          "text": "A hint. Look for server default in the documentation."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here's one solution. The website may be none. And the server default calls now, inside the database."
+        },
+        {
+          "id": "z-sql",
+          "text": "In the SQL, you can see both. The website has no not null, and the time has a default."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "Summary",
+      "beats": [
+        {
+          "id": "r-one",
+          "text": "The driver talks to the database. The {ORM|O R M} turns classes into tables, and rows into objects."
+        },
+        {
+          "id": "r-two",
+          "text": "Types become columns, and relationships connect them."
+        },
+        {
+          "id": "r-three",
+          "text": "And values always travel as parameters."
+        },
+        {
+          "id": "r-next",
+          "text": "Next time, we look closely at the session. What it remembers, when it writes, and how it can quietly send a hundred queries."
+        }
+      ]
+    }
+  ]
+}

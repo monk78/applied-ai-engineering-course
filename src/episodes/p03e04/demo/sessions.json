@@ -1,0 +1,194 @@
+{
+  "_up": [
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait"
+    }
+  ],
+  "load": [
+    {
+      "cmd": "docker compose exec -T db psql -U assistant < many.sql"
+    }
+  ],
+  "_o": [
+    {
+      "open": {
+        "cmd": "docker compose exec db psql -U assistant"
+      }
+    },
+    {
+      "open": {
+        "cmd": "docker compose exec db psql -U assistant",
+        "name": "anna"
+      }
+    },
+    {
+      "open": {
+        "cmd": "docker compose exec db psql -U assistant",
+        "name": "ben"
+      }
+    },
+    {
+      "type": [
+        "SET max_parallel_workers_per_gather = 0;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "half": [
+    {
+      "type": [
+        "BEGIN;",
+        "UPDATE credits SET amount = amount - 30 WHERE name = 'Anna';",
+        "ROLLBACK;",
+        "SELECT * FROM credits;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "whole": [
+    {
+      "type": [
+        "BEGIN;",
+        "UPDATE credits SET amount = amount - 30 WHERE name = 'Anna';",
+        "UPDATE credits SET amount = amount + 30 WHERE name = 'Ben';",
+        "COMMIT;",
+        "SELECT * FROM credits;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "check": [
+    {
+      "type": [
+        "BEGIN;",
+        "UPDATE credits SET amount = amount + 500 WHERE name = 'Ben';",
+        "UPDATE credits SET amount = amount - 500 WHERE name = 'Anna';",
+        "SELECT * FROM credits;",
+        "COMMIT;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "a1": [
+    {
+      "type": [
+        "BEGIN;",
+        "UPDATE credits SET amount = 0 WHERE name = 'Anna';"
+      ],
+      "into": "anna"
+    }
+  ],
+  "b1": [
+    {
+      "type": [
+        "SELECT * FROM credits WHERE name = 'Anna';"
+      ],
+      "into": "ben"
+    }
+  ],
+  "a2": [
+    {
+      "type": [
+        "COMMIT;"
+      ],
+      "into": "anna"
+    }
+  ],
+  "b2": [
+    {
+      "type": [
+        "SELECT * FROM credits WHERE name = 'Anna';"
+      ],
+      "into": "ben"
+    }
+  ],
+  "a3": [
+    {
+      "type": [
+        "BEGIN;",
+        "UPDATE credits SET amount = 50 WHERE name = 'Anna';"
+      ],
+      "into": "anna"
+    }
+  ],
+  "b3": [
+    {
+      "type": [
+        "UPDATE credits SET amount = 80 WHERE name = 'Anna';"
+      ],
+      "into": "ben",
+      "blocked": true
+    }
+  ],
+  "a4": [
+    {
+      "type": [
+        "COMMIT;"
+      ],
+      "into": "anna"
+    }
+  ],
+  "b4": [
+    {
+      "wait": "ben"
+    }
+  ],
+  "_t": [
+    {
+      "type": [
+        "\\timing on"
+      ],
+      "into": "psql"
+    }
+  ],
+  "slow": [
+    {
+      "type": [
+        "SELECT * FROM papers WHERE title = 'Paper 777777';",
+        "EXPLAIN SELECT * FROM papers WHERE title = 'Paper 777777';"
+      ],
+      "into": "psql"
+    }
+  ],
+  "index": [
+    {
+      "type": [
+        "CREATE INDEX papers_title ON papers (title);",
+        "SELECT * FROM papers WHERE title = 'Paper 777777';",
+        "EXPLAIN SELECT * FROM papers WHERE title = 'Paper 777777';"
+      ],
+      "into": "psql"
+    }
+  ],
+  "size": [
+    {
+      "type": [
+        "SELECT pg_size_pretty(pg_relation_size('papers')) AS papers,\n       pg_size_pretty(pg_relation_size('papers_title')) AS index;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "lower": [
+    {
+      "type": [
+        "EXPLAIN SELECT * FROM papers WHERE lower(title) = 'paper 777777';"
+      ],
+      "into": "psql"
+    }
+  ],
+  "solution": [
+    {
+      "type": [
+        "CREATE INDEX papers_lower ON papers (lower(title));",
+        "EXPLAIN SELECT * FROM papers WHERE lower(title) = 'paper 777777';",
+        "SELECT * FROM papers WHERE lower(title) = 'paper 777777';"
+      ],
+      "into": "psql"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}

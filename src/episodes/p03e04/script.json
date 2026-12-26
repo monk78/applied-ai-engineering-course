@@ -1,0 +1,274 @@
+{
+  "id": "p03e04",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Transactions and indexes",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Anna gives Ben thirty credits. First, we take them from Anna. Then the power fails. Ben never gets them. Where are the thirty credits?"
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today, you'll learn how a database makes sure that this can't happen. And then we take a search through a million papers, and make it more than a hundred times faster, with one line."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Two big ideas",
+      "beats": [
+        {
+          "id": "c-transaction",
+          "text": "The first idea is the transaction. Several changes become one. Either all of them happen, or none."
+        },
+        {
+          "id": "c-words",
+          "text": "It begins with BEGIN. With COMMIT, everything becomes real. With ROLLBACK, nothing has ever happened."
+        },
+        {
+          "id": "c-isolation",
+          "text": "And while it's running, nobody else sees the half-finished work. That's called isolation."
+        },
+        {
+          "id": "c-index",
+          "text": "The second idea is the index. It's an extra list, sorted, so that the database can find a row without looking at all of them."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Half is worse than nothing",
+      "beats": [
+        {
+          "id": "w-half",
+          "text": "A program with an error is annoying. But data that is half right is much worse, because nobody notices. The sum is wrong, and you find it months later."
+        },
+        {
+          "id": "w-slow",
+          "text": "And a slow search is the same. With a hundred papers, everything is fast. With a million, your customer waits, and nothing in your code has changed."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The notary, and the end of the book",
+      "beats": [
+        {
+          "id": "a-notary",
+          "text": "When you buy a house, you don't hand over the money in the street, and hope for the key. You both go to a notary. Money and key change hands together, or not at all."
+        },
+        {
+          "id": "a-book",
+          "text": "And an index is what you know from the end of a book. You look for a word, and it tells you the page. Without it, you'd have to read the whole book."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "All or nothing",
+      "beats": [
+        {
+          "id": "f-begin",
+          "text": "Here is our transfer. BEGIN opens the transaction."
+        },
+        {
+          "id": "f-steps",
+          "text": "Minus thirty for Anna, plus thirty for Ben. Until now, only we can see this."
+        },
+        {
+          "id": "f-commit",
+          "text": "COMMIT, and both changes are visible, for everybody, in the same moment."
+        },
+        {
+          "id": "f-fail",
+          "text": "And if something goes wrong on the way, an error, a crash, a power failure? Then we go back to the beginning."
+        }
+      ]
+    },
+    {
+      "id": "half",
+      "section": "code",
+      "heading": "Try it",
+      "beats": [
+        {
+          "id": "h-half",
+          "text": "Let's try it. We begin, take thirty from Anna, and then we stop, with ROLLBACK. We look: one hundred, and one hundred. It never happened."
+        },
+        {
+          "id": "h-whole",
+          "text": "Once more, and this time with both steps and COMMIT. Seventy, and one hundred thirty. Together, still two hundred."
+        }
+      ]
+    },
+    {
+      "id": "isolation",
+      "section": "code",
+      "heading": "Two people at once",
+      "beats": [
+        {
+          "id": "o-one",
+          "text": "Now Anna and Ben, each with their own connection. In her transaction, Anna sets her credits to zero. But she hasn't committed yet."
+        },
+        {
+          "id": "o-two",
+          "text": "Ben looks, and sees seventy. The old value, and not something half-finished. Anna commits. Ben looks again, and now it's zero."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "From slow to fast",
+      "beats": [
+        {
+          "id": "l-slow",
+          "text": "Now the search. There are a million papers in this table, and we look for one title. About a hundred milliseconds. That sounds fast, but with a hundred users at once, it isn't."
+        },
+        {
+          "id": "l-explain",
+          "text": "With EXPLAIN in front, the database shows its plan. {Seq|Seek} scan means: it reads every single row, from the first to the last."
+        },
+        {
+          "id": "l-create",
+          "text": "So we create an index, on papers, for the column title. That takes a few seconds, once."
+        },
+        {
+          "id": "l-fast",
+          "text": "The same search again: about half a millisecond. And the plan now says index scan. It went directly to the page."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "The database protects itself",
+      "beats": [
+        {
+          "id": "t-check",
+          "text": "Let's transfer more than Anna has. Ben gets five hundred, and that works. But then Anna would be below zero, and our CHECK refuses."
+        },
+        {
+          "id": "t-aborted",
+          "text": "From here on, the whole transaction is broken, and every command is ignored. Even COMMIT answers with ROLLBACK. So Ben doesn't keep the five hundred. All, or nothing."
+        }
+      ]
+    },
+    {
+      "id": "mistake-open",
+      "section": "mistakes",
+      "heading": "Mistake 1: a transaction left open",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "The first mistake: you begin, change something, and forget to finish. Now Ben wants to change the same row. And nothing happens. He waits."
+        },
+        {
+          "id": "m1-error",
+          "text": "Only when Anna commits does his command go through. So keep transactions short. And never wait for something slow in the middle, like a language model."
+        }
+      ]
+    },
+    {
+      "id": "mistake-many",
+      "section": "mistakes",
+      "heading": "Mistake 2: an index for everything",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "The second one: if one index is good, then ten are better? An index isn't free. Ours is more than half as big as the table itself."
+        },
+        {
+          "id": "m2-error",
+          "text": "And with every new paper, every index must be updated, too. So create one for the questions you really ask, and check with EXPLAIN."
+        }
+      ]
+    },
+    {
+      "id": "mistake-lower",
+      "section": "mistakes",
+      "heading": "Mistake 3: it exists, but it isn't used",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And the third: we search with lower, so that capital letters don't matter. There is an index for title, but the plan says {seq|seek} scan again."
+        },
+        {
+          "id": "m3-error",
+          "text": "The index is sorted by title, not by the title in small letters. For the database, those are two different things. As if you looked for a first name in a phone book."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "And that's your exercise. Make this search fast, the one with lower."
+        },
+        {
+          "id": "e-second",
+          "text": "A hint: an index doesn't have to be about a column. It can also be about a calculation."
+        },
+        {
+          "id": "e-third",
+          "text": "Then prove it, with EXPLAIN."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-create",
+          "text": "We put lower of title into the index. Now the list is sorted by exactly what we look for."
+        },
+        {
+          "id": "z-plan",
+          "text": "The plan looks a bit different, a bitmap scan. That's fine, because the important word is there: our new index. And the answer comes in less than a millisecond."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's collect it. A transaction is all or nothing. BEGIN, and then COMMIT or ROLLBACK."
+        },
+        {
+          "id": "sum-2",
+          "text": "Nobody sees your half-finished work. But they may have to wait for it, so be quick."
+        },
+        {
+          "id": "sum-3",
+          "text": "An index finds a row without reading all of them. It costs space, and time when you write."
+        },
+        {
+          "id": "sum-4",
+          "text": "And EXPLAIN tells you if it's really used."
+        },
+        {
+          "id": "sum-next",
+          "text": "Enough SQL by hand. Next, we connect Python to our database, with {SQLAlchemy.|sequel alchemy.}"
+        }
+      ]
+    }
+  ]
+}

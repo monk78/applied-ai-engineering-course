@@ -1,0 +1,75 @@
+{
+  "_up": [
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q"
+    }
+  ],
+  "add": [
+    {
+      "cmd": "uv add sqlalchemy 'psycopg[binary]' 2>&1 | tail -1"
+    }
+  ],
+  "sql": [
+    {
+      "cmd": "uv run show_sql.py"
+    }
+  ],
+  "create": [
+    {
+      "cmd": "uv run create_tables.py"
+    }
+  ],
+  "psql": [
+    {
+      "cmd": "docker compose exec db psql -U assistant -c '\\d chunks'"
+    }
+  ],
+  "first": [
+    {
+      "cmd": "uv run first_papers.py"
+    }
+  ],
+  "driver": [
+    {
+      "cmd": "uv run driver.py"
+    }
+  ],
+  "injection": [
+    {
+      "cmd": "uv run injection.py"
+    }
+  ],
+  "_m": [
+    {
+      "cmd": "cp src/research_assistant/models.py /tmp/models.good; cp models_read.py src/research_assistant/models.py"
+    }
+  ],
+  "column": [
+    {
+      "cmd": "uv run create_tables.py"
+    },
+    {
+      "cmd": "uv run first_papers.py 2>&1 | grep -m1 Undefined"
+    }
+  ],
+  "_g": [
+    {
+      "cmd": "cp /tmp/models.good src/research_assistant/models.py"
+    }
+  ],
+  "late": [
+    {
+      "cmd": "uv run late.py 2>&1 | grep -o 'The engine.*\\|FATAL.*' | uniq"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}

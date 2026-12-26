@@ -1,0 +1,107 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "compose.yaml": "services:\n  db:\n    image: postgres:19\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    volumes:\n      - papers:/var/lib/postgresql\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\nvolumes:\n  papers:\n",
+    "create_tables.py": "from research_assistant.database import engine\nfrom research_assistant.models import Base\n\nBase.metadata.create_all(engine)\nprint(\"Tables:\", \", \".join(Base.metadata.tables))\n",
+    "driver.py": "import psycopg\n\nADDRESS = \"postgresql://assistant:only-for-development@localhost:5432/assistant\"\n\nwith psycopg.connect(ADDRESS) as connection:\n    rows = connection.execute(\"SELECT id, title FROM papers WHERE year >= %s\", [2018])\n    for row in rows:\n        print(row[0], row[1])\n",
+    "first_papers.py": "from sqlalchemy import select\nfrom sqlalchemy.orm import Session\n\nfrom research_assistant.database import engine\nfrom research_assistant.models import Chunk, Paper\n\nwith Session(engine) as session:\n    bert = Paper(title=\"BERT\", year=2018, pages=16)\n    bert.chunks.append(Chunk(text=\"BERT reads in both directions.\"))\n    session.add_all([bert, Paper(title=\"Adam\", year=2014)])\n    session.commit()\n\n    question = select(Paper).where(Paper.year >= 2018)\n    print(question)\n    for paper in session.scalars(question):\n        print(paper.id, paper.title, paper.chunks[0].text)\n",
+    "injection.py": "import psycopg\n\nADDRESS = \"postgresql://assistant:only-for-development@localhost:5432/assistant\"\ntyped_by_a_stranger = \"x' OR 'a' = 'a\"\n\nwith psycopg.connect(ADDRESS) as connection:\n    bad = f\"SELECT title FROM papers WHERE title = '{typed_by_a_stranger}'\"\n    print(\"f-string: \", connection.execute(bad).fetchall())\n\n    good = \"SELECT title FROM papers WHERE title = %s\"\n    print(\"parameter:\", connection.execute(good, [typed_by_a_stranger]).fetchall())\n",
+    "late.py": "from sqlalchemy import create_engine, text\n\nengine = create_engine(\"postgresql+psycopg://assistant:wrong@localhost:5432/assistant\")\nprint(\"The engine is ready\")\n\nwith engine.connect() as connection:\n    connection.execute(text(\"SELECT 1\"))\n",
+    "models_read.py": "from sqlalchemy import ForeignKey\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Paper(Base):\n    __tablename__ = \"papers\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(unique=True)\n    year: Mapped[int]\n    pages: Mapped[int | None]\n    read: Mapped[bool] = mapped_column(default=False)\n    chunks: Mapped[list[\"Chunk\"]] = relationship(back_populates=\"paper\")\n\n\nclass Chunk(Base):\n    __tablename__ = \"chunks\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    paper_id: Mapped[int] = mapped_column(ForeignKey(\"papers.id\", ondelete=\"CASCADE\"))\n    text: Mapped[str]\n    paper: Mapped[Paper] = relationship(back_populates=\"chunks\")\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"psycopg[binary]>=3.3.0\", \"sqlalchemy>=2.1.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "show_sql.py": "from sqlalchemy.schema import CreateTable\n\nfrom research_assistant.database import engine\nfrom research_assistant.models import Chunk, Paper\n\nfor model in (Paper, Chunk):\n    print(CreateTable(model.__table__).compile(engine))\n",
+    "solution.py": "from datetime import datetime\n\nfrom sqlalchemy import DateTime, func\nfrom sqlalchemy.orm import Mapped, mapped_column\nfrom sqlalchemy.schema import CreateTable\n\nfrom research_assistant.database import engine\nfrom research_assistant.models import Base\n\n\nclass Author(Base):\n    __tablename__ = \"authors\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column(unique=True)\n    website: Mapped[str | None]\n    added_at: Mapped[datetime] = mapped_column(\n        DateTime(timezone=True), server_default=func.now()\n    )\n\n\nprint(CreateTable(Author.__table__).compile(engine))\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/database.py": "from sqlalchemy import create_engine\n\nengine = create_engine(\n    \"postgresql+psycopg://assistant:only-for-development@localhost:5432/assistant\"\n)\n",
+    "src/research_assistant/models.py": "from sqlalchemy import ForeignKey\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Paper(Base):\n    __tablename__ = \"papers\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(unique=True)\n    year: Mapped[int]\n    pages: Mapped[int | None]\n    chunks: Mapped[list[\"Chunk\"]] = relationship(back_populates=\"paper\")\n\n\nclass Chunk(Base):\n    __tablename__ = \"chunks\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    paper_id: Mapped[int] = mapped_column(ForeignKey(\"papers.id\", ondelete=\"CASCADE\"))\n    text: Mapped[str]\n    paper: Mapped[Paper] = relationship(back_populates=\"chunks\")\n",
+    "src/research_assistant/py.typed": ""
+  },
+  "sessions": {
+    "add": [
+      {
+        "kind": "shell",
+        "input": "uv add sqlalchemy 'psycopg[binary]' 2>&1 | tail -1",
+        "output": " ~ research-assistant==0.1.0 (from file:///home/you/assistant)\n",
+        "exitCode": 0
+      }
+    ],
+    "sql": [
+      {
+        "kind": "shell",
+        "input": "uv run show_sql.py",
+        "output": "\nCREATE TABLE papers (\n\tid SERIAL NOT NULL, \n\ttitle VARCHAR NOT NULL, \n\tyear INTEGER NOT NULL, \n\tpages INTEGER, \n\tPRIMARY KEY (id), \n\tUNIQUE (title)\n)\n\n\n\nCREATE TABLE chunks (\n\tid SERIAL NOT NULL, \n\tpaper_id INTEGER NOT NULL, \n\ttext VARCHAR NOT NULL, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(paper_id) REFERENCES papers (id) ON DELETE CASCADE\n)\n\n\n",
+        "exitCode": 0
+      }
+    ],
+    "create": [
+      {
+        "kind": "shell",
+        "input": "uv run create_tables.py",
+        "output": "Tables: papers, chunks\n",
+        "exitCode": 0
+      }
+    ],
+    "psql": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec db psql -U assistant -c '\\d chunks'",
+        "output": "                                  Table \"public.chunks\"\n  Column  |       Type        | Collation | Nullable |              Default               \n----------+-------------------+-----------+----------+------------------------------------\n id       | integer           |           | not null | nextval('chunks_id_seq'::regclass)\n paper_id | integer           |           | not null | \n text     | character varying |           | not null | \nIndexes:\n    \"chunks_pkey\" PRIMARY KEY, btree (id)\nForeign-key constraints:\n    \"chunks_paper_id_fkey\" FOREIGN KEY (paper_id) REFERENCES papers(id) ON DELETE CASCADE\n\n",
+        "exitCode": 0
+      }
+    ],
+    "first": [
+      {
+        "kind": "shell",
+        "input": "uv run first_papers.py",
+        "output": "SELECT papers.id, papers.title, papers.year, papers.pages \nFROM papers \nWHERE papers.year >= :year_1\n1 BERT BERT reads in both directions.\n",
+        "exitCode": 0
+      }
+    ],
+    "driver": [
+      {
+        "kind": "shell",
+        "input": "uv run driver.py",
+        "output": "1 BERT\n",
+        "exitCode": 0
+      }
+    ],
+    "injection": [
+      {
+        "kind": "shell",
+        "input": "uv run injection.py",
+        "output": "f-string:  [('BERT',), ('Adam',)]\nparameter: []\n",
+        "exitCode": 0
+      }
+    ],
+    "column": [
+      {
+        "kind": "shell",
+        "input": "uv run create_tables.py",
+        "output": "Tables: papers, chunks\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run first_papers.py 2>&1 | grep -m1 Undefined",
+        "output": "psycopg.errors.UndefinedColumn: column \"read\" of relation \"papers\" does not exist\n",
+        "exitCode": 0
+      }
+    ],
+    "late": [
+      {
+        "kind": "shell",
+        "input": "uv run late.py 2>&1 | grep -o 'The engine.*\\|FATAL.*' | uniq",
+        "output": "The engine is ready\nFATAL:  password authentication failed for user \"assistant\"\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py",
+        "output": "\nCREATE TABLE authors (\n\tid SERIAL NOT NULL, \n\tname VARCHAR NOT NULL, \n\twebsite VARCHAR, \n\tadded_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, \n\tPRIMARY KEY (id), \n\tUNIQUE (name)\n)\n\n\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

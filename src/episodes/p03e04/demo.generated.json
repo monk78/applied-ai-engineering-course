@@ -1,0 +1,286 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "compose.yaml": "services:\n  db:\n    image: postgres:19\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    volumes:\n      - papers:/var/lib/postgresql\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\nvolumes:\n  papers:\n",
+    "many.sql": "CREATE TABLE papers (\n    id     integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title  text NOT NULL,\n    year   integer NOT NULL\n);\n\nINSERT INTO papers (title, year)\nSELECT 'Paper ' || n, 1950 + n % 75\nFROM generate_series(1, 1000000) AS n;\n\nCREATE TABLE credits (\n    name    text PRIMARY KEY,\n    amount  integer NOT NULL CHECK (amount >= 0)\n);\n\nINSERT INTO credits VALUES ('Anna', 100), ('Ben', 100);\n\nVACUUM ANALYZE;\n"
+  },
+  "sessions": {
+    "load": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -U assistant < many.sql",
+        "output": "CREATE TABLE\nINSERT 0 1000000\nCREATE TABLE\nINSERT 0 2\nVACUUM\n",
+        "exitCode": 0
+      }
+    ],
+    "half": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "BEGIN;",
+        "output": "BEGIN",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "UPDATE credits SET amount = amount - 30 WHERE name = 'Anna';",
+        "output": "UPDATE 1",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "ROLLBACK;",
+        "output": "ROLLBACK",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM credits;",
+        "output": " name | amount \n------+--------\n Anna |    100\n Ben  |    100\n(2 rows)",
+        "exitCode": 0
+      }
+    ],
+    "whole": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "BEGIN;",
+        "output": "BEGIN",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "UPDATE credits SET amount = amount - 30 WHERE name = 'Anna';",
+        "output": "UPDATE 1",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "UPDATE credits SET amount = amount + 30 WHERE name = 'Ben';",
+        "output": "UPDATE 1",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "COMMIT;",
+        "output": "COMMIT",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM credits;",
+        "output": " name | amount \n------+--------\n Anna |     70\n Ben  |    130\n(2 rows)",
+        "exitCode": 0
+      }
+    ],
+    "check": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "BEGIN;",
+        "output": "BEGIN",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "UPDATE credits SET amount = amount + 500 WHERE name = 'Ben';",
+        "output": "UPDATE 1",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "UPDATE credits SET amount = amount - 500 WHERE name = 'Anna';",
+        "output": "ERROR:  new row for relation \"credits\" violates check constraint \"credits_amount_check\"\nDETAIL:  Failing row contains (Anna, -430).",
+        "exitCode": 1
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=!# ",
+        "input": "SELECT * FROM credits;",
+        "output": "ERROR:  current transaction is aborted, commands ignored until end of transaction block",
+        "exitCode": 1
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=!# ",
+        "input": "COMMIT;",
+        "output": "ROLLBACK",
+        "exitCode": 0
+      }
+    ],
+    "a1": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "BEGIN;",
+        "output": "BEGIN",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "UPDATE credits SET amount = 0 WHERE name = 'Anna';",
+        "output": "UPDATE 1",
+        "exitCode": 0
+      }
+    ],
+    "b1": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM credits WHERE name = 'Anna';",
+        "output": " name | amount \n------+--------\n Anna |     70\n(1 row)",
+        "exitCode": 0
+      }
+    ],
+    "a2": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "COMMIT;",
+        "output": "COMMIT",
+        "exitCode": 0
+      }
+    ],
+    "b2": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM credits WHERE name = 'Anna';",
+        "output": " name | amount \n------+--------\n Anna |      0\n(1 row)",
+        "exitCode": 0
+      }
+    ],
+    "a3": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "BEGIN;",
+        "output": "BEGIN",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "UPDATE credits SET amount = 50 WHERE name = 'Anna';",
+        "output": "UPDATE 1",
+        "exitCode": 0
+      }
+    ],
+    "b3": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "UPDATE credits SET amount = 80 WHERE name = 'Anna';",
+        "output": "",
+        "exitCode": 0
+      }
+    ],
+    "a4": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "COMMIT;",
+        "output": "COMMIT",
+        "exitCode": 0
+      }
+    ],
+    "b4": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "UPDATE 1",
+        "exitCode": 0
+      }
+    ],
+    "slow": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM papers WHERE title = 'Paper 777777';",
+        "output": "   id   |    title     | year \n--------+--------------+------\n 777777 | Paper 777777 | 1977\n(1 row)\n\nTime: 99.809 ms",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "EXPLAIN SELECT * FROM papers WHERE title = 'Paper 777777';",
+        "output": "                        QUERY PLAN                         \n-----------------------------------------------------------\n Seq Scan on papers  (cost=0.00..18870.00 rows=1 width=20)\n   Filter: (title = 'Paper 777777'::text)\n(2 rows)\n\nTime: 0.316 ms",
+        "exitCode": 0
+      }
+    ],
+    "index": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "CREATE INDEX papers_title ON papers (title);",
+        "output": "CREATE INDEX\nTime: 7093.585 ms (00:07.094)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM papers WHERE title = 'Paper 777777';",
+        "output": "   id   |    title     | year \n--------+--------------+------\n 777777 | Paper 777777 | 1977\n(1 row)\n\nTime: 0.562 ms",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "EXPLAIN SELECT * FROM papers WHERE title = 'Paper 777777';",
+        "output": "                                 QUERY PLAN                                 \n----------------------------------------------------------------------------\n Index Scan using papers_title on papers  (cost=0.42..8.44 rows=1 width=20)\n   Index Cond: (title = 'Paper 777777'::text)\n(2 rows)\n\nTime: 0.528 ms",
+        "exitCode": 0
+      }
+    ],
+    "size": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT pg_size_pretty(pg_relation_size('papers')) AS papers,\n       pg_size_pretty(pg_relation_size('papers_title')) AS index;",
+        "output": " papers | index \n--------+-------\n 50 MB  | 30 MB\n(1 row)\n\nTime: 0.517 ms",
+        "exitCode": 0
+      }
+    ],
+    "lower": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "EXPLAIN SELECT * FROM papers WHERE lower(title) = 'paper 777777';",
+        "output": "                          QUERY PLAN                          \n--------------------------------------------------------------\n Seq Scan on papers  (cost=0.00..21370.00 rows=5000 width=20)\n   Filter: (lower(title) = 'paper 777777'::text)\n(2 rows)\n\nTime: 0.440 ms",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "CREATE INDEX papers_lower ON papers (lower(title));",
+        "output": "CREATE INDEX\nTime: 7121.087 ms (00:07.121)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "EXPLAIN SELECT * FROM papers WHERE lower(title) = 'paper 777777';",
+        "output": "                                   QUERY PLAN                                   \n--------------------------------------------------------------------------------\n Bitmap Heap Scan on papers  (cost=119.17..6469.55 rows=5000 width=20)\n   Recheck Cond: (lower(title) = 'paper 777777'::text)\n   ->  Bitmap Index Scan on papers_lower  (cost=0.00..117.92 rows=5000 width=0)\n         Index Cond: (lower(title) = 'paper 777777'::text)\n(4 rows)\n\nTime: 0.558 ms",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM papers WHERE lower(title) = 'paper 777777';",
+        "output": "   id   |    title     | year \n--------+--------------+------\n 777777 | Paper 777777 | 1977\n(1 row)\n\nTime: 0.375 ms",
+        "exitCode": 0
+      }
+    ]
+  }
+}

@@ -141,7 +141,7 @@ export const Flow = () => {
   return (
     <>
       <Chain
-        end={end("f-select")}
+        end={end("f-order")}
         steps={[
           { at: at("f-from", "FROM:"), title: "FROM", detail: "which table?", tone: "blue" },
           { at: at("f-where"), title: "WHERE", detail: "which rows?", tone: "violet" },
@@ -151,7 +151,7 @@ export const Flow = () => {
         ]}
       />
       <Reveal
-        at={at("f-select", "remember")}
+        at={at("f-order", "remember")}
         style={{ marginTop: 40, fontFamily: font.sans, fontSize: 40, color: color.amber }}
       >
         You write SELECT first. The database starts with FROM
@@ -231,12 +231,6 @@ export const Terminal = () => {
             },
           ]}
         />
-        <Reveal
-          at={at("t-order", "moved")}
-          style={{ marginTop: 30, fontFamily: font.sans, fontSize: 38, color: color.amber }}
-        >
-          No ORDER BY, no promise
-        </Reveal>
       </Layer>
       <Layer at={remove}>
         <Terminals
@@ -258,21 +252,37 @@ export const Terminal = () => {
 
 export const MistakeWhere = () => {
   const { at } = useCues();
+  const saved = at("m1-error");
   return (
-    <Terminals
-      panes={[
-        {
-          title: "Terminal",
-          plays: [
-            { session: "nowhere", at: 10 },
-            { session: "nowhere", step: 1, at: at("m1-code", "DELETE") - 6 },
-            { session: "nowhere", step: 2, at: at("m1-code", "Six") - 30 },
-            { session: "nowhere", step: 3, at: at("m1-error", "back.") - 20 },
-            { session: "nowhere", step: 4, at: at("m1-error", "More") },
-          ],
-        },
-      ]}
-    />
+    <>
+      <Layer at={4} until={saved}>
+        <Terminals
+          panes={[
+            {
+              title: "Terminal",
+              plays: [
+                { session: "nowhere", at: 10 },
+                { session: "nowhere", step: 1, at: at("m1-code", "DELETE") - 6 },
+                { session: "nowhere", step: 2, at: at("m1-code", "Six") - 30 },
+              ],
+            },
+          ]}
+        />
+      </Layer>
+      <Layer at={saved}>
+        <Terminals
+          panes={[
+            {
+              title: "Terminal",
+              plays: [
+                { session: "nowhere", step: 3, at: at("m1-error", "back.") - 20 },
+                { session: "nowhere", step: 4, at: at("m1-error", "More") },
+              ],
+            },
+          ]}
+        />
+      </Layer>
+    </>
   );
 };
 

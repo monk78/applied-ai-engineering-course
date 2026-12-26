@@ -264,18 +264,16 @@ export const Schema = () => {
 
 export const Tables = () => {
   const { at } = useCues();
+  const pairs = at("d-look", "pairs") - 24;
   return (
-    <Terminals
-      panes={[
-        {
-          title: "Terminal",
-          plays: [
-            { session: "tables", at: 8 },
-            { session: "tables", step: 1, at: at("d-look", "pairs") - 30 },
-          ],
-        },
-      ]}
-    />
+    <>
+      <Layer at={4} until={pairs}>
+        <Terminals panes={[{ title: "Terminal", plays: [{ session: "tables", at: 8 }] }]} />
+      </Layer>
+      <Layer at={pairs}>
+        <Terminals panes={[{ title: "Terminal", plays: [{ session: "tables", step: 1, at: pairs + 4 }] }]} />
+      </Layer>
+    </>
   );
 };
 

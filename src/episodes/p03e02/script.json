@@ -83,12 +83,12 @@
           "text": "Then WHERE. It looks at the rows, and keeps only those that fit."
         },
         {
-          "id": "f-order",
-          "text": "Then it sorts, with ORDER BY. And LIMIT cuts off the rest."
+          "id": "f-select",
+          "text": "Next comes SELECT: which columns do you want to see?"
         },
         {
-          "id": "f-select",
-          "text": "And SELECT says which columns you get to see. If you remember this order, you'll understand many error messages."
+          "id": "f-order",
+          "text": "Then it sorts, with ORDER BY. And LIMIT cuts off the rest. If you remember this order, you'll understand many error messages."
         }
       ]
     },
