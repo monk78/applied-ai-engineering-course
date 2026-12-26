@@ -79,8 +79,8 @@ Three rules hold the system together:
 
 | Asset | Where it comes from | Status |
 | --- | --- | --- |
-| Narration | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), voice `af_heart`, run locally | Generated for p01e01 to Document the new demo steps, components and external assets |
-| Subtitles | Word times reported by the voice model | Generated for p01e01 to Document the new demo steps, components and external assets |
+| Narration | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), voice `af_heart`, run locally | Generated for p01e01 to p04e05 |
+| Subtitles | Word times reported by the voice model | Generated for p01e01 to p04e05 |
 | Geist and JetBrains Mono fonts | Included in `public/fonts` (SIL Open Font License) | Included |
 | Pictures of web pages | Taken from the running demos. Some show Swagger UI (Apache-2.0), which FastAPI uses for its documentation | Included in `public/images` |
 | Papers used in Phase 4 | Journal of Open Source Software (CC BY 4.0). Each demo names its papers in `SOURCES.md` | Included |
