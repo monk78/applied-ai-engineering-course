@@ -7,6 +7,11 @@
       "cmd": "uv sync -q"
     }
   ],
+  "files": [
+    {
+      "cmd": "ls prompts"
+    }
+  ],
   "v1": [
     {
       "cmd": "uv run summarize.py v1 umap"
@@ -50,6 +55,9 @@
   "solution": [
     {
       "cmd": "uv run solution.py"
+    },
+    {
+      "cmd": "uv run solution.py names"
     }
   ]
 }

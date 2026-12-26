@@ -1,10 +1,12 @@
+import sys
 from pathlib import Path
 
 from summarize import summarize
 
-for name in ["tidytext", "tokenizers", "UMAP"]:
-    text = Path(f"papers/{name.lower()}.txt").read_text()
+for name in ["tidytext", "tokenizers", "umap"]:
+    text = Path(f"papers/{name}.txt").read_text()
+    if "names" in sys.argv:
+        text = f"Name of the software: {name}\n\n{text}"
     summary = summarize(text, "v3")
-    starts_right = summary.lower().removeprefix("the ").startswith(name.lower())
-    print(summary)
-    print(f"  name first: {starts_right}, words: {len(summary.split())}\n")
+    ok = summary.lower().startswith(name) and len(summary.split()) <= 20
+    print("ok  " if ok else "FAIL", summary)
