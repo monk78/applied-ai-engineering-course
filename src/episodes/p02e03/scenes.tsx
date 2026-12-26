@@ -339,6 +339,8 @@ export const Flow = () => {
         {
           from: "convert",
           to: "error",
+          exit: "bottom",
+          enter: "top",
           tone: "red",
           at: at("f-reject", "immediately"),
           flow: [at("f-reject", "immediately"), end("f-reject")],
@@ -354,16 +356,16 @@ export const Path = () => {
   const word = at("p-word");
   return (
     <>
-      <Layer at={4} until={run}>
+      <Layer at={4} until={at("p-code", "path")}>
         <Demo filename="src/research_assistant/papers.py" />
       </Layer>
       <Layer at={at("p-code", "path")} until={word}>
         <Demo
           filename={MAIN}
-          from={6}
+          from={8}
           focus={[
-            { lines: [9], at: at("p-code", "curly"), tone: "violet" },
-            { lines: [10], at: at("p-code", "parameter"), tone: "green" },
+            { lines: [8], at: at("p-code", "curly"), tone: "violet" },
+            { lines: [9], at: at("p-code", "parameter"), tone: "green" },
           ]}
           plays={[
             { session: "one", at: run },
@@ -387,13 +389,13 @@ export const Query = () => {
         <Demo
           filename={SECOND}
           title={MAIN}
-          from={14}
+          from={13}
           focus={[
-            { lines: [15], at: at("q-code", "two"), tone: "blue" },
-            { lines: [14], at: at("q-code", "path"), tone: "violet" },
-            { lines: [15], at: at("q-default"), tone: "green" },
-            { lines: [17, 18], at: at("q-default", "filter") - 30, tone: "blue" },
-            { lines: [19], at: at("q-default", "filter") + 30, tone: "blue" },
+            { lines: [14], at: at("q-code", "two"), tone: "blue" },
+            { lines: [13], at: at("q-code", "path"), tone: "violet" },
+            { lines: [14], at: at("q-default"), tone: "green" },
+            { lines: [16, 17], at: at("q-default", "filter") - 30, tone: "blue" },
+            { lines: [18], at: at("q-default", "filter") + 30, tone: "blue" },
           ]}
         />
       </Layer>
@@ -420,8 +422,9 @@ export const Lines = () => (
   <Walkthrough
     filename={THIRD}
     title={MAIN}
+    from={15}
     notes={[
-      { beat: "l01", lines: [1], title: "Annotated", body: "A type, plus an extra note.", tone: "violet" },
+      { beat: "l01", lines: [18], title: "Annotated", body: "A type, plus an extra note.", tone: "violet" },
       {
         beat: "l18",
         lines: [18],
@@ -471,10 +474,7 @@ export const MistakeTypo = () => {
         panes={[
           {
             title: "Terminal",
-            plays: [
-              { session: "noquotes", at: at("m1-code", "ask") },
-              { session: "both", at: at("m1-error", "quotes") - 10 },
-            ],
+            plays: [{ session: "typo", at: at("m1-code", "ask") }],
           },
         ]}
       />
@@ -557,7 +557,7 @@ export const Solution = () => {
       ]}
       plays={[
         { session: "solution", at: at("z-run") },
-        { session: "solution", step: 1, at: at("z-run", "single") - 20 },
+        { session: "solution", step: 1, at: at("z-run", "single") - 60 },
       ]}
     />
   );

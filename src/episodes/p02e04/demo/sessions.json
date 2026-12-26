@@ -1,4 +1,9 @@
 {
+  "_sync": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
   "model": [
     {
       "repl": [
@@ -12,10 +17,7 @@
   ],
   "bad": [
     {
-      "repl": [
-        "from research_assistant.schemas import NewPaper",
-        "NewPaper(title=\"\", year=\"soon\")"
-      ]
+      "repl": ["from research_assistant.schemas import NewPaper", "NewPaper(title=\"\", year=\"soon\")"]
     }
   ],
   "_up": [

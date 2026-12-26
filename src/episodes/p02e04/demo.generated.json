@@ -18,46 +18,46 @@
       {
         "kind": "repl",
         "input": "from research_assistant.schemas import NewPaper",
-        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    from research_assistant.schemas import NewPaper\nModuleNotFoundError: No module named 'research_assistant'",
-        "exitCode": 1
+        "output": "",
+        "exitCode": 0
       },
       {
         "kind": "repl",
         "input": "paper = NewPaper(title=\"RAG\", year=\"2020\")",
-        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    paper = NewPaper(title=\"RAG\", year=\"2020\")\n            ^^^^^^^^\nNameError: name 'NewPaper' is not defined",
-        "exitCode": 1
+        "output": "",
+        "exitCode": 0
       },
       {
         "kind": "repl",
         "input": "paper",
-        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    paper\nNameError: name 'paper' is not defined. Did you mean: 'super'?",
-        "exitCode": 1
+        "output": "NewPaper(title='RAG', year=2020, pages=None, authors=[])",
+        "exitCode": 0
       },
       {
         "kind": "repl",
         "input": "paper.year + 1",
-        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    paper.year + 1\n    ^^^^^\nNameError: name 'paper' is not defined. Did you mean: 'super'?",
-        "exitCode": 1
+        "output": "2021",
+        "exitCode": 0
       },
       {
         "kind": "repl",
         "input": "paper.model_dump()",
-        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    paper.model_dump()\n    ^^^^^\nNameError: name 'paper' is not defined. Did you mean: 'super'?",
-        "exitCode": 1
+        "output": "{'title': 'RAG', 'year': 2020, 'pages': None, 'authors': []}",
+        "exitCode": 0
       }
     ],
     "bad": [
       {
         "kind": "repl",
         "input": "from research_assistant.schemas import NewPaper",
-        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    from research_assistant.schemas import NewPaper\nModuleNotFoundError: No module named 'research_assistant'",
-        "exitCode": 1
+        "output": "",
+        "exitCode": 0
       },
       {
         "kind": "repl",
         "input": "NewPaper(title=\"\", year=\"soon\")",
-        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    NewPaper(title=\"\", year=\"soon\")\n    ^^^^^^^^\nNameError: name 'NewPaper' is not defined",
-        "exitCode": 1
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    NewPaper(title=\"\", year=\"soon\")\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/you/assistant/.venv/lib/python3.14/site-packages/pydantic/main.py\", line 280, in __init__\n    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)\npydantic_core._pydantic_core.ValidationError: 2 validation errors for NewPaper\ntitle\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short\nyear\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='soon', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+        "exitCode": 0
       }
     ],
     "send": [
