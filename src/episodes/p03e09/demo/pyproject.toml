@@ -1,0 +1,24 @@
+[project]
+name = "research-assistant"
+version = "0.1.0"
+description = "Finds, stores and summarises research papers"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.0",
+    "fastapi[standard]>=0.139.0",
+    "pwdlib[argon2]>=0.3.0",
+    "psycopg[binary]>=3.3.0",
+    "pydantic-settings>=2.14.0",
+    "pyjwt>=2.10.0",
+    "sqlalchemy[asyncio]>=2.1.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = ["pytest>=9.0.0"]

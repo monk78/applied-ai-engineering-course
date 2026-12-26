@@ -104,18 +104,28 @@ export const Why = () => {
           ]}
         />
       </Layer>
-      <Layer at={measure}>
+      <Layer at={measure} until={at("w-measure", "With") - 10}>
         <Demo
           filename="measure.py"
           from={10}
-          to={24}
-          layout="stack"
+          to={23}
           focus={[
             { lines: [16, 17, 18], at: at("w-measure", "same"), tone: "blue" },
+            { lines: [22, 23], at: at("w-measure", "times.") - 10, tone: "amber" },
+          ]}
+        />
+      </Layer>
+      <Layer at={at("w-measure", "With") - 10}>
+        <Demo
+          filename="measure.py"
+          from={22}
+          to={23}
+          layout="stack"
+          focus={[
             { lines: [22], at: at("w-measure", "With"), tone: "amber" },
             { lines: [23], at: at("w-measure", "From"), tone: "green" },
           ]}
-          plays={[{ session: "measure", at: measure + 10 }]}
+          plays={[{ session: "measure", at: at("w-measure", "With") - 6 }]}
         />
       </Layer>
     </>
@@ -191,7 +201,6 @@ export const Flow = () => {
           detail: "only for this request",
           tone: "violet",
           at: session,
-          until: at("f-end", "closes,") + 20,
         },
         {
           ...node,
@@ -392,17 +401,19 @@ export const Tests = () => {
           panes={[{ title: "Terminal", plays: [{ session: "testdb", at: at("t-why", "second") - 20 }] }]}
         />
       </Layer>
-      <Layer at={fixture} until={run}>
+      <Layer at={fixture} until={at("t-override", "sessions") - 14}>
         <Demo
           filename="tests/conftest.py"
-          from={12}
+          from={21}
           to={28}
           focus={[
             { lines: [23, 24], at: fixture + 4, tone: "blue" },
             { lines: [26], at: at("t-override"), tone: "violet" },
-            { lines: [16, 17, 18], at: at("t-override", "sessions"), tone: "violet" },
           ]}
         />
+      </Layer>
+      <Layer at={at("t-override", "sessions") - 14} until={run}>
+        <Demo filename="tests/conftest.py" from={10} to={18} />
       </Layer>
       <Layer at={run}>
         <Terminals panes={[{ title: "Terminal", plays: [{ session: "pytest", at: run - 6 }] }]} />
@@ -444,21 +455,34 @@ export const MistakeCommit = () => {
 
 export const MistakeLeak = () => {
   const { at } = useCues();
+  const run = at("m2-wait") - 14;
   return (
-    <Demo
-      filename="mistakes/leak.py"
-      title="leak.py"
-      from={5}
-      to={12}
-      layout="stack"
-      focus={[
-        { lines: [10], at: at("m2-code", "opens"), tone: "red" },
-        { lines: [6], at: at("m2-code", "two."), tone: "amber" },
-        { lines: [10], at: at("m2-fix"), tone: "green" },
-      ]}
-      plays={[{ session: "leak", at: at("m2-wait") - 20 }]}
-      fix={{ at: at("m2-fix"), code: "with engine.connect() as connection:" }}
-    />
+    <>
+      <Layer at={4} until={run}>
+        <Demo
+          filename="mistakes/leak.py"
+          title="leak.py"
+          from={5}
+          to={12}
+          focus={[
+            { lines: [10], at: at("m2-code", "opens"), tone: "red" },
+            { lines: [6], at: at("m2-code", "two."), tone: "amber" },
+          ]}
+        />
+      </Layer>
+      <Layer at={run}>
+        <Demo
+          filename="mistakes/leak.py"
+          title="leak.py"
+          from={9}
+          to={12}
+          layout="stack"
+          focus={[{ lines: [10], at: run + 6, tone: "red" }]}
+          plays={[{ session: "leak", at: run + 4 }]}
+          fix={{ at: at("m2-fix"), code: "with engine.connect() as connection:" }}
+        />
+      </Layer>
+    </>
   );
 };
 
@@ -469,7 +493,7 @@ export const MistakeShared = () => {
       filename="mistakes/shared.py"
       title="shared.py"
       from={6}
-      to={17}
+      to={14}
       layout="stack"
       focus={[
         { lines: [6], at: at("m3-code", "global"), tone: "red" },

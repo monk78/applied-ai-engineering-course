@@ -1,0 +1,165 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "alembic.ini": "[alembic]\nscript_location = %(here)s/migrations\npath_separator = os\n",
+    "compose.yaml": "services:\n  db:\n    image: postgres:19\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    volumes:\n      - papers:/var/lib/postgresql\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\nvolumes:\n  papers:\n",
+    "example.env": "ASSISTANT_DATABASE_URL=postgresql+psycopg://assistant:only-for-development@localhost:5432/assistant\nASSISTANT_SECRET_KEY=only-for-development-and-32-bytes-long\n",
+    "fast.py": "from hashlib import sha256\nfrom time import perf_counter\n\nfrom pwdlib import PasswordHash\n\npasswords = PasswordHash.recommended()\n\n\ndef per_second(function, times: int) -> int:\n    start = perf_counter()\n    for _ in range(times):\n        function(b\"correct horse battery\")\n    return round(times / (perf_counter() - start))\n\n\nprint(f\"SHA-256: {per_second(lambda text: sha256(text).hexdigest(), 300_000):>9,}\")\nprint(f\"Argon2:  {per_second(passwords.hash, 20):>9,}\")\n",
+    "forge.py": "\"\"\"Change the user in a token, but keep the old signature.\"\"\"\n\nimport json\nimport sys\nfrom base64 import urlsafe_b64encode\n\nheader, content, signature = sys.argv[1].split(\".\")\nnew = json.dumps({\"sub\": \"2\", \"exp\": 4_000_000_000}).encode()\nprint(header, urlsafe_b64encode(new).decode().rstrip(\"=\"), signature, sep=\".\")\n",
+    "hashing.py": "from pwdlib import PasswordHash\n\npasswords = PasswordHash.recommended()\n\nfirst = passwords.hash(\"correct horse battery\")\nsecond = passwords.hash(\"correct horse battery\")\nprint(first)\nprint(second)\nprint(passwords.verify(\"correct horse battery\", first))\nprint(passwords.verify(\"wrong\", first))\n",
+    "look_inside.py": "import json\nimport sys\nfrom base64 import urlsafe_b64decode\n\nheader, content, signature = sys.argv[1].split(\".\")\nprint(json.loads(urlsafe_b64decode(header + \"==\")))\nprint(json.loads(urlsafe_b64decode(content + \"==\")))\n",
+    "migrations/env.py": "import logging\n\nfrom alembic import context\nfrom sqlalchemy import create_engine\n\nfrom research_assistant.models import Base\nfrom research_assistant.settings import Settings\n\nlogging.basicConfig(format=\"%(message)s\")\nlogging.getLogger(\"alembic.runtime.migration\").setLevel(\"INFO\")\n\nwith create_engine(Settings().database_url).connect() as connection:\n    context.configure(connection=connection, target_metadata=Base.metadata)\n\n    with context.begin_transaction():\n        context.run_migrations()\n",
+    "migrations/script.py.mako": "\"\"\"${message}\n\nRevision ID: ${up_revision}\nRevises: ${down_revision | comma,n}\nCreate Date: ${create_date}\n\n\"\"\"\nfrom typing import Sequence, Union\n\nfrom alembic import op\nimport sqlalchemy as sa\n${imports if imports else \"\"}\n\n# revision identifiers, used by Alembic.\nrevision: str = ${repr(up_revision)}\ndown_revision: Union[str, Sequence[str], None] = ${repr(down_revision)}\nbranch_labels: Union[str, Sequence[str], None] = ${repr(branch_labels)}\ndepends_on: Union[str, Sequence[str], None] = ${repr(depends_on)}\n\n\ndef upgrade() -> None:\n    \"\"\"Upgrade schema.\"\"\"\n    ${upgrades if upgrades else \"pass\"}\n\n\ndef downgrade() -> None:\n    \"\"\"Downgrade schema.\"\"\"\n    ${downgrades if downgrades else \"pass\"}\n",
+    "mistakes/papers.py": "from fastapi import APIRouter, HTTPException\nfrom sqlalchemy import select\n\nfrom research_assistant.database import SessionDep\nfrom research_assistant.models import Paper\nfrom research_assistant.schemas import NewPaper, PaperOut\nfrom research_assistant.users import UserDep\n\nrouter = APIRouter(prefix=\"/papers\", tags=[\"papers\"])\n\n\n@router.get(\"\", response_model=list[PaperOut])\nasync def list_papers(user: UserDep, session: SessionDep):\n    return await session.scalars(select(Paper).where(Paper.owner_id == user.id))\n\n\n@router.post(\"\", response_model=PaperOut, status_code=201)\nasync def add_paper(new: NewPaper, user: UserDep, session: SessionDep):\n    paper = Paper(**new.model_dump(), owner_id=user.id)\n    session.add(paper)\n    await session.commit()\n    return paper\n\n\n@router.get(\"/{paper_id}\", response_model=PaperOut)\nasync def get_paper(paper_id: int, user: UserDep, session: SessionDep):\n    paper = await session.get(Paper, paper_id)\n    if paper is None:\n        raise HTTPException(404, \"No such paper\")\n    return paper\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"alembic>=1.20.0\",\n    \"fastapi[standard]>=0.139.0\",\n    \"pwdlib[argon2]>=0.3.0\",\n    \"psycopg[binary]>=3.3.0\",\n    \"pydantic-settings>=2.14.0\",\n    \"pyjwt>=2.10.0\",\n    \"sqlalchemy[asyncio]>=2.1.0\",\n]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\n\n[dependency-groups]\ndev = [\"pytest>=9.0.0\"]\n",
+    "solution.py": "\n\n@router.delete(\"/{paper_id}\", status_code=204)\nasync def delete_paper(paper_id: int, user: UserDep, session: SessionDep):\n    paper = await session.get(Paper, paper_id)\n    if paper is None or paper.owner_id != user.id:\n        raise HTTPException(404, \"No such paper\")\n    await session.delete(paper)\n    await session.commit()\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/database.py": "from collections.abc import AsyncIterator\nfrom typing import Annotated\n\nfrom fastapi import Depends\nfrom sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine\n\nfrom research_assistant.settings import Settings\n\nengine = create_async_engine(Settings().database_url, pool_size=5, max_overflow=5)\nnew_session = async_sessionmaker(engine, expire_on_commit=False)\n\n\nasync def get_session() -> AsyncIterator[AsyncSession]:\n    async with new_session() as session:\n        yield session\n\n\nSessionDep = Annotated[AsyncSession, Depends(get_session)]\n",
+    "src/research_assistant/main.py": "from collections.abc import AsyncIterator\nfrom contextlib import asynccontextmanager\n\nfrom fastapi import FastAPI\n\nfrom research_assistant.database import engine\nfrom research_assistant.routers import accounts, papers\n\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI) -> AsyncIterator[None]:\n    yield\n    await engine.dispose()\n\n\napp = FastAPI(title=\"Research Assistant\", lifespan=lifespan)\napp.include_router(papers.router)\napp.include_router(accounts.router)\n",
+    "src/research_assistant/models.py": "from sqlalchemy import ForeignKey, UniqueConstraint\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass User(Base):\n    __tablename__ = \"users\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    email: Mapped[str] = mapped_column(unique=True)\n    password_hash: Mapped[str]\n\n\nclass Paper(Base):\n    __tablename__ = \"papers\"\n    __table_args__ = (UniqueConstraint(\"owner_id\", \"title\"),)\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    owner_id: Mapped[int] = mapped_column(ForeignKey(\"users.id\", ondelete=\"CASCADE\"))\n    title: Mapped[str]\n    year: Mapped[int]\n",
+    "src/research_assistant/py.typed": "",
+    "src/research_assistant/routers/__init__.py": "",
+    "src/research_assistant/routers/accounts.py": "from typing import Annotated\n\nfrom fastapi import APIRouter, Depends, HTTPException\nfrom fastapi.security import OAuth2PasswordRequestForm\nfrom sqlalchemy import select\n\nfrom research_assistant.database import SessionDep\nfrom research_assistant.models import User\nfrom research_assistant.schemas import NewUser\nfrom research_assistant.security import create_token, passwords\n\nrouter = APIRouter(tags=[\"accounts\"])\nNOBODY = passwords.hash(\"nobody has this password\")\n\n\n@router.post(\"/users\", status_code=201)\nasync def register(new: NewUser, session: SessionDep):\n    user = User(email=new.email, password_hash=passwords.hash(new.password))\n    session.add(user)\n    await session.commit()\n    return {\"id\": user.id, \"email\": user.email}\n\n\n@router.post(\"/token\")\nasync def sign_in(\n    form: Annotated[OAuth2PasswordRequestForm, Depends()], session: SessionDep\n):\n    user = await session.scalar(select(User).where(User.email == form.username))\n    correct = passwords.verify(form.password, user.password_hash if user else NOBODY)\n    if user is None or not correct:\n        raise HTTPException(401, \"Wrong email or password\")\n    return {\"access_token\": create_token(user.id), \"token_type\": \"bearer\"}\n",
+    "src/research_assistant/routers/papers.py": "from fastapi import APIRouter, HTTPException\nfrom sqlalchemy import select\n\nfrom research_assistant.database import SessionDep\nfrom research_assistant.models import Paper\nfrom research_assistant.schemas import NewPaper, PaperOut\nfrom research_assistant.users import UserDep\n\nrouter = APIRouter(prefix=\"/papers\", tags=[\"papers\"])\n\n\n@router.get(\"\", response_model=list[PaperOut])\nasync def list_papers(user: UserDep, session: SessionDep):\n    return await session.scalars(select(Paper).where(Paper.owner_id == user.id))\n\n\n@router.post(\"\", response_model=PaperOut, status_code=201)\nasync def add_paper(new: NewPaper, user: UserDep, session: SessionDep):\n    paper = Paper(**new.model_dump(), owner_id=user.id)\n    session.add(paper)\n    await session.commit()\n    return paper\n\n\n@router.get(\"/{paper_id}\", response_model=PaperOut)\nasync def get_paper(paper_id: int, user: UserDep, session: SessionDep):\n    paper = await session.get(Paper, paper_id)\n    if paper is None or paper.owner_id != user.id:\n        raise HTTPException(404, \"No such paper\")\n    return paper\n",
+    "src/research_assistant/schemas.py": "from pydantic import BaseModel, ConfigDict, Field\n\n\nclass NewUser(BaseModel):\n    email: str = Field(max_length=200)\n    password: str = Field(min_length=12, max_length=200)\n\n\nclass NewPaper(BaseModel):\n    title: str = Field(min_length=1, max_length=200)\n    year: int = Field(ge=1900, le=2100)\n\n\nclass PaperOut(NewPaper):\n    model_config = ConfigDict(from_attributes=True)\n\n    id: int\n",
+    "src/research_assistant/security.py": "from datetime import UTC, datetime, timedelta\n\nimport jwt\nfrom pwdlib import PasswordHash\n\nfrom research_assistant.settings import Settings\n\nsettings = Settings()\npasswords = PasswordHash.recommended()\nSECRET = settings.secret_key.get_secret_value()\n\n\ndef create_token(user_id: int) -> str:\n    expires = datetime.now(UTC) + timedelta(minutes=settings.token_minutes)\n    return jwt.encode({\"sub\": str(user_id), \"exp\": expires}, SECRET, algorithm=\"HS256\")\n\n\ndef read_token(token: str) -> int:\n    content = jwt.decode(token, SECRET, algorithms=[\"HS256\"])\n    return int(content[\"sub\"])\n",
+    "src/research_assistant/settings.py": "from pydantic import SecretStr\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_prefix=\"ASSISTANT_\", env_file=\".env\")\n\n    database_url: str\n    secret_key: SecretStr\n    token_minutes: int = 30\n",
+    "src/research_assistant/users.py": "from typing import Annotated\n\nfrom fastapi import Depends, HTTPException\nfrom fastapi.security import OAuth2PasswordBearer\nfrom jwt import InvalidTokenError\n\nfrom research_assistant.database import SessionDep\nfrom research_assistant.models import User\nfrom research_assistant.security import read_token\n\nbearer = OAuth2PasswordBearer(tokenUrl=\"token\")\n\n\nasync def get_user(\n    session: SessionDep, token: Annotated[str, Depends(bearer)]\n) -> User:\n    try:\n        user = await session.get(User, read_token(token))\n    except InvalidTokenError:\n        user = None\n    if user is None:\n        raise HTTPException(401, \"Please sign in\", {\"WWW-Authenticate\": \"Bearer\"})\n    return user\n\n\nUserDep = Annotated[User, Depends(get_user)]\n"
+  },
+  "sessions": {
+    "hashing": [
+      {
+        "kind": "shell",
+        "input": "uv run hashing.py",
+        "output": "$argon2id$v=19$m=65536,t=3,p=4$zsP7J39yx9W+5X3j6Qu7CQ$0R019uaHlZnXOCmiO9/8WzhoK35qwe+mOCsR34plGGU\n$argon2id$v=19$m=65536,t=3,p=4$+ctwNI/Cd0tPA6lSo0L3MA$SHCTuZrDpEXNZcxRKx50lQJDP2EogJmVWhsl8Ko5aPY\nTrue\nFalse\n",
+        "exitCode": 0
+      }
+    ],
+    "fast": [
+      {
+        "kind": "shell",
+        "input": "uv run fast.py",
+        "output": "SHA-256: 1,083,881\nArgon2:          9\n",
+        "exitCode": 0
+      }
+    ],
+    "register": [
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers",
+        "output": "{\"detail\":\"Not authenticated\"}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/users --json '{\"email\": \"anna@example.com\", \"password\": \"correct horse battery\"}'",
+        "output": "{\"id\":1,\"email\":\"anna@example.com\"}",
+        "exitCode": 0
+      }
+    ],
+    "stored": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec db psql -U assistant -c 'SELECT id, email, left(password_hash, 30) AS hash FROM users'",
+        "output": " id |      email       |              hash              \n----+------------------+--------------------------------\n  1 | anna@example.com | $argon2id$v=19$m=65536,t=3,p=4\n  2 | ben@example.com  | $argon2id$v=19$m=65536,t=3,p=4\n(2 rows)\n\n",
+        "exitCode": 0
+      }
+    ],
+    "token": [
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/token -d username=anna@example.com -d 'password=wrong'",
+        "output": "{\"detail\":\"Wrong email or password\"}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/token -d username=anna@example.com -d 'password=correct horse battery' | jq",
+        "output": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzk4MzA0OTE2fQ.f_Y3DpmSK9Xlm890z4FIgdSdwGXXmv56WIfnsnZk3dM\",\n  \"token_type\": \"bearer\"\n}\n",
+        "exitCode": 0
+      }
+    ],
+    "look": [
+      {
+        "kind": "shell",
+        "input": "uv run look_inside.py $(cat anna.token)",
+        "output": "{'alg': 'HS256', 'typ': 'JWT'}\n{'sub': '1', 'exp': 1798304916}\n",
+        "exitCode": 0
+      }
+    ],
+    "papers": [
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat anna.token)\" --json '{\"title\": \"BERT\", \"year\": 2018}'",
+        "output": "{\"title\":\"BERT\",\"year\":2018,\"id\":1}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat anna.token)\"",
+        "output": "[{\"title\":\"BERT\",\"year\":2018,\"id\":1}]",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat ben.token)\"",
+        "output": "[]",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers/1 -H \"Authorization: Bearer $(cat ben.token)\"",
+        "output": "{\"detail\":\"No such paper\"}",
+        "exitCode": 0
+      }
+    ],
+    "forged": [
+      {
+        "kind": "shell",
+        "input": "uv run forge.py $(cat anna.token) > forged.token",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run look_inside.py $(cat forged.token)",
+        "output": "{'alg': 'HS256', 'typ': 'JWT'}\n{'sub': '2', 'exp': 4000000000}\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat forged.token)\"",
+        "output": "{\"detail\":\"Please sign in\"}",
+        "exitCode": 0
+      }
+    ],
+    "idor": [
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers/1 -H \"Authorization: Bearer $(cat ben.token)\"",
+        "output": "{\"title\":\"BERT\",\"year\":2018,\"id\":1}",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers/1 -X DELETE -H \"Authorization: Bearer $(cat ben.token)\"",
+        "output": "{\"detail\":\"No such paper\"}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers/1 -X DELETE -H \"Authorization: Bearer $(cat anna.token)\" -w '%{http_code}\\n'",
+        "output": "204\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat anna.token)\"",
+        "output": "[]",
+        "exitCode": 0
+      }
+    ]
+  }
+}

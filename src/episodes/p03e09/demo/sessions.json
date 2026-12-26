@@ -1,0 +1,154 @@
+{
+  "_up": [
+    {
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q; uv run alembic revision --autogenerate -m start; uv run alembic upgrade head"
+    }
+  ],
+  "hashing": [
+    {
+      "cmd": "uv run hashing.py"
+    }
+  ],
+  "fast": [
+    {
+      "cmd": "uv run fast.py"
+    }
+  ],
+  "_s": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "register": [
+    {
+      "cmd": "curl -s localhost:8000/papers"
+    },
+    {
+      "cmd": "curl -s localhost:8000/users --json '{\"email\": \"anna@example.com\", \"password\": \"correct horse battery\"}'"
+    }
+  ],
+  "_ben": [
+    {
+      "cmd": "curl -s localhost:8000/users --json '{\"email\": \"ben@example.com\", \"password\": \"staple of green paper\"}'"
+    }
+  ],
+  "stored": [
+    {
+      "cmd": "docker compose exec db psql -U assistant -c 'SELECT id, email, left(password_hash, 30) AS hash FROM users'"
+    }
+  ],
+  "token": [
+    {
+      "cmd": "curl -s localhost:8000/token -d username=anna@example.com -d 'password=wrong'"
+    },
+    {
+      "cmd": "curl -s localhost:8000/token -d username=anna@example.com -d 'password=correct horse battery' | jq"
+    }
+  ],
+  "_save": [
+    {
+      "cmd": "curl -s localhost:8000/token -d username=anna@example.com -d 'password=correct horse battery' | jq -r .access_token > anna.token"
+    },
+    {
+      "cmd": "curl -s localhost:8000/token -d username=ben@example.com -d 'password=staple of green paper' | jq -r .access_token > ben.token"
+    }
+  ],
+  "look": [
+    {
+      "cmd": "uv run look_inside.py $(cat anna.token)"
+    }
+  ],
+  "papers": [
+    {
+      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat anna.token)\" --json '{\"title\": \"BERT\", \"year\": 2018}'"
+    },
+    {
+      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat anna.token)\""
+    },
+    {
+      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat ben.token)\""
+    },
+    {
+      "cmd": "curl -s localhost:8000/papers/1 -H \"Authorization: Bearer $(cat ben.token)\""
+    }
+  ],
+  "forged": [
+    {
+      "cmd": "uv run forge.py $(cat anna.token) > forged.token"
+    },
+    {
+      "cmd": "uv run look_inside.py $(cat forged.token)"
+    },
+    {
+      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat forged.token)\""
+    }
+  ],
+  "_x": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_m": [
+    {
+      "cmd": "cp src/research_assistant/routers/papers.py good.py; cp mistakes/papers.py src/research_assistant/routers/papers.py"
+    }
+  ],
+  "_s2": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "idor": [
+    {
+      "cmd": "curl -s localhost:8000/papers/1 -H \"Authorization: Bearer $(cat ben.token)\""
+    }
+  ],
+  "_x2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_m2": [
+    {
+      "cmd": "cat good.py solution.py > src/research_assistant/routers/papers.py"
+    }
+  ],
+  "_s3": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl -s localhost:8000/papers/1 -X DELETE -H \"Authorization: Bearer $(cat ben.token)\""
+    },
+    {
+      "cmd": "curl -s localhost:8000/papers/1 -X DELETE -H \"Authorization: Bearer $(cat anna.token)\" -w '%{http_code}\\n'"
+    },
+    {
+      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat anna.token)\""
+    }
+  ],
+  "_x3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}
