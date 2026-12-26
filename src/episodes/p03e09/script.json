@@ -4,121 +4,340 @@
     {
       "id": "intro",
       "section": "intro",
-      "heading": "Authentication and authorisation",
+      "heading": "Who is there?",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-hook",
+          "text": "Right now, everyone can read every paper in our library, and add new ones. We don't even know who they are."
+        },
+        {
+          "id": "i-plan",
+          "text": "Today, people sign in with a password, and each one gets a private library."
+        },
+        {
+          "id": "i-end",
+          "text": "This is the part where mistakes hurt the most. So we'll go slowly."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Two questions",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-authn",
+          "text": "Authentication asks: who are you? You prove it, for example with a password."
+        },
+        {
+          "id": "c-authz",
+          "text": "Authorisation asks: what may you do? You may read your own papers, but not those of other people."
+        },
+        {
+          "id": "c-hash",
+          "text": "A password hash is a fingerprint of a password. You can check a password with it, but you can't get the password back."
+        },
+        {
+          "id": "c-token",
+          "text": "An access token is like a ticket. You sign in once, and then you show the ticket with every request."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why not store the password?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-stolen",
+          "text": "Databases get stolen. If the passwords are in there, the thief has all of them. And many people use the same password for their email."
+        },
+        {
+          "id": "w-hash",
+          "text": "With a hash, the thief has only fingerprints."
+        },
+        {
+          "id": "w-slow",
+          "text": "But they can guess. They try millions of passwords, and compare. So a good password hash is slow, on purpose."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The festival",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-gate",
+          "text": "Think of a festival. At the gate, you show your ID card. That's the slow part, and it happens once."
+        },
+        {
+          "id": "a-band",
+          "text": "Then you get a wristband. From now on, a short look is enough."
+        },
+        {
+          "id": "a-area",
+          "text": "But the wristband doesn't open every door. Behind the stage, somebody checks if you're allowed in. And tomorrow, it's no longer valid."
         }
       ]
     },
     {
-      "id": "architecture",
+      "id": "flow",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Sign in, then ask",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "f-signin",
+          "text": "Here's the whole way. Anna sends her email and her password."
+        },
+        {
+          "id": "f-check",
+          "text": "The API looks up her hash, and checks the password."
+        },
+        {
+          "id": "f-token",
+          "text": "Then it signs a token for her, and sends it back."
+        },
+        {
+          "id": "f-use",
+          "text": "With every request, she sends this token along. The API checks the signature, and knows: this is user one."
+        },
+        {
+          "id": "f-own",
+          "text": "And then it asks the database for her papers. Only hers."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "hash",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Hash a password",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "h-code",
+          "text": "Let's start with the hash. The library is called {pwdlib,|P W D lib,} and it picks a modern method, called {Argon2.|argon two.}"
+        },
+        {
+          "id": "h-two",
+          "text": "We hash the same password twice, and get two different results. A random part is mixed in. It's called a salt, and it's stored inside the hash. So nobody can see that two people have the same password."
+        },
+        {
+          "id": "h-verify",
+          "text": "To check, we don't compare the text ourselves. Verify does it for us."
+        },
+        {
+          "id": "h-speed",
+          "text": "And here's why the method matters. {SHA-256|Shah two fifty-six} is made for speed. In one second, this machine can try more than a million passwords. With {Argon2,|argon two,} it's not even a hundred."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "token",
+      "section": "code",
+      "heading": "What is a token?",
+      "beats": [
+        {
+          "id": "t-jwt",
+          "text": "The token we use is called a JWT, a JSON web token. It has three parts, with dots in between."
+        },
+        {
+          "id": "t-create",
+          "text": "We create it in line fifteen. Sub is the subject, so the user. And after thirty minutes, it expires."
+        },
+        {
+          "id": "t-sign",
+          "text": "Then it's signed with our secret key. Only somebody with this key can make a valid signature."
+        },
+        {
+          "id": "t-look",
+          "text": "But look. This little script opens the token, without any key. It's signed, but it isn't secret. So never put anything private in it."
+        }
+      ]
+    },
+    {
+      "id": "lines",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "From token to user",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-bearer",
+          "text": "Now let's use it. Line eleven reads the token from the request. If there's none, FastAPI answers with {401.|four oh one.}"
+        },
+        {
+          "id": "l-read",
+          "text": "Line eighteen checks the signature and the time, and loads the user."
+        },
+        {
+          "id": "l-wrong",
+          "text": "If something is wrong with the token, it's always the same answer: please sign in."
+        },
+        {
+          "id": "l-dep",
+          "text": "And user dep makes it short. Every endpoint that asks for a user is protected now."
+        },
+        {
+          "id": "l-own",
+          "text": "Look at the list of papers. The user isn't in the address, and not in the body. It comes from the token. And the query asks only for this owner."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "run",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Anna and Ben",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "r-none",
+          "text": "Let's try it. Without a token, we don't get in. So Anna creates an account."
+        },
+        {
+          "id": "r-stored",
+          "text": "In the database, there's no password. Only the hash."
+        },
+        {
+          "id": "r-wrong",
+          "text": "With a wrong password, she gets an error. It doesn't say what was wrong, the email or the password. That would help an attacker."
+        },
+        {
+          "id": "r-token",
+          "text": "With the right one, she gets a token. I've saved it in a file, and did the same for Ben."
+        },
+        {
+          "id": "r-private",
+          "text": "Anna adds a paper, and she can see it. Ben can't. His library is empty."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "forged",
+      "section": "terminal",
+      "heading": "A forged token",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "g-try",
+          "text": "What if Anna cheats? This script changes the user in her token to two, and keeps the old signature."
+        },
+        {
+          "id": "g-no",
+          "text": "It looks perfect. But the signature doesn't fit anymore, and she's out."
+        }
+      ]
+    },
+    {
+      "id": "mistake-owner",
+      "section": "mistakes",
+      "heading": "Mistake 1: only half a check",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Mistake one is one of the most common security holes there is. The user is signed in, so we load the paper, and return it."
+        },
+        {
+          "id": "m1-ben",
+          "text": "But the paper belongs to Anna, and Ben gets it. He only had to guess the number."
+        },
+        {
+          "id": "m1-fix",
+          "text": "So always check the owner, too. And answer with {404.|four oh four.} Then Ben doesn't even learn that this paper exists."
+        }
+      ]
+    },
+    {
+      "id": "mistake-key",
+      "section": "mistakes",
+      "heading": "Mistake 2: the key in the code",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Mistake two. The secret key is written in the code, and the code is on GitHub."
+        },
+        {
+          "id": "m2-all",
+          "text": "Whoever has this key can make a valid token for every user. No password needed."
+        },
+        {
+          "id": "m2-fix",
+          "text": "So it belongs in the settings, and it's different on every machine. This command makes a good one."
+        }
+      ]
+    },
+    {
+      "id": "mistake-forever",
+      "section": "mistakes",
+      "heading": "Mistake 3: tokens that never end",
+      "beats": [
+        {
+          "id": "m3-lost",
+          "text": "Mistake three. A token without an end. If somebody steals it, they have it forever."
+        },
+        {
+          "id": "m3-why",
+          "text": "And we can't take it back. The API only checks the signature. It doesn't keep a list."
+        },
+        {
+          "id": "m3-fix",
+          "text": "So keep the time short. Thirty minutes are a good start."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Exercise",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "x-task",
+          "text": "Your turn. Write an endpoint that deletes a paper."
+        },
+        {
+          "id": "x-own",
+          "text": "Anna can delete her own papers, and gets {204.|two oh four.} That means: done, and there's nothing to show."
+        },
+        {
+          "id": "x-other",
+          "text": "If Ben tries it, he gets {404,|four oh four,} and the paper stays."
+        },
+        {
+          "id": "x-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here's one solution. The first half is the same as before: load it, and check the owner. Then delete, and commit."
+        },
+        {
+          "id": "z-run",
+          "text": "Ben tries, and fails. Anna succeeds. And her library is empty."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "Summary",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "s-one",
+          "text": "Authentication: who are you? Authorisation: what may you do? You need both, in every endpoint."
+        },
+        {
+          "id": "s-two",
+          "text": "Store a slow hash, never the password."
+        },
+        {
+          "id": "s-three",
+          "text": "A token is signed, but not secret. And it ends soon."
+        },
+        {
+          "id": "s-next",
+          "text": "Our backend is complete. It remembers, it's tested, and it knows its users. Now it gets a brain. In the next phase, we meet language models."
         }
       ]
     }

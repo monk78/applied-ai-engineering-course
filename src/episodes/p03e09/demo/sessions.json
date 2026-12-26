@@ -17,6 +17,11 @@
       "cmd": "uv run fast.py"
     }
   ],
+  "key": [
+    {
+      "cmd": "openssl rand -hex 32"
+    }
+  ],
   "_s": [
     {
       "start": {
@@ -53,40 +58,40 @@
   ],
   "_save": [
     {
-      "cmd": "curl -s localhost:8000/token -d username=anna@example.com -d 'password=correct horse battery' | jq -r .access_token > anna.token"
+      "cmd": "curl -s localhost:8000/token -d username=anna@example.com -d 'password=correct horse battery' | jq -r '\"Authorization: Bearer \" + .access_token' > anna"
     },
     {
-      "cmd": "curl -s localhost:8000/token -d username=ben@example.com -d 'password=staple of green paper' | jq -r .access_token > ben.token"
+      "cmd": "curl -s localhost:8000/token -d username=ben@example.com -d 'password=staple of green paper' | jq -r '\"Authorization: Bearer \" + .access_token' > ben"
     }
   ],
   "look": [
     {
-      "cmd": "uv run look_inside.py $(cat anna.token)"
+      "cmd": "uv run look_inside.py anna"
     }
   ],
   "papers": [
     {
-      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat anna.token)\" --json '{\"title\": \"BERT\", \"year\": 2018}'"
+      "cmd": "curl -s localhost:8000/papers -H @anna --json '{\"title\": \"BERT\", \"year\": 2018}'"
     },
     {
-      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat anna.token)\""
+      "cmd": "curl -s localhost:8000/papers -H @anna"
     },
     {
-      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat ben.token)\""
+      "cmd": "curl -s localhost:8000/papers -H @ben"
     },
     {
-      "cmd": "curl -s localhost:8000/papers/1 -H \"Authorization: Bearer $(cat ben.token)\""
+      "cmd": "curl -s localhost:8000/papers/1 -H @ben"
     }
   ],
   "forged": [
     {
-      "cmd": "uv run forge.py $(cat anna.token) > forged.token"
+      "cmd": "uv run forge.py anna > forged"
     },
     {
-      "cmd": "uv run look_inside.py $(cat forged.token)"
+      "cmd": "uv run look_inside.py forged"
     },
     {
-      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat forged.token)\""
+      "cmd": "curl -s localhost:8000/papers -H @forged"
     }
   ],
   "_x": [
@@ -109,7 +114,7 @@
   ],
   "idor": [
     {
-      "cmd": "curl -s localhost:8000/papers/1 -H \"Authorization: Bearer $(cat ben.token)\""
+      "cmd": "curl -s localhost:8000/papers/1 -H @ben"
     }
   ],
   "_x2": [
@@ -132,13 +137,13 @@
   ],
   "solution": [
     {
-      "cmd": "curl -s localhost:8000/papers/1 -X DELETE -H \"Authorization: Bearer $(cat ben.token)\""
+      "cmd": "curl -s localhost:8000/papers/1 -X DELETE -H @ben"
     },
     {
-      "cmd": "curl -s localhost:8000/papers/1 -X DELETE -H \"Authorization: Bearer $(cat anna.token)\" -w '%{http_code}\\n'"
+      "cmd": "curl -s localhost:8000/papers/1 -X DELETE -H @anna -w '%{http_code}\\n'"
     },
     {
-      "cmd": "curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat anna.token)\""
+      "cmd": "curl -s localhost:8000/papers -H @anna"
     }
   ],
   "_x3": [

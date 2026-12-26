@@ -3,7 +3,10 @@
 import json
 import sys
 from base64 import urlsafe_b64encode
+from pathlib import Path
 
-header, content, signature = sys.argv[1].split(".")
+name, kind, token = Path(sys.argv[1]).read_text().split()
+header, content, signature = token.split(".")
 new = json.dumps({"sub": "2", "exp": 4_000_000_000}).encode()
-print(header, urlsafe_b64encode(new).decode().rstrip("="), signature, sep=".")
+content = urlsafe_b64encode(new).decode().rstrip("=")
+print(name, kind, f"{header}.{content}.{signature}")
