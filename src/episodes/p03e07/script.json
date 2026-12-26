@@ -7,118 +7,303 @@
       "heading": "Migrations with Alembic",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-hook",
+          "text": "Your app is running, with real papers in its database. Now you need one more column. What do you do?"
+        },
+        {
+          "id": "i-bad",
+          "text": "Delete the table, and create it again? Then all the papers are gone."
+        },
+        {
+          "id": "i-plan",
+          "text": "Today, we change a table that's in use. Step by step, and with a way back."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "What a migration is",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-migration",
+          "text": "The shape of our tables is called the schema. A migration is a small file, that changes this schema by one step."
+        },
+        {
+          "id": "c-up",
+          "text": "It has two directions. Upgrade makes the change, and downgrade takes it back."
+        },
+        {
+          "id": "c-chain",
+          "text": "Each migration knows the one before it. So together, they form a chain."
+        },
+        {
+          "id": "c-alembic",
+          "text": "The tool for this is called Alembic. It's made by the people behind {SQLAlchemy,|sequel alchemy,} and it understands our models."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why not by hand?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-hand",
+          "text": "You could type the SQL yourself, on your own laptop. But there's more than one database."
+        },
+        {
+          "id": "w-many",
+          "text": "Your colleague has one. The tests have one. And there's the real one, with the customers."
+        },
+        {
+          "id": "w-drift",
+          "text": "Soon, all of them are a little different, and nobody knows why. With migrations, every database takes the same steps, in the same order."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "Building instructions",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-house",
+          "text": "Think of a house that gets a new door. You don't tear it down, and build it again."
+        },
+        {
+          "id": "a-plan",
+          "text": "You write an instruction: open this wall, and put in a door. And everyone with the same house can follow it."
+        },
+        {
+          "id": "a-list",
+          "text": "On the wall hangs a list, with the steps that are already done. So nobody does a step twice."
         }
       ]
     },
     {
-      "id": "architecture",
+      "id": "flow",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "How it works",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "f-models",
+          "text": "So these are the pieces. On one side are our models. They say what the tables should look like."
+        },
+        {
+          "id": "f-db",
+          "text": "On the other side is the database. It shows what they look like today."
+        },
+        {
+          "id": "f-compare",
+          "text": "Alembic compares the two, and writes the difference into a migration."
+        },
+        {
+          "id": "f-read",
+          "text": "Then you read it. This is the important step, and we'll soon see why."
+        },
+        {
+          "id": "f-up",
+          "text": "Upgrade runs it. And in a small table called {alembic_version,|Alembic version,} Alembic remembers where we are."
         }
       ]
     },
     {
       "id": "code",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Set it up",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-init",
+          "text": "Let's start with an empty database. Alembic init creates a folder for our migrations, and some settings."
+        },
+        {
+          "id": "k-env",
+          "text": "One of these files is important. It's called {env.py,|env dot pie,} and it runs every time. The generated one is long, so I replaced it with a shorter version."
+        },
+        {
+          "id": "k-engine",
+          "text": "It uses our own engine. So the address stays in one place."
+        },
+        {
+          "id": "k-meta",
+          "text": "And line thirteen gives it our models. Base knows all of them."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "The first migration",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-run",
+          "text": "Now we ask for a migration. Autogenerate means: compare, and write it for me. It finds two new tables."
+        },
+        {
+          "id": "l-id",
+          "text": "Let's open the file. At the top, there's its own number, and the number of the one before. There's none, so this is the first. Usually, the number is random. I chose a short one."
+        },
+        {
+          "id": "l-up",
+          "text": "Upgrade creates the two tables. You know every word here from our models."
+        },
+        {
+          "id": "l-down",
+          "text": "And downgrade drops them, in the opposite order. The chunks go first, because they point to the papers."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "upgrade",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Upgrade",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "u-run",
+          "text": "So far, nothing has happened in the database. Upgrade head means: go to the newest migration."
+        },
+        {
+          "id": "u-look",
+          "text": "Now the tables are there. And next to them, there's the small table that remembers our position."
+        },
+        {
+          "id": "u-fill",
+          "text": "Then our app does its work, and saves two papers. From now on, there's something to lose."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-null",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: rows that already exist",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "m1-model",
+          "text": "Mistake one happens to everyone. We want to know if a paper has been read. So we add a column to the model, and generate a migration."
+        },
+        {
+          "id": "m1-gen",
+          "text": "It looks harmless. Add a column, and it must not be null."
+        },
+        {
+          "id": "m1-fail",
+          "text": "But the upgrade fails. Two papers are already there. What should they have in this column? Nobody said."
+        },
+        {
+          "id": "m1-fix",
+          "text": "So we change the file. The server default says: for existing rows, use false."
+        },
+        {
+          "id": "m1-ok",
+          "text": "Now it works. Both papers are still here, and both are unread."
+        }
+      ]
+    },
+    {
+      "id": "mistake-rename",
+      "section": "mistakes",
+      "heading": "Mistake 2: a new name",
+      "beats": [
+        {
+          "id": "m2-model",
+          "text": "Mistake two is quiet, and worse. We rename pages to page count."
+        },
+        {
+          "id": "m2-gen",
+          "text": "Alembic sees one new column, and one that's gone. It can't know that they are the same."
+        },
+        {
+          "id": "m2-loss",
+          "text": "This migration works without any error. And it deletes every number of pages that you have."
+        },
+        {
+          "id": "m2-fix",
+          "text": "So we write it ourselves. Alter column, with a new name. That's why you always read a migration before you run it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-old",
+      "section": "mistakes",
+      "heading": "Mistake 3: changing the past",
+      "beats": [
+        {
+          "id": "m3-change",
+          "text": "Mistake three. You find a mistake in an old migration, and you correct it in the file."
+        },
+        {
+          "id": "m3-others",
+          "text": "But your colleague has already run it. Their database will never run it again. Now you have two different databases."
+        },
+        {
+          "id": "m3-rule",
+          "text": "So the rule is: once a migration is shared, it never changes. You write a new one."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Exercise",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "x-task",
+          "text": "Your turn. Many papers have a D O I. That's a permanent number for a publication. Add it to the model. It may be missing."
+        },
+        {
+          "id": "x-index",
+          "text": "We want to find papers by it, so it needs an index."
+        },
+        {
+          "id": "x-run",
+          "text": "Generate the migration, read it, and run it."
+        },
+        {
+          "id": "x-check",
+          "text": "Then find the command that tells you whether models and database agree."
+        },
+        {
+          "id": "x-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-file",
+          "text": "Here's one solution. One new column, which may be null, and one index. Existing papers simply have none, so no default is needed."
+        },
+        {
+          "id": "z-run",
+          "text": "We upgrade. And the command is alembic check. No new operations. So the two agree. It's a good check to run automatically."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "Summary",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "r-one",
+          "text": "A migration is one step, with a way back. And every database takes the same steps."
+        },
+        {
+          "id": "r-two",
+          "text": "Alembic writes the first draft. You read it, before it runs."
+        },
+        {
+          "id": "r-three",
+          "text": "Think of the rows that already exist. And never change a shared migration."
+        },
+        {
+          "id": "r-next",
+          "text": "Next time, we put everything together. FastAPI, a session for every request, and {PostgreSQL|post-gress Q L} behind it."
         }
       ]
     }

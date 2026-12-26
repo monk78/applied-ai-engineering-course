@@ -1,7 +1,116 @@
 {
-  "run": [
+  "_up": [
     {
-      "cmd": "python3 main.py"
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q; rm -rf migrations alembic.ini"
+    }
+  ],
+  "init": [
+    {
+      "cmd": "uv run alembic init migrations"
+    }
+  ],
+  "_env": [
+    {
+      "cmd": "cp env.py migrations/env.py"
+    }
+  ],
+  "first": [
+    {
+      "cmd": "uv run alembic revision --autogenerate -m \"create papers and chunks\" --rev-id 0001"
+    },
+    {
+      "cmd": "ls migrations/versions"
+    }
+  ],
+  "_x": [
+    {
+      "cmd": "rm -rf migrations/versions/__pycache__"
+    }
+  ],
+  "upgrade": [
+    {
+      "cmd": "uv run alembic upgrade head"
+    },
+    {
+      "cmd": "docker compose exec db psql -U assistant -c '\\dt'"
+    },
+    {
+      "cmd": "uv run fill.py"
+    }
+  ],
+  "_m": [
+    {
+      "cmd": "cp models_read.py src/research_assistant/models.py"
+    }
+  ],
+  "second": [
+    {
+      "cmd": "uv run alembic revision --autogenerate -m \"add read\" --rev-id 0002"
+    }
+  ],
+  "broken": [
+    {
+      "cmd": "uv run alembic upgrade head 2>&1 | grep Violation"
+    }
+  ],
+  "_f": [
+    {
+      "cmd": "cp snapshots/0002_add_read.py migrations/versions/"
+    }
+  ],
+  "fixed": [
+    {
+      "cmd": "uv run alembic upgrade head"
+    },
+    {
+      "cmd": "docker compose exec db psql -U assistant -c 'SELECT id, title, read FROM papers'"
+    }
+  ],
+  "down": [
+    {
+      "cmd": "uv run alembic downgrade -1"
+    },
+    {
+      "cmd": "uv run alembic upgrade head"
+    },
+    {
+      "cmd": "uv run alembic history"
+    }
+  ],
+  "_m2": [
+    {
+      "cmd": "cp models_rename.py src/research_assistant/models.py"
+    }
+  ],
+  "rename": [
+    {
+      "cmd": "uv run alembic revision --autogenerate -m \"rename pages\" --rev-id 0003"
+    }
+  ],
+  "_r": [
+    {
+      "cmd": "rm migrations/versions/0003*"
+    }
+  ],
+  "_m3": [
+    {
+      "cmd": "cp models_doi.py src/research_assistant/models.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run alembic revision --autogenerate -m \"add doi\" --rev-id 0003"
+    },
+    {
+      "cmd": "uv run alembic upgrade head"
+    },
+    {
+      "cmd": "uv run alembic check"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
     }
   ]
 }

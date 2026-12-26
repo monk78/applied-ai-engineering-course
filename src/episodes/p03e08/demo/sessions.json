@@ -1,0 +1,147 @@
+{
+  "_up": [
+    {
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q; uv run fastapi --version"
+    }
+  ],
+  "measure": [
+    {
+      "cmd": "uv run measure.py"
+    }
+  ],
+  "migrate": [
+    {
+      "cmd": "uv run alembic upgrade head"
+    }
+  ],
+  "_s": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "post": [
+    {
+      "cmd": "curl -s localhost:8000/papers --json '{\"title\": \"BERT\", \"year\": 2018}'"
+    },
+    {
+      "cmd": "curl -s localhost:8000/papers --json '{\"title\": \"BERT\", \"year\": 2018}'"
+    }
+  ],
+  "rows": [
+    {
+      "cmd": "docker compose exec db psql -U assistant -c 'SELECT id, title, year FROM papers'"
+    }
+  ],
+  "_stop": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_s2": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "again": [
+    {
+      "cmd": "curl -s localhost:8000/papers"
+    }
+  ],
+  "_stop2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "testdb": [
+    {
+      "cmd": "docker compose exec db createdb -U assistant test"
+    }
+  ],
+  "pytest": [
+    {
+      "cmd": "uv run pytest"
+    }
+  ],
+  "leak": [
+    {
+      "cmd": "uv run mistakes/leak.py 2>&1 | grep -o '^Request.*\\|QueuePool.*timed out'"
+    }
+  ],
+  "_m": [
+    {
+      "cmd": "cp src/research_assistant/routers/papers.py /tmp/p8.py; cp mistakes/papers.py src/research_assistant/routers/papers.py"
+    }
+  ],
+  "_s3": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "forgot": [
+    {
+      "cmd": "curl -s localhost:8000/papers --json '{\"title\": \"GPT-3\", \"year\": 2020}'"
+    },
+    {
+      "cmd": "curl -s localhost:8000/papers"
+    }
+  ],
+  "_stop3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_m2": [
+    {
+      "cmd": "cp /tmp/p8.py src/research_assistant/routers/papers.py; cp solution.py src/research_assistant/routers/health.py"
+    }
+  ],
+  "shared": [
+    {
+      "cmd": "uv run mistakes/shared.py 2>&1 | grep -m1 -o 'This session.*permitted'"
+    }
+  ],
+  "_s4": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "ready": [
+    {
+      "cmd": "curl -s localhost:8000/ready"
+    },
+    {
+      "cmd": "docker compose stop db"
+    },
+    {
+      "cmd": "curl -s localhost:8000/ready"
+    },
+    {
+      "cmd": "curl -s localhost:8000/health"
+    }
+  ],
+  "_stop4": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}

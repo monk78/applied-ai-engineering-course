@@ -1,0 +1,314 @@
+{
+  "id": "p03e08",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "FastAPI meets PostgreSQL",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Until now, our API forgot everything when it was restarted. Today, that ends."
+        },
+        {
+          "id": "i-parts",
+          "text": "You have all the pieces. FastAPI, models, sessions, a repository, and migrations. Now we connect them."
+        },
+        {
+          "id": "i-plan",
+          "text": "And then we test it all, against a real database."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three new ideas",
+      "beats": [
+        {
+          "id": "c-pool",
+          "text": "The first idea is the connection pool. It's a small set of open connections, ready to be borrowed."
+        },
+        {
+          "id": "c-session",
+          "text": "The second is one session per request. Each request gets a fresh session, and it's closed at the end."
+        },
+        {
+          "id": "c-test",
+          "text": "The third is a test database. It's a second, empty one, where tests may break anything."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "What a connection costs",
+      "beats": [
+        {
+          "id": "w-new",
+          "text": "Why not simply open a connection when we need one? Because it isn't free. There's a network trip, a password check, and the database starts a new process."
+        },
+        {
+          "id": "w-measure",
+          "text": "So I measured it. The same tiny question, two hundred times. With a new connection each time, it takes more than ten milliseconds. From the pool, less than one."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Shopping carts",
+      "beats": [
+        {
+          "id": "a-carts",
+          "text": "A supermarket has a row of shopping carts at the door. You take one, you use it, and you bring it back."
+        },
+        {
+          "id": "a-new",
+          "text": "Nobody builds a new cart for every customer."
+        },
+        {
+          "id": "a-lost",
+          "text": "But if people don't bring them back, the row is empty one day. And the next customer waits."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "One request, one session",
+      "beats": [
+        {
+          "id": "f-request",
+          "text": "Let's follow one request. A new paper arrives at FastAPI."
+        },
+        {
+          "id": "f-session",
+          "text": "Before our function starts, a dependency opens a session."
+        },
+        {
+          "id": "f-pool",
+          "text": "When the session needs the database, it borrows a connection from the pool."
+        },
+        {
+          "id": "f-work",
+          "text": "The repository works with it, and our endpoint commits."
+        },
+        {
+          "id": "f-end",
+          "text": "Then the response goes out, the session closes, and the connection returns to the pool. The next request can use it."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "The database module",
+      "beats": [
+        {
+          "id": "k-engine",
+          "text": "This is the whole connection. Line nine creates one engine for the whole app. Its pool keeps up to five connections open, and allows five more when it's busy."
+        },
+        {
+          "id": "k-maker",
+          "text": "Line ten is a factory for sessions. Expire on commit is off. So we can still read a paper after we've saved it."
+        },
+        {
+          "id": "k-dep",
+          "text": "Get session is a dependency, with yield. You know this pattern. Before yield, the session opens. After the response, it closes, even if there was an error."
+        },
+        {
+          "id": "k-short",
+          "text": "And with session dep, an endpoint can ask for a session in one word."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "The endpoints",
+      "beats": [
+        {
+          "id": "l-list",
+          "text": "Now the endpoints get very short. The list asks the repository, and that's all."
+        },
+        {
+          "id": "l-out",
+          "text": "But we return a model from {SQLAlchemy,|sequel alchemy,} and not from Pydantic. So our schema has one new setting. From attributes means: read the values from an object."
+        },
+        {
+          "id": "l-add",
+          "text": "Adding a paper starts in line nineteen. We make a database paper from the request."
+        },
+        {
+          "id": "l-flush",
+          "text": "The repository adds it, and flushes. So the {INSERT|insert} is sent now, and the paper gets its ID. But it isn't permanent yet."
+        },
+        {
+          "id": "l-conflict",
+          "text": "If the title is already there, the database refuses. We don't check it ourselves. Two requests could arrive at the same moment, and only the database sees both."
+        },
+        {
+          "id": "l-commit",
+          "text": "Line twenty-four is where it counts. Only after this commit, we answer with {201.|two oh one.}"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "section": "terminal",
+      "heading": "Does it remember?",
+      "beats": [
+        {
+          "id": "r-post",
+          "text": "So let's try it. The migration creates the tables. Then we send a paper. It gets the ID one. And the second time, it's refused."
+        },
+        {
+          "id": "r-psql",
+          "text": "In the database, we find it, too."
+        },
+        {
+          "id": "r-restart",
+          "text": "And now the moment we've waited for. I stopped the server, and started it again. We ask for the papers. It's still here."
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "section": "terminal",
+      "heading": "Test with a real database",
+      "beats": [
+        {
+          "id": "t-why",
+          "text": "What about the tests? They must never touch our real data. So we create a second database, on the same server."
+        },
+        {
+          "id": "t-fixture",
+          "text": "Before every test, the fixture drops all tables, and creates them again. So each test starts empty, and the order doesn't matter."
+        },
+        {
+          "id": "t-override",
+          "text": "Then it replaces one dependency. The app gets sessions for the test database, and it doesn't notice."
+        },
+        {
+          "id": "t-run",
+          "text": "Three tests, with real SQL and real constraints. And it takes less than a second."
+        }
+      ]
+    },
+    {
+      "id": "mistake-commit",
+      "section": "mistakes",
+      "heading": "Mistake 1: a lie",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Mistake one. Somebody deletes the line with the commit. And look at the answer. It says {201,|two oh one,} with an ID."
+        },
+        {
+          "id": "m1-gone",
+          "text": "But in the list, there's no GPT-3. At the end of the request, the session closed, and everything was rolled back."
+        },
+        {
+          "id": "m1-test",
+          "text": "Our second test finds this at once, because it reads the paper again. That's why you test the result, and not only the answer."
+        }
+      ]
+    },
+    {
+      "id": "mistake-leak",
+      "section": "mistakes",
+      "heading": "Mistake 2: borrowed, never returned",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Mistake two. This code opens connections, and never closes them. The pool has only two."
+        },
+        {
+          "id": "m2-wait",
+          "text": "The first two requests are fine. The third one waits, and then it fails. In production, this happens after hours, and only when it's busy."
+        },
+        {
+          "id": "m2-fix",
+          "text": "So always use with, or a dependency with yield. Then nobody can forget it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-shared",
+      "section": "mistakes",
+      "heading": "Mistake 3: one session for all",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Mistake three. One global session, shared by all requests. It works, as long as you're alone."
+        },
+        {
+          "id": "m3-two",
+          "text": "With two requests at the same time, it breaks. A session is one conversation, so every request needs its own."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Exercise",
+      "beats": [
+        {
+          "id": "x-task",
+          "text": "Your turn. Our health endpoint says OK, even when the database is gone. Add a second one, called ready."
+        },
+        {
+          "id": "x-ask",
+          "text": "It sends the smallest question there is, SELECT one."
+        },
+        {
+          "id": "x-fail",
+          "text": "If the database doesn't answer, it returns {503.|five oh three.} That means: not available at the moment."
+        },
+        {
+          "id": "x-pause",
+          "text": "Stop the database to test it. Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here's one solution. We send the question, and catch the operational error. That's the one for connection problems."
+        },
+        {
+          "id": "z-run",
+          "text": "With the database, it's OK. Then we stop it. Ready says no, but health still says yes. The app is alive, it just can't work. That's a useful difference, and we'll need it when we deploy."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "Summary",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "One engine for the app, with a pool. One session for each request."
+        },
+        {
+          "id": "s-two",
+          "text": "Flush sends, commit keeps. And you only say {201|two oh one} after the commit."
+        },
+        {
+          "id": "s-three",
+          "text": "Tests get their own database, and start empty."
+        },
+        {
+          "id": "s-next",
+          "text": "Our library now belongs to everyone. Next time, we ask who's there. Passwords, tokens, and a private library for each user."
+        }
+      ]
+    }
+  ]
+}
