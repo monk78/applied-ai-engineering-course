@@ -1,0 +1,150 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "as_dict.py": "from fastapi import FastAPI\n\nfrom research_assistant.papers import papers\n\napp = FastAPI()\n\n\n@app.post(\"/papers\")\ndef add_paper(paper: dict):\n    papers[max(papers) + 1] = paper\n    return paper\n",
+    "by_hand.py": "def check(data):\n    if not isinstance(data, dict):\n        raise ValueError(\"expected an object\")\n    if \"title\" not in data:\n        raise ValueError(\"title is missing\")\n    if not isinstance(data[\"title\"], str):\n        raise ValueError(\"title must be text\")\n    if not 1 <= len(data[\"title\"]) <= 200:\n        raise ValueError(\"title has the wrong length\")\n    # and now the same for year, pages and authors ...\n",
+    "loose.py": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass NewPaper(BaseModel):\n    title: str\n    pages: int | None = None\n\n\n@app.post(\"/papers\")\ndef add_paper(paper: NewPaper):\n    return paper\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "solution.py": "from fastapi import FastAPI\nfrom pydantic import BaseModel, ConfigDict, Field, HttpUrl\n\napp = FastAPI()\n\n\nclass NewPaper(BaseModel):\n    model_config = ConfigDict(str_strip_whitespace=True)\n\n    title: str = Field(min_length=1, max_length=200)\n    link: HttpUrl | None = None\n\n\n@app.post(\"/papers\")\ndef add_paper(paper: NewPaper):\n    return paper\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/main.py": "from fastapi import FastAPI\n\nfrom research_assistant.papers import papers\nfrom research_assistant.schemas import NewPaper\n\napp = FastAPI(title=\"Research Assistant\")\n\n\n@app.get(\"/papers/{paper_id}\")\ndef get_paper(paper_id: int):\n    return papers[paper_id]\n\n\n@app.post(\"/papers\")\ndef add_paper(paper: NewPaper):\n    paper_id = max(papers) + 1\n    papers[paper_id] = paper.model_dump()\n    return {\"id\": paper_id, **papers[paper_id]}\n",
+    "src/research_assistant/papers.py": "papers = {\n    1: {\"title\": \"Adam\", \"year\": 2014, \"pages\": 15},\n    2: {\"title\": \"BERT\", \"year\": 2018, \"pages\": 16},\n    3: {\"title\": \"LoRA\", \"year\": 2021, \"pages\": 12},\n}\n",
+    "src/research_assistant/py.typed": "",
+    "src/research_assistant/schemas.py": "from pydantic import BaseModel, Field\n\n\nclass NewPaper(BaseModel):\n    title: str = Field(min_length=1, max_length=200)\n    year: int = Field(ge=1900, le=2100)\n    pages: int | None = None\n    authors: list[str] = []\n",
+    "strict.py": "from fastapi import FastAPI\nfrom pydantic import BaseModel, ConfigDict\n\napp = FastAPI()\n\n\nclass NewPaper(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\")\n\n    title: str\n    pages: int | None = None\n\n\n@app.post(\"/papers\")\ndef add_paper(paper: NewPaper):\n    return paper\n"
+  },
+  "sessions": {
+    "model": [
+      {
+        "kind": "repl",
+        "input": "from research_assistant.schemas import NewPaper",
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    from research_assistant.schemas import NewPaper\nModuleNotFoundError: No module named 'research_assistant'",
+        "exitCode": 1
+      },
+      {
+        "kind": "repl",
+        "input": "paper = NewPaper(title=\"RAG\", year=\"2020\")",
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    paper = NewPaper(title=\"RAG\", year=\"2020\")\n            ^^^^^^^^\nNameError: name 'NewPaper' is not defined",
+        "exitCode": 1
+      },
+      {
+        "kind": "repl",
+        "input": "paper",
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    paper\nNameError: name 'paper' is not defined. Did you mean: 'super'?",
+        "exitCode": 1
+      },
+      {
+        "kind": "repl",
+        "input": "paper.year + 1",
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    paper.year + 1\n    ^^^^^\nNameError: name 'paper' is not defined. Did you mean: 'super'?",
+        "exitCode": 1
+      },
+      {
+        "kind": "repl",
+        "input": "paper.model_dump()",
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    paper.model_dump()\n    ^^^^^\nNameError: name 'paper' is not defined. Did you mean: 'super'?",
+        "exitCode": 1
+      }
+    ],
+    "bad": [
+      {
+        "kind": "repl",
+        "input": "from research_assistant.schemas import NewPaper",
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    from research_assistant.schemas import NewPaper\nModuleNotFoundError: No module named 'research_assistant'",
+        "exitCode": 1
+      },
+      {
+        "kind": "repl",
+        "input": "NewPaper(title=\"\", year=\"soon\")",
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    NewPaper(title=\"\", year=\"soon\")\n    ^^^^^^^^\nNameError: name 'NewPaper' is not defined",
+        "exitCode": 1
+      }
+    ],
+    "send": [
+      {
+        "kind": "shell",
+        "input": "curl -s --json '{\"title\": \"RAG\", \"year\": 2020}' http://localhost:8000/papers",
+        "output": "{\"id\":4,\"title\":\"RAG\",\"year\":2020,\"pages\":null,\"authors\":[]}",
+        "exitCode": 0
+      }
+    ],
+    "read": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/4",
+        "output": "{\"title\":\"RAG\",\"year\":2020,\"pages\":null,\"authors\":[]}",
+        "exitCode": 0
+      }
+    ],
+    "verbose": [
+      {
+        "kind": "shell",
+        "input": "curl -v --json '{\"title\": \"T5\", \"year\": 2019}' http://localhost:8000/papers 2>&1 | grep '^>'",
+        "output": "> POST /papers HTTP/1.1\r\n> Host: localhost:8000\r\n> User-Agent: curl/8.5.0\r\n> Content-Type: application/json\r\n> Accept: application/json\r\n> Content-Length: 29\r\n> \r\n",
+        "exitCode": 0
+      }
+    ],
+    "errors": [
+      {
+        "kind": "shell",
+        "input": "curl -s --json '{\"title\": \"\", \"year\": \"soon\"}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
+        "output": "{\"loc\":[\"body\",\"title\"],\"msg\":\"String should have at least 1 character\"}\n{\"loc\":[\"body\",\"year\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\"}\n",
+        "exitCode": 0
+      }
+    ],
+    "nested": [
+      {
+        "kind": "shell",
+        "input": "curl -s --json '{\"title\": \"GPT\", \"year\": 2018, \"authors\": [\"Alec\", 7]}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
+        "output": "{\"loc\":[\"body\",\"authors\",1],\"msg\":\"Input should be a valid string\"}\n",
+        "exitCode": 0
+      }
+    ],
+    "quotes": [
+      {
+        "kind": "shell",
+        "input": "curl -s --json \"{'title': 'RAG'}\" http://localhost:8000/papers | jq -c '.detail[] | {type, msg}'",
+        "output": "{\"type\":\"json_invalid\",\"msg\":\"JSON decode error\"}\n",
+        "exitCode": 0
+      }
+    ],
+    "dict": [
+      {
+        "kind": "shell",
+        "input": "curl -s --json '{\"titel\": 42}' http://localhost:8000/papers",
+        "output": "{\"titel\":42}",
+        "exitCode": 0
+      }
+    ],
+    "loose": [
+      {
+        "kind": "shell",
+        "input": "curl -s --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers",
+        "output": "{\"title\":\"RAG\",\"pages\":null}",
+        "exitCode": 0
+      }
+    ],
+    "strict": [
+      {
+        "kind": "shell",
+        "input": "curl -s --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
+        "output": "{\"loc\":[\"body\",\"page\"],\"msg\":\"Extra inputs are not permitted\"}\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "curl -s --json '{\"title\": \"  RAG \", \"link\": \"https://arxiv.org/abs/2005.11401\"}' http://localhost:8000/papers",
+        "output": "{\"title\":\"RAG\",\"link\":\"https://arxiv.org/abs/2005.11401\"}",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s --json '{\"title\": \"   \", \"link\": \"arxiv\"}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'",
+        "output": "{\"loc\":[\"body\",\"title\"],\"msg\":\"String should have at least 1 character\"}\n{\"loc\":[\"body\",\"link\"],\"msg\":\"Input should be a valid URL, relative URL without a base\"}\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

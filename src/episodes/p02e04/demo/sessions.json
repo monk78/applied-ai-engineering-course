@@ -1,0 +1,134 @@
+{
+  "model": [
+    {
+      "repl": [
+        "from research_assistant.schemas import NewPaper",
+        "paper = NewPaper(title=\"RAG\", year=\"2020\")",
+        "paper",
+        "paper.year + 1",
+        "paper.model_dump()"
+      ]
+    }
+  ],
+  "bad": [
+    {
+      "repl": [
+        "from research_assistant.schemas import NewPaper",
+        "NewPaper(title=\"\", year=\"soon\")"
+      ]
+    }
+  ],
+  "_up": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "send": [
+    {
+      "cmd": "curl -s --json '{\"title\": \"RAG\", \"year\": 2020}' http://localhost:8000/papers"
+    }
+  ],
+  "read": [
+    {
+      "cmd": "curl http://localhost:8000/papers/4"
+    }
+  ],
+  "verbose": [
+    {
+      "cmd": "curl -v --json '{\"title\": \"T5\", \"year\": 2019}' http://localhost:8000/papers 2>&1 | grep '^>'"
+    }
+  ],
+  "errors": [
+    {
+      "cmd": "curl -s --json '{\"title\": \"\", \"year\": \"soon\"}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
+    }
+  ],
+  "nested": [
+    {
+      "cmd": "curl -s --json '{\"title\": \"GPT\", \"year\": 2018, \"authors\": [\"Alec\", 7]}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
+    }
+  ],
+  "quotes": [
+    {
+      "cmd": "curl -s --json \"{'title': 'RAG'}\" http://localhost:8000/papers | jq -c '.detail[] | {type, msg}'"
+    }
+  ],
+  "_s1": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_d": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev as_dict.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "dict": [
+    {
+      "cmd": "curl -s --json '{\"titel\": 42}' http://localhost:8000/papers"
+    }
+  ],
+  "_s2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_l": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev loose.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "loose": [
+    {
+      "cmd": "curl -s --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers"
+    }
+  ],
+  "_s3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_st": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev strict.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "strict": [
+    {
+      "cmd": "curl -s --json '{\"title\": \"RAG\", \"page\": 19}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
+    }
+  ],
+  "_s4": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_so": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl -s --json '{\"title\": \"  RAG \", \"link\": \"https://arxiv.org/abs/2005.11401\"}' http://localhost:8000/papers"
+    },
+    {
+      "cmd": "curl -s --json '{\"title\": \"   \", \"link\": \"arxiv\"}' http://localhost:8000/papers | jq -c '.detail[] | {loc, msg}'"
+    }
+  ]
+}

@@ -24,7 +24,7 @@
       {
         "kind": "shell",
         "input": "uv run uvicorn no_framework:app",
-        "output": "INFO:     Started server process [17974]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)",
+        "output": "INFO:     Started server process [24091]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)",
         "exitCode": 0
       }
     ],
@@ -32,7 +32,7 @@
       {
         "kind": "shell",
         "input": "curl -i http://localhost:8000/papers",
-        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:25:14 GMT\r\nserver: uvicorn\r\ncontent-type: application/json\r\ntransfer-encoding: chunked\r\n\r\n{\"message\": \"You asked for /papers\"}",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:34:50 GMT\r\nserver: uvicorn\r\ncontent-type: application/json\r\ntransfer-encoding: chunked\r\n\r\n{\"message\": \"You asked for /papers\"}",
         "exitCode": 0
       }
     ],
@@ -40,7 +40,7 @@
       {
         "kind": "shell",
         "input": "uv run fastapi dev src/research_assistant/main.py",
-        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: research_assistant.main:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [17994] using WatchFiles\nINFO:     Started server process [18024]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
+        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: research_assistant.main:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [24457] using WatchFiles\nINFO:     Started server process [24482]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
         "exitCode": 0
       }
     ],
@@ -48,7 +48,7 @@
       {
         "kind": "shell",
         "input": "curl -i http://localhost:8000/",
-        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:25:21 GMT\r\nserver: uvicorn\r\ncontent-length: 38\r\ncontent-type: application/json\r\n\r\n{\"message\":\"The assistant is running\"}",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:35:07 GMT\r\nserver: uvicorn\r\ncontent-length: 38\r\ncontent-type: application/json\r\n\r\n{\"message\":\"The assistant is running\"}",
         "exitCode": 0
       }
     ],
@@ -56,7 +56,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "INFO:     127.0.0.1:40574 - \"GET / HTTP/1.1\" 200 OK",
+        "output": "INFO:     127.0.0.1:33540 - \"GET / HTTP/1.1\" 200 OK",
         "exitCode": 0
       }
     ],
@@ -72,7 +72,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "INFO:     127.0.0.1:40580 - \"GET /papers HTTP/1.1\" 404 Not Found\nWARNING:  WatchFiles detected changes in 'src/research_assistant/main.py'. Reloading...\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\nINFO:     Finished server process [18024]\nINFO:     Started server process [18062]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
+        "output": "INFO:     127.0.0.1:33544 - \"GET /papers HTTP/1.1\" 404 Not Found\nWARNING:  WatchFiles detected changes in 'src/research_assistant/main.py'. Reloading...\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\nINFO:     Finished server process [24482]\nINFO:     Started server process [24516]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
         "exitCode": 0
       }
     ],
@@ -104,7 +104,7 @@
       {
         "kind": "shell",
         "input": "uv run fastapi dev broken.py",
-        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: broken:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [18084] using WatchFiles\nINFO:     Started server process [18110]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
+        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: broken:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [24744] using WatchFiles\nINFO:     Started server process [24761]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
         "exitCode": 0
       }
     ],
@@ -112,7 +112,7 @@
       {
         "kind": "shell",
         "input": "curl -i http://localhost:8000/pages",
-        "output": "HTTP/1.1 500 Internal Server Error\r\ndate: Sat, 26 Dec 2026 14:25:35 GMT\r\nserver: uvicorn\r\ncontent-length: 21\r\ncontent-type: text/plain; charset=utf-8\r\n\r\nInternal Server Error",
+        "output": "HTTP/1.1 500 Internal Server Error\r\ndate: Sat, 26 Dec 2026 14:35:29 GMT\r\nserver: uvicorn\r\ncontent-length: 21\r\ncontent-type: text/plain; charset=utf-8\r\n\r\nInternal Server Error",
         "exitCode": 0
       }
     ],
@@ -128,7 +128,7 @@
       {
         "kind": "shell",
         "input": "uv run fastapi dev forgot.py",
-        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: forgot:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [18149] using WatchFiles\nINFO:     Started server process [18177]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
+        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: forgot:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [24988] using WatchFiles\nINFO:     Started server process [25009]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
         "exitCode": 0
       }
     ],
@@ -136,7 +136,7 @@
       {
         "kind": "shell",
         "input": "curl -i http://localhost:8000/papers",
-        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:25:42 GMT\r\nserver: uvicorn\r\ncontent-length: 4\r\ncontent-type: application/json\r\n\r\nnull",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:35:46 GMT\r\nserver: uvicorn\r\ncontent-length: 4\r\ncontent-type: application/json\r\n\r\nnull",
         "exitCode": 0
       }
     ],
