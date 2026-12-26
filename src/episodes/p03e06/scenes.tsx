@@ -163,7 +163,7 @@ export const Flow = () => {
           { at: at("f-close"), title: "Close", detail: "give it back", tone: "blue" },
         ]}
       />
-      <div style={{ marginTop: 60 }}>
+      <div>
         <Phrases
           lines={[
             { at: at("f-load", "remembers"), text: "In memory: Paper 1, Adam, 2014", tone: "blue" },
@@ -194,7 +194,7 @@ export const Code = () => {
       </Layer>
       <Layer at={run}>
         <Terminals
-          height={500}
+          height={470}
           panes={[{ title: "Terminal", plays: [{ session: "changes", at: run + 4 }] }]}
         />
         <Phrases
@@ -227,21 +227,37 @@ export const Same = () => {
 
 export const Lines = () => {
   const { at } = useCues();
+  const newest = at("l-newest");
   return (
-    <Demo
-      filename="src/research_assistant/repository.py"
-      title="repository.py"
-      from={8}
-      to={25}
-      focus={[
-        { lines: [8], at: at("l-why", "class"), tone: "blue" },
-        { lines: [9, 10], at: at("l-init"), tone: "blue" },
-        { lines: [12, 13], at: at("l-add"), tone: "violet" },
-        { lines: [15, 16], at: at("l-get"), tone: "amber" },
-        { lines: [18, 19, 20, 21, 22, 23, 24], at: at("l-newest"), tone: "green" },
-        { lines: [25], at: at("l-list"), tone: "violet" },
-      ]}
-    />
+    <>
+      <Layer at={4} until={newest}>
+        <Demo
+          filename="src/research_assistant/repository.py"
+          title="repository.py"
+          from={8}
+          to={16}
+          focus={[
+            { lines: [8], at: at("l-why", "class"), tone: "blue" },
+            { lines: [9, 10], at: at("l-init"), tone: "blue" },
+            { lines: [12, 13], at: at("l-add"), tone: "violet" },
+            { lines: [15, 16], at: at("l-get"), tone: "amber" },
+          ]}
+        />
+      </Layer>
+      <Layer at={newest}>
+        <Demo
+          filename="src/research_assistant/repository.py"
+          title="repository.py"
+          from={18}
+          to={25}
+          focus={[
+            { lines: [22], at: at("l-newest", "highest"), tone: "green" },
+            { lines: [23], at: at("l-newest", "never"), tone: "amber" },
+            { lines: [25], at: at("l-list"), tone: "violet" },
+          ]}
+        />
+      </Layer>
+    </>
   );
 };
 
