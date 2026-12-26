@@ -10,6 +10,7 @@ import {
   Recap,
   Reveal,
   Terminal as TerminalWindow,
+  Terminals,
   usePlays,
   Walkthrough,
 } from "../../components";
@@ -284,6 +285,7 @@ export const Method = () => {
 export const Search = () => {
   const { at, file } = useCues();
   const pause = at("s-pause");
+  const look = at("s-look");
   const fix = at("s-fix");
   const paused = file(SEARCH).replace("    words = ", "    breakpoint()\n    words = ");
   return (
@@ -296,23 +298,27 @@ export const Search = () => {
           plays={[{ session: "wrong", at: at("s-code", "program") - 20 }]}
         />
       </Layer>
-      <Layer at={pause} until={fix}>
+      <Layer at={pause} until={look}>
         <Demo
           filename={SEARCH}
           code={paused}
-          layout="stack"
-          focus={[
-            { lines: [3], at: at("s-pause", "breakpoint"), tone: "red" },
-            { lines: [4], at: at("s-look", "next"), tone: "violet" },
-            { lines: [5], at: at("s-look", "more"), tone: "violet" },
-          ]}
-          plays={[
-            { session: "pdb", at: at("s-pause", "gets") - 20 },
-            { session: "pdb", step: 1, at: at("s-look", "print") },
-            { session: "pdb", step: 2, at: at("s-look", "next") },
-            { session: "pdb", step: 3, at: at("s-look", "more") },
-            { session: "pdb", step: 4, at: at("s-found") },
-            { session: "pdb", step: 5, at: at("s-found", "continues") - 20 },
+          focus={[{ lines: [3], at: at("s-pause", "breakpoint"), tone: "red" }]}
+        />
+      </Layer>
+      <Layer at={look} until={fix}>
+        <Terminals
+          panes={[
+            {
+              title: "Terminal",
+              plays: [
+                { session: "pdb", at: look - 20 },
+                { session: "pdb", step: 1, at: at("s-look", "print") },
+                { session: "pdb", step: 2, at: at("s-look", "next") },
+                { session: "pdb", step: 3, at: at("s-look", "more") },
+                { session: "pdb", step: 4, at: at("s-found") },
+                { session: "pdb", step: 5, at: at("s-found", "continues") - 20 },
+              ],
+            },
           ]}
         />
       </Layer>
@@ -418,6 +424,7 @@ export const Lines = () => (
   <Walkthrough
     filename={LIBRARY}
     from={4}
+    to={18}
     notes={[
       {
         beat: "l04",
@@ -489,7 +496,11 @@ export const MistakeForgotten = () => {
       filename="forgotten.py"
       focus={[{ lines: [4], at: at("x3-code", "forget"), tone: "red" }]}
       plays={[{ session: "forgotten", at: at("x3-error") - 50 }]}
-      fix={{ at: at("x3-error", "Add"), label: "In pyproject.toml", code: 'lint.extend-select = ["T100"]' }}
+      fix={{
+        at: at("x3-error", "Add"),
+        label: "In pyproject.toml, under [tool.ruff]",
+        code: 'lint.extend-select = ["T100"]',
+      }}
     />
   );
 };

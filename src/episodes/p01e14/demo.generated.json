@@ -77,13 +77,13 @@
       {
         "kind": "shell",
         "input": "uv run jobs/add_paper.py",
-        "output": "2026-12-26 14:08:41,937 INFO Writing to /home/you/assistant/library.txt\n",
+        "output": "2026-12-26 14:24:42,125 INFO Writing to /home/you/assistant/library.txt\n",
         "exitCode": 0
       },
       {
         "kind": "shell",
         "input": "cd jobs && uv run report.py",
-        "output": "2026-12-26 14:08:42,173 INFO Reading from /home/you/assistant/jobs/library.txt\n2026-12-26 14:08:42,174 WARNING No library yet, starting empty\nPapers: 0\n",
+        "output": "2026-12-26 14:24:42,235 INFO Reading from /home/you/assistant/jobs/library.txt\n2026-12-26 14:24:42,235 WARNING No library yet, starting empty\nPapers: 0\n",
         "exitCode": 0
       }
     ],

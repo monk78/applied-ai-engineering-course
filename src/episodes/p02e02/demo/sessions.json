@@ -1,0 +1,133 @@
+{
+  "add": [
+    {
+      "cmd": "uv add -q 'fastapi[standard]'"
+    }
+  ],
+  "bare": [
+    {
+      "start": {
+        "cmd": "uv run uvicorn no_framework:app",
+        "ready": "running on"
+      }
+    }
+  ],
+  "bare-ask": [
+    {
+      "cmd": "curl -i http://localhost:8000/papers"
+    }
+  ],
+  "_stop": [
+    {
+      "stop": "server"
+    }
+  ],
+  "dev": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "ask": [
+    {
+      "cmd": "curl -i http://localhost:8000/"
+    }
+  ],
+  "ask-log": [
+    {
+      "log": "server"
+    }
+  ],
+  "missing": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "_second": [
+    {
+      "cmd": "cp src/research_assistant/second.py src/research_assistant/main.py; sleep 3"
+    }
+  ],
+  "reload": [
+    {
+      "log": "server"
+    }
+  ],
+  "papers": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "openapi": [
+    {
+      "cmd": "curl http://localhost:8000/openapi.json | jq '.paths | keys'"
+    }
+  ],
+  "twice": [
+    {
+      "cmd": "uv run fastapi dev src/research_assistant/main.py 2>&1 | tail -3"
+    }
+  ],
+  "_stop2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "broken": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev broken.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "broken-ask": [
+    {
+      "cmd": "curl -i http://localhost:8000/pages"
+    }
+  ],
+  "broken-log": [
+    {
+      "log": "server",
+      "last": 4
+    }
+  ],
+  "_stop3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "forgot": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev forgot.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "forgot-ask": [
+    {
+      "cmd": "curl -i http://localhost:8000/papers"
+    }
+  ],
+  "_stop4": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_solution": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl http://localhost:8000/stats"
+    }
+  ]
+}

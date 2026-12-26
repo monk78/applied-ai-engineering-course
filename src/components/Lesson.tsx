@@ -28,6 +28,7 @@ export type LineNote = {
 /** A demo file on the left, and a note about the line being explained on the right. */
 export const Walkthrough = ({
   filename,
+  title,
   notes,
   fontSize: wanted,
   from = 1,
@@ -35,6 +36,8 @@ export const Walkthrough = ({
   code,
 }: {
   filename: string;
+  /** Shown above the code instead of the file name. */
+  title?: string;
   /** Shown instead of the demo file, for example a file that a recorded command printed. */
   code?: string;
   /** Line numbers are those of the file, also when only a part of it is shown. */
@@ -58,7 +61,7 @@ export const Walkthrough = ({
       <CodeBlock
         code={shown}
         firstLine={from}
-        filename={filename}
+        filename={title ?? filename}
         fontSize={fontSize}
         focus={notes.map((n) => ({ lines: n.lines.map((l) => l - from + 1), at: at(n.beat), tone: n.tone }))}
         style={{ width: 1060, height: H - 60 }}

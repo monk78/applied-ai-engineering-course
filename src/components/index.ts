@@ -1,4 +1,5 @@
 export * from "./Backdrop";
+export * from "./Browser";
 export * from "./Chrome";
 export * from "./CodeBlock";
 export * from "./Demo";

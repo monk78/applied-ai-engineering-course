@@ -1,0 +1,308 @@
+{
+  "id": "p02e02",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Your first FastAPI app",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Until now, our assistant only lives in a terminal, on one computer. If a colleague wants to use it, they need Python, the code, and a lot of patience."
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today, that changes. We put the assistant behind a web address. You will write six lines of code, and you will know what every part of them does."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four pieces that work together",
+      "beats": [
+        {
+          "id": "c-api",
+          "text": "An API is a door for programs. A website is made for people, with colors and buttons. An API is made for other programs, and usually speaks JSON."
+        },
+        {
+          "id": "c-fastapi",
+          "text": "FastAPI is a web framework. It connects web addresses with Python functions. You write the function. It takes care of the rest."
+        },
+        {
+          "id": "c-uvicorn",
+          "text": "Uvicorn is the server. It is the program that waits at the door, reads the HTTP text, and sends the answer back."
+        },
+        {
+          "id": "c-asgi",
+          "text": "And ASGI is the plug between the two. It is a small agreement, so that any such server can work with any such framework."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "What a framework does for you",
+      "beats": [
+        {
+          "id": "w-without",
+          "text": "Why not without a framework? This is a complete web app in plain Python. It works. But look at it. You have to write the status, the headers, and even the bytes, all by hand."
+        },
+        {
+          "id": "w-more",
+          "text": "And it doesn't even look at the path. With twenty different addresses, checks for bad input, and error messages, this would become very long. And you would write the same things as everybody else."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A restaurant with a good waiter",
+      "beats": [
+        {
+          "id": "a-door",
+          "text": "Let's go back to the restaurant. Uvicorn is the door and the waiter. It welcomes the guests, and carries slips and trays."
+        },
+        {
+          "id": "a-manager",
+          "text": "FastAPI is the head of the kitchen. They read the slip, and say: soup? That's your job. Pizza? That's yours."
+        },
+        {
+          "id": "a-cook",
+          "text": "And you are the cook. You only make the dish. You never talk to the guests, and you never carry a tray."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "The way of a request",
+      "beats": [
+        {
+          "id": "f-ask",
+          "text": "Let's follow one request. The browser asks for papers."
+        },
+        {
+          "id": "f-server",
+          "text": "Uvicorn receives the text, and turns it into Python data. It hands that over, through the ASGI plug."
+        },
+        {
+          "id": "f-route",
+          "text": "FastAPI compares the method and the path with its list. GET, and papers. There is a function for that."
+        },
+        {
+          "id": "f-function",
+          "text": "It calls your function, and gets a normal Python list back."
+        },
+        {
+          "id": "f-back",
+          "text": "FastAPI turns the list into JSON, and Uvicorn sends it out as HTTP. You only wrote the last box."
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "section": "code",
+      "heading": "Six lines",
+      "beats": [
+        {
+          "id": "i-add",
+          "text": "First, we add the package. The word standard, in brackets, brings the useful extras, such as Uvicorn. The quotes are for the terminal, because brackets have a meaning there."
+        },
+        {
+          "id": "i-code",
+          "text": "And here is the app. We create it, and give it a title. Then comes a function that returns a dictionary. The line above it connects them. You know what that is. A decorator!"
+        },
+        {
+          "id": "i-run",
+          "text": "Now we start it. FastAPI, dev. It prints the address, and an address for documentation. And then it waits. This terminal is busy now, so we open a second one."
+        },
+        {
+          "id": "i-ask",
+          "text": "And there is our assistant, on the web. Well, on our own computer. {200,|two hundred,} JSON, and our message. And the server has noted every visit."
+        }
+      ]
+    },
+    {
+      "id": "reload",
+      "section": "code",
+      "heading": "Add papers while it runs",
+      "beats": [
+        {
+          "id": "r-code",
+          "text": "Now we want to see our papers. We add a list, and a second function, for the path papers. And we save the file."
+        },
+        {
+          "id": "r-log",
+          "text": "Look at the server. It noticed the change, and started itself again. That is what dev means, short for development. On a real server, you would use FastAPI run instead."
+        },
+        {
+          "id": "r-ask",
+          "text": "And the new address works. A Python list with dictionaries became a JSON array with objects. We never converted anything."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l03",
+          "text": "Line three creates the application. Everything we build in the next months will be connected to this one object."
+        },
+        {
+          "id": "l11",
+          "text": "Line eleven says: for a GET request to the path, slash, call the function below."
+        },
+        {
+          "id": "l12",
+          "text": "Line twelve is a normal function. Its name is free, but it appears in the documentation, so choose a good one."
+        },
+        {
+          "id": "l16",
+          "text": "Line sixteen connects a second path. The order matters only if two paths could match the same address."
+        },
+        {
+          "id": "l18",
+          "text": "And line eighteen returns ordinary Python data. FastAPI turns it into JSON."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "The documentation that writes itself",
+      "beats": [
+        {
+          "id": "t-docs",
+          "text": "And now my favorite part. We open slash docs in the browser. FastAPI has written documentation for us. Both addresses are there."
+        },
+        {
+          "id": "t-try",
+          "text": "We open one of them, and click on, try it out, and then on, execute."
+        },
+        {
+          "id": "t-answer",
+          "text": "It sends a real request, and shows the real answer. You can give this page to a colleague, and they can start immediately."
+        },
+        {
+          "id": "t-openapi",
+          "text": "Behind it is a file in a format called OpenAPI. It describes your API for programs. Other tools can read it, and even write a client from it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-port",
+      "section": "mistakes",
+      "heading": "Mistake 1: the door is taken",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, you start the server, but it is still running in another window."
+        },
+        {
+          "id": "m1-error",
+          "text": "Address already in use. Only one program can wait at a door. Go to the other terminal, and stop it with control and C. Or choose another port."
+        }
+      ]
+    },
+    {
+      "id": "mistake-500",
+      "section": "mistakes",
+      "heading": "Mistake 2: looking in the wrong place",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, your function crashes. Here, we divide by zero. The client only sees: internal server error. No reason, no line."
+        },
+        {
+          "id": "m2-error",
+          "text": "That is on purpose. A stranger should not see your code. The reason is in the terminal of the server, at the very end. Whenever you see a {500,|five hundred,} look there first."
+        }
+      ]
+    },
+    {
+      "id": "mistake-null",
+      "section": "mistakes",
+      "heading": "Mistake 3: forgetting return",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, the function creates a list, but it doesn't return it."
+        },
+        {
+          "id": "m3-error",
+          "text": "The status is {200.|two hundred.} Everything seems fine. But the body is null, which is the JSON word for None. If you ever see null, look for a missing return."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Add an address called stats."
+        },
+        {
+          "id": "e-second",
+          "text": "It should answer with the number of papers, and with the number of all pages together."
+        },
+        {
+          "id": "e-third",
+          "text": "Give the function a description, in three quotes, and look at the documentation again."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. The function returns a dictionary with two values, and sum adds up the pages. The description in quotes appears in the documentation, right next to the address."
+        },
+        {
+          "id": "z-run",
+          "text": "Two papers, thirty-one pages. Did you calculate them in the function? Good. Then the answer is still right when somebody adds a paper."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. FastAPI connects addresses with functions."
+        },
+        {
+          "id": "sum-2",
+          "text": "Uvicorn speaks HTTP. ASGI is the plug between them."
+        },
+        {
+          "id": "sum-3",
+          "text": "You return Python data, and the client gets JSON."
+        },
+        {
+          "id": "sum-4",
+          "text": "And the documentation is always at slash docs."
+        },
+        {
+          "id": "sum-next",
+          "text": "But so far, every request gets the same answer. In the next episode, the client can tell us which paper it wants. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

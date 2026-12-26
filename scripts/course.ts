@@ -210,6 +210,8 @@ type Step = {
   start?: { cmd: string; ready: string; name?: string };
   /** What that server has printed since the last time. */
   log?: string;
+  /** Only this many of its last lines, for a long traceback. */
+  last?: number;
   /** Stops it with Ctrl and C. */
   stop?: string;
 };
@@ -274,6 +276,7 @@ const capture = (id: string) => {
       const { cmd, ready, name = "server" } = step.start;
       stopServer(name);
       const path = join(scratch, `${name}.log`);
+      rmSync(path, { force: true });
       const child = spawn("bash", ["-c", `exec ${cmd} > ${path} 2>&1`], {
         cwd: demoDir,
         env: { ...env, PYTHONUNBUFFERED: "1" },
@@ -288,7 +291,12 @@ const capture = (id: string) => {
       }
       return [{ kind: "shell", input: cmd, output: newOutput(name), exitCode: 0 }];
     }
-    if (step.log) return [{ kind: "log", input: "", output: newOutput(step.log), exitCode: 0 }];
+    if (step.log) {
+      const lines = newOutput(step.log).split("\n");
+      return [
+        { kind: "log", input: "", output: lines.slice(-(step.last ?? lines.length)).join("\n"), exitCode: 0 },
+      ];
+    }
     if (step.stop) {
       stopServer(step.stop);
       return [{ kind: "log", input: "", output: newOutput(step.stop), exitCode: 0 }];

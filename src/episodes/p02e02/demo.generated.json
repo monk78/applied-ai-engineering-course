@@ -1,0 +1,152 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "broken.py": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/pages\")\ndef total_pages():\n    return 15 / 0\n",
+    "forgot.py": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    papers = [{\"title\": \"Adam\", \"pages\": 15}]\n",
+    "no_framework.py": "import json\n\n\nasync def app(scope, receive, send):\n    if scope[\"type\"] != \"http\":\n        return\n    body = json.dumps({\"message\": f\"You asked for {scope['path']}\"})\n    await send(\n        {\n            \"type\": \"http.response.start\",\n            \"status\": 200,\n            \"headers\": [(b\"content-type\", b\"application/json\")],\n        }\n    )\n    await send({\"type\": \"http.response.body\", \"body\": body.encode()})\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "solution.py": "from fastapi import FastAPI\n\napp = FastAPI()\n\npapers = [\n    {\"title\": \"Adam\", \"pages\": 15},\n    {\"title\": \"BERT\", \"pages\": 16},\n]\n\n\n@app.get(\"/stats\")\ndef read_stats():\n    \"\"\"How much there is to read.\"\"\"\n    return {\n        \"papers\": len(papers),\n        \"pages\": sum(paper[\"pages\"] for paper in papers),\n    }\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/main.py": "from fastapi import FastAPI\n\napp = FastAPI(title=\"Research Assistant\")\n\n\n@app.get(\"/\")\ndef read_root():\n    return {\"message\": \"The assistant is running\"}\n",
+    "src/research_assistant/py.typed": "",
+    "src/research_assistant/second.py": "from fastapi import FastAPI\n\napp = FastAPI(title=\"Research Assistant\")\n\npapers = [\n    {\"title\": \"Adam\", \"pages\": 15},\n    {\"title\": \"BERT\", \"pages\": 16},\n]\n\n\n@app.get(\"/\")\ndef read_root():\n    return {\"message\": \"The assistant is running\"}\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return papers\n"
+  },
+  "sessions": {
+    "add": [
+      {
+        "kind": "shell",
+        "input": "uv add -q 'fastapi[standard]'",
+        "output": "",
+        "exitCode": 0
+      }
+    ],
+    "bare": [
+      {
+        "kind": "shell",
+        "input": "uv run uvicorn no_framework:app",
+        "output": "INFO:     Started server process [14717]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)",
+        "exitCode": 0
+      }
+    ],
+    "bare-ask": [
+      {
+        "kind": "shell",
+        "input": "curl -i http://localhost:8000/papers",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:20:34 GMT\r\nserver: uvicorn\r\ncontent-type: application/json\r\ntransfer-encoding: chunked\r\n\r\n{\"message\": \"You asked for /papers\"}",
+        "exitCode": 0
+      }
+    ],
+    "dev": [
+      {
+        "kind": "shell",
+        "input": "uv run fastapi dev src/research_assistant/main.py",
+        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: research_assistant.main:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [14735] using WatchFiles\nINFO:     Started server process [14759]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
+        "exitCode": 0
+      }
+    ],
+    "ask": [
+      {
+        "kind": "shell",
+        "input": "curl -i http://localhost:8000/",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:20:39 GMT\r\nserver: uvicorn\r\ncontent-length: 38\r\ncontent-type: application/json\r\n\r\n{\"message\":\"The assistant is running\"}",
+        "exitCode": 0
+      }
+    ],
+    "ask-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "INFO:     127.0.0.1:60104 - \"GET / HTTP/1.1\" 200 OK",
+        "exitCode": 0
+      }
+    ],
+    "missing": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "{\"detail\":\"Not Found\"}",
+        "exitCode": 0
+      }
+    ],
+    "reload": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "INFO:     127.0.0.1:60118 - \"GET /papers HTTP/1.1\" 404 Not Found\nWARNING:  WatchFiles detected changes in 'src/research_assistant/main.py'. Reloading...\nINFO:     Shutting down\nINFO:     Waiting for application shutdown.\nINFO:     Application shutdown complete.\nINFO:     Finished server process [14759]\nINFO:     Started server process [14793]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
+        "exitCode": 0
+      }
+    ],
+    "papers": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "[{\"title\":\"Adam\",\"pages\":15},{\"title\":\"BERT\",\"pages\":16}]",
+        "exitCode": 0
+      }
+    ],
+    "openapi": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/openapi.json | jq '.paths | keys'",
+        "output": "[\n  \"/\",\n  \"/papers\"\n]\n",
+        "exitCode": 0
+      }
+    ],
+    "twice": [
+      {
+        "kind": "shell",
+        "input": "uv run fastapi dev src/research_assistant/main.py 2>&1 | tail -3",
+        "output": "INFO:     Will watch for changes in these directories: ['/home/you/assistant']\nERROR:    [Errno 98] Address already in use\n\n",
+        "exitCode": 0
+      }
+    ],
+    "broken": [
+      {
+        "kind": "shell",
+        "input": "uv run fastapi dev broken.py",
+        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: broken:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [14815] using WatchFiles\nINFO:     Started server process [14837]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
+        "exitCode": 0
+      }
+    ],
+    "broken-ask": [
+      {
+        "kind": "shell",
+        "input": "curl -i http://localhost:8000/pages",
+        "output": "HTTP/1.1 500 Internal Server Error\r\ndate: Sat, 26 Dec 2026 14:20:52 GMT\r\nserver: uvicorn\r\ncontent-length: 21\r\ncontent-type: text/plain; charset=utf-8\r\n\r\nInternal Server Error",
+        "exitCode": 0
+      }
+    ],
+    "broken-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "  File \"/home/you/assistant/broken.py\", line 8, in total_pages\n    return 15 / 0\n           ~~~^~~\nZeroDivisionError: division by zero",
+        "exitCode": 0
+      }
+    ],
+    "forgot": [
+      {
+        "kind": "shell",
+        "input": "uv run fastapi dev forgot.py",
+        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: forgot:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [14874] using WatchFiles\nINFO:     Started server process [14894]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
+        "exitCode": 0
+      }
+    ],
+    "forgot-ask": [
+      {
+        "kind": "shell",
+        "input": "curl -i http://localhost:8000/papers",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:20:58 GMT\r\nserver: uvicorn\r\ncontent-length: 4\r\ncontent-type: application/json\r\n\r\nnull",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/stats",
+        "output": "{\"papers\":2,\"pages\":31}",
+        "exitCode": 0
+      }
+    ]
+  }
+}
