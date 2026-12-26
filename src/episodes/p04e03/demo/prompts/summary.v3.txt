@@ -1,0 +1,10 @@
+Describe the software in the paper below in one sentence.
+
+Rules:
+- Start with the name of the software.
+- At most 20 words.
+- Use only facts from the paper. No praise.
+
+<paper>
+$text
+</paper>

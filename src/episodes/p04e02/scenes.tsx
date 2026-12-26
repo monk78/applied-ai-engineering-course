@@ -253,7 +253,7 @@ export const Architecture = () => {
 
 export const CodeCurl = () => {
   const { at } = useCues();
-  const send = at("h-send");
+  const [send, usage] = [at("h-send"), at("h-usage")];
   return (
     <>
       <Layer at={4} until={send}>
@@ -265,8 +265,21 @@ export const CodeCurl = () => {
           ]}
         />
       </Layer>
-      <Layer at={send}>
-        <Terminals panes={[{ title: "Terminal", plays: [{ session: "curl", at: send + 2 }] }]} />
+      <Layer at={send} until={usage}>
+        <Terminals
+          panes={[
+            {
+              title: "Terminal",
+              plays: [
+                { session: "curl", at: send + 2 },
+                { session: "curl", step: 1, at: at("h-content") - 26 },
+              ],
+            },
+          ]}
+        />
+      </Layer>
+      <Layer at={usage}>
+        <Terminals panes={[{ title: "Terminal", plays: [{ session: "curl", step: 2, at: usage - 6 }] }]} />
       </Layer>
     </>
   );

@@ -20,8 +20,20 @@
     "curl": [
       {
         "kind": "shell",
-        "input": "curl -s localhost:11434/v1/chat/completions --json @request.json | jq '.choices[0], .usage'",
-        "output": "{\n  \"index\": 0,\n  \"message\": {\n    \"role\": \"assistant\",\n    \"content\": \"A library is a collection of books, media, and resources organized for public access and use.\"\n  },\n  \"finish_reason\": \"stop\"\n}\n{\n  \"prompt_tokens\": 17,\n  \"prompt_tokens_details\": {\n    \"cached_tokens\": 16\n  },\n  \"completion_tokens\": 20,\n  \"total_tokens\": 37\n}\n",
+        "input": "curl -s localhost:11434/v1/chat/completions --json @request.json -o answer.json",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "jq '.choices[0]' answer.json",
+        "output": "{\n  \"index\": 0,\n  \"message\": {\n    \"role\": \"assistant\",\n    \"content\": \"A library is a collection of books, media, and resources organized for easy access and use by the public or a specific group.\"\n  },\n  \"finish_reason\": \"stop\"\n}\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "jq '.usage' answer.json",
+        "output": "{\n  \"prompt_tokens\": 17,\n  \"prompt_tokens_details\": {\n    \"cached_tokens\": 16\n  },\n  \"completion_tokens\": 27,\n  \"total_tokens\": 44\n}\n",
         "exitCode": 0
       }
     ],

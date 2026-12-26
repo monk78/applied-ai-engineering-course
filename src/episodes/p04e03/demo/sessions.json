@@ -1,7 +1,55 @@
 {
-  "run": [
+  "_setup": [
     {
-      "cmd": "python3 main.py"
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "v1": [
+    {
+      "cmd": "uv run summarize.py v1 umap"
+    }
+  ],
+  "v2": [
+    {
+      "cmd": "uv run summarize.py v2 umap"
+    }
+  ],
+  "check-v1": [
+    {
+      "cmd": "uv run check.py v1"
+    }
+  ],
+  "check-v2": [
+    {
+      "cmd": "uv run check.py v2"
+    }
+  ],
+  "plain": [
+    {
+      "cmd": "uv run few_shot.py"
+    }
+  ],
+  "examples": [
+    {
+      "cmd": "uv run few_shot.py examples"
+    }
+  ],
+  "vague": [
+    {
+      "cmd": "uv run vague.py"
+    }
+  ],
+  "injection": [
+    {
+      "cmd": "uv run injection.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
     }
   ]
 }
