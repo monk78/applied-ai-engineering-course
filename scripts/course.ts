@@ -90,7 +90,9 @@ const demoIsStale = (id: string) => {
     steps.flatMap((s) => {
       if (s.start) return [s.start.cmd];
       if (s.ask) return [s.ask.cmd, ...s.ask.lines];
-      if (s.log || s.stop) return [""];
+      if (s.log || s.stop || s.wait) return [""];
+      if (s.open) return [s.open.cmd];
+      if (s.type) return s.type;
       return s.cmd ? [s.cmd] : (s.repl ?? []);
     });
   return (
@@ -218,6 +220,16 @@ type Step = {
   match?: string;
   /** Stops it with Ctrl and C. */
   stop?: string;
+  /** Starts an interactive program that has its own prompt, such as psql, and leaves it open. */
+  open?: { cmd: string; name?: string };
+  /** Types into that program. A command may have several lines. */
+  type?: string[];
+  /** Which program to type into, when there are several. */
+  into?: string;
+  /** The last command gets no answer yet, for example because it waits for somebody else. */
+  blocked?: boolean;
+  /** The answer that a blocked command got in the meantime. */
+  wait?: string;
 };
 
 /** Runs the episode's real commands and records what they print. */
@@ -276,6 +288,81 @@ const capture = (id: string) => {
     }
     for (let i = 0; i < 50 && spawnSync("kill", ["-0", String(-server.pid)]).status === 0; i++) pause(0.1);
   };
+  const consoles = new Map<string, { pid: number; keys: string; path: string; seen: number }>();
+  /** Waits until the program shows its prompt again, and returns what it printed before that. */
+  const answer = (name: string) => {
+    const it = consoles.get(name) ?? fail(`No program called ${name} was opened`);
+    for (let i = 0; i < 300; i++) {
+      const fresh = readFileSync(it.path, "utf8")
+        .slice(it.seen)
+        .replace(/\r|\x1b\[\?2004[hl]/g, "");
+      const prompt = /(?:^|\n)([^\s=>#-]*[=\-(*!'"^$]*[#>] )$/.exec(fresh)?.[1];
+      if (prompt) {
+        pause(0.05);
+        it.seen = readFileSync(it.path, "utf8").length;
+        return { prompt, output: clean(fresh.slice(0, fresh.length - prompt.length)) };
+      }
+      pause(0.05);
+    }
+    return fail(`${name} never showed its prompt again:\n${readFileSync(it.path, "utf8")}`);
+  };
+  const prompts = new Map<string, string>();
+  const consoleStep = (step: Step): Demo["sessions"][string] | null => {
+    if (step.open) {
+      const { cmd, name = "psql" } = step.open;
+      const [keys, path] = [join(scratch, `${name}.keys`), join(scratch, `${name}.screen`)];
+      for (const old of [keys, path]) rmSync(old, { force: true });
+      spawnSync("mkfifo", [keys]);
+      writeFileSync(path, "");
+      const child = spawn("python3", [join(ROOT, "scripts/console.py"), keys, path, cmd], {
+        cwd: demoDir,
+        env: { ...env, TERM: "xterm" },
+        detached: true,
+        stdio: "ignore",
+      });
+      child.unref();
+      consoles.set(name, { pid: child.pid!, keys, path, seen: 0 });
+      const { prompt, output } = answer(name);
+      prompts.set(name, prompt);
+      return [{ kind: "shell", input: cmd, output, exitCode: 0 }];
+    }
+    const result = (name: string, prompt: string | undefined, input: string, output: string) => ({
+      kind: prompt === undefined ? ("log" as const) : ("repl" as const),
+      ...(prompt === undefined ? {} : { prompt }),
+      input,
+      output: output.replace(/\n+$/, ""),
+      exitCode: /^ERROR:/m.test(output) ? 1 : 0,
+    });
+    if (step.wait) {
+      const { prompt, output } = answer(step.wait);
+      prompts.set(step.wait, prompt);
+      return [result(step.wait, undefined, "", output)];
+    }
+    if (step.type) {
+      const name = step.into ?? "psql";
+      return step.type.map((input, i) => {
+        const it = consoles.get(name) ?? fail(`No program called ${name} was opened`);
+        const before = prompts.get(name)!;
+        const lines = input.split("\n");
+        let printed = "";
+        for (const [l, line] of lines.entries()) {
+          writeFileSync(it.keys, `${line}\n`, { flag: "a" });
+          const last = l === lines.length - 1;
+          if (last && step.blocked && i === step.type!.length - 1) {
+            pause(1);
+            it.seen = readFileSync(it.path, "utf8").length;
+            return result(name, before, input, "");
+          }
+          const { prompt, output } = answer(name);
+          prompts.set(name, prompt);
+          // The terminal shows what was typed before it shows the answer.
+          printed += output.slice(output.indexOf("\n") + 1);
+        }
+        return result(name, before, input, printed);
+      });
+    }
+    return null;
+  };
   const serverStep = (step: Step): Demo["sessions"][string] | null => {
     if (step.start) {
       const { cmd, ready, name = "server" } = step.start;
@@ -315,14 +402,14 @@ const capture = (id: string) => {
     // Preparation, such as installing the project's packages. It is not shown in the lesson.
     if (name.startsWith("_")) {
       for (const step of steps) {
-        if (serverStep(step)) continue;
+        if (serverStep(step) ?? consoleStep(step)) continue;
         const r = spawnSync("bash", ["-c", step.cmd ?? ""], { cwd: demoDir, env, encoding: "utf8" });
         if (r.status) fail(`${name}: "${step.cmd}" failed:\n${r.stdout}${r.stderr}`);
       }
       continue;
     }
     sessions[name] = steps.flatMap((step): Demo["sessions"][string] => {
-      const served = serverStep(step);
+      const served = serverStep(step) ?? consoleStep(step);
       if (served) return served;
       if (step.cmd) {
         const r = spawnSync("bash", ["-c", `${step.cmd} 2>&1`], { cwd: demoDir, env, encoding: "utf8" });
@@ -369,6 +456,7 @@ const capture = (id: string) => {
     });
   }
   for (const name of servers.keys()) stopServer(name);
+  for (const { pid } of consoles.values()) spawnSync("kill", ["-TERM", String(-pid)]);
   rmSync(scratch, { recursive: true, force: true });
   const python = spawnSync(join(bin, "python"), ["--version"], { encoding: "utf8" }).stdout.trim();
   write(demoPath(id), { python, files: demoFiles(id), sessions } satisfies Demo);

@@ -1,14 +1,91 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "example.env": "ASSISTANT_API_KEY=not-a-real-key\n",
+    "fixed_schemas.py": "from pydantic import BaseModel, ConfigDict, Field\n\n\nclass NewPaper(BaseModel):\n    model_config = ConfigDict(str_strip_whitespace=True)\n\n    title: str = Field(min_length=1, max_length=200)\n    year: int = Field(ge=1900, le=2100)\n\n\nclass Paper(NewPaper):\n    id: int\n",
+    "later/test_spaces.py": "import pytest\n\n\n@pytest.mark.parametrize((\"title\", \"status\"), [(\"   \", 422), (\" Adam \", 409)])\ndef test_spaces_make_no_difference(client, title, status):\n    response = client.post(\"/papers\", json={\"title\": title, \"year\": 2014})\n\n    assert response.status_code == status\n",
+    "library.json": "[\n  { \"id\": 1, \"title\": \"Adam\", \"year\": 2014 },\n  { \"id\": 2, \"title\": \"BERT\", \"year\": 2018 }\n]\n",
+    "mistakes/test_brackets.py": "from research_assistant.main import app\nfrom research_assistant.services.library import Library\n\n\ndef test_an_empty_library(client, tmp_path):\n    file = tmp_path / \"empty.json\"\n    file.write_text(\"[]\")\n    app.dependency_overrides[Library] = lambda: Library(str(file))\n\n    assert client.get(\"/papers\").json() == []\n",
+    "mistakes/test_crash.py": "from fastapi.testclient import TestClient\n\nfrom research_assistant.dependencies import get_library\nfrom research_assistant.main import app\n\n\nclass BrokenLibrary:\n    def all(self):\n        raise ConnectionError(\"The library is not reachable\")\n\n\ndef test_a_crash_is_a_500(client):\n    app.dependency_overrides[get_library] = BrokenLibrary\n    client = TestClient(app)\n\n    assert client.get(\"/papers\").status_code == 500\n",
+    "mistakes/test_only_status.py": "def test_finds_a_paper(client):\n    response = client.get(\"/papers?title=Transformer\")\n\n    assert response.status_code == 200\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\", \"pydantic-settings>=2.14.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/dependencies.py": "from functools import lru_cache\nfrom typing import Annotated\n\nfrom fastapi import Depends\n\nfrom research_assistant.services.library import Library\nfrom research_assistant.settings import Settings\n\n\n@lru_cache\ndef get_settings() -> Settings:\n    return Settings()\n\n\n@lru_cache\ndef get_library() -> Library:\n    return Library(get_settings().library_file)\n\n\nSettingsDep = Annotated[Settings, Depends(get_settings)]\nLibraryDep = Annotated[Library, Depends(get_library)]\n",
+    "src/research_assistant/main.py": "from fastapi import FastAPI\n\nfrom research_assistant.routers import health, papers\n\napp = FastAPI(title=\"Research Assistant\")\napp.include_router(papers.router)\napp.include_router(health.router)\n",
+    "src/research_assistant/py.typed": "",
+    "src/research_assistant/routers/__init__.py": "",
+    "src/research_assistant/routers/health.py": "from fastapi import APIRouter\n\nrouter = APIRouter(tags=[\"health\"])\n\n\n@router.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}\n",
+    "src/research_assistant/routers/papers.py": "from fastapi import APIRouter, HTTPException\n\nfrom research_assistant.dependencies import LibraryDep, SettingsDep\nfrom research_assistant.schemas import NewPaper, Paper\nfrom research_assistant.services.library import DuplicatePaper\n\nrouter = APIRouter(prefix=\"/papers\", tags=[\"papers\"])\n\n\n@router.get(\"\", response_model=list[Paper])\ndef list_papers(library: LibraryDep, settings: SettingsDep):\n    return library.all()[: settings.page_size]\n\n\n@router.post(\"\", response_model=Paper, status_code=201)\ndef add_paper(new: NewPaper, library: LibraryDep):\n    try:\n        return library.add(new)\n    except DuplicatePaper as error:\n        raise HTTPException(status_code=409, detail=f\"{error} is already here\")\n",
+    "src/research_assistant/schemas.py": "from pydantic import BaseModel, Field\n\n\nclass NewPaper(BaseModel):\n    title: str = Field(min_length=1, max_length=200)\n    year: int = Field(ge=1900, le=2100)\n\n\nclass Paper(NewPaper):\n    id: int\n",
+    "src/research_assistant/services/__init__.py": "",
+    "src/research_assistant/services/library.py": "import json\nfrom pathlib import Path\n\nfrom research_assistant.schemas import NewPaper\n\n\nclass DuplicatePaper(Exception):\n    pass\n\n\nclass Library:\n    \"\"\"The rules for our papers. Knows nothing about HTTP.\"\"\"\n\n    def __init__(self, file: str):\n        self.papers: list[dict] = json.loads(Path(file).read_text(encoding=\"utf-8\"))\n\n    def all(self) -> list[dict]:\n        return self.papers\n\n    def add(self, new: NewPaper) -> dict:\n        if any(paper[\"title\"].lower() == new.title.lower() for paper in self.papers):\n            raise DuplicatePaper(new.title)\n        paper = {\"id\": len(self.papers) + 1, **new.model_dump()}\n        self.papers.append(paper)\n        return paper\n",
+    "src/research_assistant/settings.py": "from pydantic import SecretStr\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_prefix=\"ASSISTANT_\", env_file=\".env\")\n\n    library_file: str = \"library.json\"\n    page_size: int = 10\n    api_key: SecretStr\n",
+    "tests/conftest.py": "import pytest\nfrom fastapi.testclient import TestClient\n\nfrom research_assistant.dependencies import get_library, get_settings\nfrom research_assistant.main import app\nfrom research_assistant.services.library import Library\nfrom research_assistant.settings import Settings\n\n\n@pytest.fixture\ndef client(tmp_path):\n    file = tmp_path / \"library.json\"\n    file.write_text('[{\"id\": 1, \"title\": \"Adam\", \"year\": 2014}]')\n    library = Library(str(file))\n    settings = Settings(api_key=\"only-a-test\")\n\n    app.dependency_overrides[get_library] = lambda: library\n    app.dependency_overrides[get_settings] = lambda: settings\n    yield TestClient(app)\n    app.dependency_overrides.clear()\n",
+    "tests/test_papers.py": "import pytest\n\n\ndef test_lists_the_papers(client):\n    response = client.get(\"/papers\")\n\n    assert response.status_code == 200\n    assert response.json() == [{\"id\": 1, \"title\": \"Adam\", \"year\": 2014}]\n\n\ndef test_a_new_paper_is_in_the_list(client):\n    response = client.post(\"/papers\", json={\"title\": \"BERT\", \"year\": 2018})\n\n    assert response.status_code == 201\n    assert response.json() in client.get(\"/papers\").json()\n\n\ndef test_refuses_the_same_paper_twice(client):\n    response = client.post(\"/papers\", json={\"title\": \"adam\", \"year\": 2014})\n\n    assert response.status_code == 409\n\n\n@pytest.mark.parametrize(\n    \"wrong\",\n    [{}, {\"title\": \"\", \"year\": 2018}, {\"title\": \"BERT\", \"year\": \"soon\"}],\n)\ndef test_refuses_a_wrong_paper(client, wrong):\n    response = client.post(\"/papers\", json=wrong)\n\n    assert response.status_code == 422\n    assert len(client.get(\"/papers\").json()) == 1\n",
+    "tests/test_real_parts.py": "from fastapi.testclient import TestClient\n\nfrom research_assistant.main import app\n\n\ndef test_starts_with_the_real_library(monkeypatch):\n    monkeypatch.setenv(\"ASSISTANT_API_KEY\", \"only-a-test\")\n    client = TestClient(app)\n\n    assert client.get(\"/health\").json() == {\"status\": \"ok\"}\n    assert len(client.get(\"/papers\").json()) == 2\n"
   },
   "sessions": {
+    "add": [
+      {
+        "kind": "shell",
+        "input": "uv add --dev pytest 2>&1 | grep pytest",
+        "output": " + pytest==9.2.0\n",
+        "exitCode": 0
+      }
+    ],
     "run": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
-        "output": "",
+        "input": "uv run pytest",
+        "output": "============================= test session starts ==============================\nplatform linux -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0\nrootdir: /home/you/assistant\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: anyio-4.16.0\ncollected 7 items\n\ntests/test_papers.py ......                                              [ 85%]\ntests/test_real_parts.py .                                               [100%]\n\n============================== 7 passed in 0.22s ===============================\n",
+        "exitCode": 0
+      }
+    ],
+    "brackets": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest tests/test_brackets.py -q --tb=short",
+        "output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_an_empty_library _____________________________\ntests/test_brackets.py:10: in test_an_empty_library\n    assert client.get(\"/papers\").json() == []\nE   AssertionError: assert [{'title': 'A...014, 'id': 1}] == []\nE     \nE     Left contains one more item: {'title': 'Adam', 'year': 2014, 'id': 1}\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_brackets.py::test_an_empty_library - AssertionError: assert...\n1 failed in 0.08s\n",
+        "exitCode": 1
+      }
+    ],
+    "status": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest tests/test_only_status.py -q",
+        "output": ".                                                                        [100%]\n1 passed in 0.06s\n",
+        "exitCode": 0
+      }
+    ],
+    "crash": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest tests/test_crash.py -q --tb=line",
+        "output": "F                                                                        [100%]\n=================================== FAILURES ===================================\nE   ConnectionError: The library is not reachable\n/home/you/assistant/tests/test_crash.py:9: ConnectionError: The library is not reachable\n=========================== short test summary info ============================\nFAILED tests/test_crash.py::test_a_crash_is_a_500 - ConnectionError: The libr...\n1 failed in 0.05s\n",
+        "exitCode": 1
+      }
+    ],
+    "spaces": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest -q --tb=line",
+        "output": ".......FF                                                                [100%]\n=================================== FAILURES ===================================\nE   assert 201 == 422\n     +  where 201 = <Response [201 Created]>.status_code\n/home/you/assistant/tests/test_spaces.py:8: assert 201 == 422\nE   assert 201 == 409\n     +  where 201 = <Response [201 Created]>.status_code\n/home/you/assistant/tests/test_spaces.py:8: assert 201 == 409\n=========================== short test summary info ============================\nFAILED tests/test_spaces.py::test_spaces_make_no_difference[   -422] - assert...\nFAILED tests/test_spaces.py::test_spaces_make_no_difference[ Adam -409] - ass...\n2 failed, 7 passed in 0.24s\n",
+        "exitCode": 1
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest -q",
+        "output": ".........                                                                [100%]\n9 passed in 0.15s\n",
+        "exitCode": 0
+      }
+    ],
+    "verbose": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest -v | grep ::",
+        "output": "tests/test_papers.py::test_lists_the_papers PASSED                       [ 11%]\ntests/test_papers.py::test_a_new_paper_is_in_the_list PASSED             [ 22%]\ntests/test_papers.py::test_refuses_the_same_paper_twice PASSED           [ 33%]\ntests/test_papers.py::test_refuses_a_wrong_paper[wrong0] PASSED          [ 44%]\ntests/test_papers.py::test_refuses_a_wrong_paper[wrong1] PASSED          [ 55%]\ntests/test_papers.py::test_refuses_a_wrong_paper[wrong2] PASSED          [ 66%]\ntests/test_real_parts.py::test_starts_with_the_real_library PASSED       [ 77%]\ntests/test_spaces.py::test_spaces_make_no_difference[   -422] PASSED     [ 88%]\ntests/test_spaces.py::test_spaces_make_no_difference[ Adam -409] PASSED  [100%]\n",
         "exitCode": 0
       }
     ]

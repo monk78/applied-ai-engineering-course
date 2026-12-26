@@ -1,0 +1,184 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "compose.yaml": "services:\n  db:\n    image: postgres:19\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    volumes:\n      - papers:/var/lib/postgresql\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\nvolumes:\n  papers:\n",
+    "library.json": "[\"Adam\", \"BERT\"]\n",
+    "solution.yaml": "services:\n  db:\n    image: postgres:19\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    volumes:\n      - papers:/var/lib/postgresql\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\n  test-db:\n    image: postgres:19\n    ports:\n      - \"5433:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\nvolumes:\n  papers:\n",
+    "two_people.py": "import json\nfrom pathlib import Path\n\nlibrary = Path(\"library.json\")\n\nanna = json.loads(library.read_text())\nben = json.loads(library.read_text())\n\nanna.append(\"LoRA\")\nlibrary.write_text(json.dumps(anna))\n\nben.append(\"RAG\")\nlibrary.write_text(json.dumps(ben))\n\nprint(library.read_text())\n"
+  },
+  "sessions": {
+    "file": [
+      {
+        "kind": "shell",
+        "input": "cat library.json",
+        "output": "[\"Adam\", \"BERT\"]\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "python3 two_people.py",
+        "output": "[\"Adam\", \"BERT\", \"RAG\"]\n",
+        "exitCode": 0
+      }
+    ],
+    "up": [
+      {
+        "kind": "shell",
+        "input": "docker compose up -d --wait",
+        "output": " Network assistant_default Creating \n Volume assistant_papers Creating \n Volume assistant_papers Created \n Network assistant_default Created \n Container assistant-db-1 Creating \n Container assistant-db-1 Created \n Container assistant-db-1 Starting \n Container assistant-db-1 Started \n Container assistant-db-1 Waiting \n Container assistant-db-1 Healthy \n",
+        "exitCode": 0
+      }
+    ],
+    "psql": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec db psql -U assistant",
+        "output": "psql (19.0 (Debian 19.0-2.pgdg13+1))\nType \"help\" for help.\n\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "CREATE TABLE papers (title text, year integer);",
+        "output": "CREATE TABLE",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "INSERT INTO papers VALUES ('Adam', 2014), ('BERT', 2018);",
+        "output": "INSERT 0 2",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM papers;",
+        "output": " title | year \n-------+------\n Adam  | 2014\n BERT  | 2018\n(2 rows)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "INSERT INTO papers VALUES ('LoRA', 'soon');",
+        "output": "ERROR:  invalid input syntax for type integer: \"soon\"\nLINE 1: INSERT INTO papers VALUES ('LoRA', 'soon');\n                                           ^",
+        "exitCode": 1
+      }
+    ],
+    "anna": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "INSERT INTO papers VALUES ('LoRA', 2021);",
+        "output": "INSERT 0 1",
+        "exitCode": 0
+      }
+    ],
+    "ben": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "INSERT INTO papers VALUES ('RAG', 2020);",
+        "output": "INSERT 0 1",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM papers;",
+        "output": " title | year \n-------+------\n Adam  | 2014\n BERT  | 2018\n LoRA  | 2021\n RAG   | 2020\n(4 rows)",
+        "exitCode": 0
+      }
+    ],
+    "crash": [
+      {
+        "kind": "shell",
+        "input": "docker compose kill",
+        "output": " Container assistant-db-1 Killing \n Container assistant-db-1 Killed \n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose up -d --wait",
+        "output": " Container assistant-db-1 Starting \n Container assistant-db-1 Started \n Container assistant-db-1 Waiting \n Container assistant-db-1 Healthy \n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose exec db psql -U assistant -c 'SELECT count(*) FROM papers;'",
+        "output": " count \n-------\n     4\n(1 row)\n\n",
+        "exitCode": 0
+      }
+    ],
+    "semicolon": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title FROM papers",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant-# ",
+        "input": ";",
+        "output": " title \n-------\n Adam\n BERT\n LoRA\n RAG\n(4 rows)",
+        "exitCode": 0
+      }
+    ],
+    "port": [
+      {
+        "kind": "shell",
+        "input": "docker run --rm -p 5432:5432 postgres:19 2>&1 | grep -o 'Bind.*'",
+        "output": "Bind for 0.0.0.0:5432 failed: port is already allocated\n",
+        "exitCode": 0
+      }
+    ],
+    "gone": [
+      {
+        "kind": "shell",
+        "input": "docker exec test psql -U postgres -c 'SELECT count(*) FROM papers;'",
+        "output": " count \n-------\n     1\n(1 row)\n\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker rm -f test",
+        "output": "test\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker run -d --name test -e POSTGRES_PASSWORD=x postgres:19",
+        "output": "fcb144879138014da2ec8f4b60ba8d49b8bc128a2e035bc28f2fa979f3fea42e\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "sleep 6",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker exec test psql -U postgres -c 'SELECT count(*) FROM papers;'",
+        "output": "ERROR:  relation \"papers\" does not exist\nLINE 1: SELECT count(*) FROM papers;\n                             ^\n",
+        "exitCode": 1
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "docker compose up -d --wait",
+        "output": " Container assistant-db-1 Running \n Container assistant-test-db-1 Creating \n Container assistant-test-db-1 Created \n Container assistant-test-db-1 Starting \n Container assistant-test-db-1 Started \n Container assistant-test-db-1 Waiting \n Container assistant-db-1 Waiting \n Container assistant-db-1 Healthy \n Container assistant-test-db-1 Healthy \n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose exec test-db psql -U assistant -c 'SELECT count(*) FROM papers;'",
+        "output": "ERROR:  relation \"papers\" does not exist\nLINE 1: SELECT count(*) FROM papers;\n                             ^\n",
+        "exitCode": 1
+      }
+    ]
+  }
+}

@@ -1,7 +1,62 @@
 {
+  "_sync": [
+    {
+      "cmd": "uv sync -q && cp example.env .env"
+    }
+  ],
+  "add": [
+    {
+      "cmd": "uv add --dev pytest 2>&1 | grep pytest"
+    }
+  ],
   "run": [
     {
-      "cmd": "python3 main.py"
+      "cmd": "uv run pytest"
+    }
+  ],
+  "_m": [
+    {
+      "cmd": "cp mistakes/*.py tests/"
+    }
+  ],
+  "brackets": [
+    {
+      "cmd": "uv run pytest tests/test_brackets.py -q --tb=short"
+    }
+  ],
+  "status": [
+    {
+      "cmd": "uv run pytest tests/test_only_status.py -q"
+    }
+  ],
+  "crash": [
+    {
+      "cmd": "uv run pytest tests/test_crash.py -q --tb=line"
+    }
+  ],
+  "_l": [
+    {
+      "cmd": "rm tests/test_brackets.py tests/test_only_status.py tests/test_crash.py && cp later/test_spaces.py tests/"
+    }
+  ],
+  "spaces": [
+    {
+      "cmd": "uv run pytest -q --tb=line"
+    }
+  ],
+  "_f": [
+    {
+      "cmd": "cp fixed_schemas.py src/research_assistant/schemas.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run pytest -q"
+    }
+  ],
+  "verbose": [
+    {
+      "cmd": "uv run pytest -v | grep ::"
     }
   ]
 }

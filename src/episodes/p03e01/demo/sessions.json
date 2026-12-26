@@ -1,0 +1,134 @@
+{
+  "file": [
+    {
+      "cmd": "cat library.json"
+    },
+    {
+      "cmd": "python3 two_people.py"
+    }
+  ],
+  "up": [
+    {
+      "cmd": "docker compose up -d --wait"
+    }
+  ],
+  "psql": [
+    {
+      "open": {
+        "cmd": "docker compose exec db psql -U assistant"
+      }
+    },
+    {
+      "type": [
+        "CREATE TABLE papers (title text, year integer);",
+        "INSERT INTO papers VALUES ('Adam', 2014), ('BERT', 2018);",
+        "SELECT * FROM papers;",
+        "INSERT INTO papers VALUES ('LoRA', 'soon');"
+      ]
+    }
+  ],
+  "_two": [
+    {
+      "open": {
+        "cmd": "docker compose exec db psql -U assistant",
+        "name": "anna"
+      }
+    },
+    {
+      "open": {
+        "cmd": "docker compose exec db psql -U assistant",
+        "name": "ben"
+      }
+    }
+  ],
+  "anna": [
+    {
+      "type": [
+        "INSERT INTO papers VALUES ('LoRA', 2021);"
+      ],
+      "into": "anna"
+    }
+  ],
+  "ben": [
+    {
+      "type": [
+        "INSERT INTO papers VALUES ('RAG', 2020);",
+        "SELECT * FROM papers;"
+      ],
+      "into": "ben"
+    }
+  ],
+  "crash": [
+    {
+      "cmd": "docker compose kill"
+    },
+    {
+      "cmd": "docker compose up -d --wait"
+    },
+    {
+      "cmd": "docker compose exec db psql -U assistant -c 'SELECT count(*) FROM papers;'"
+    }
+  ],
+  "_again": [
+    {
+      "open": {
+        "cmd": "docker compose exec db psql -U assistant",
+        "name": "again"
+      }
+    }
+  ],
+  "semicolon": [
+    {
+      "type": [
+        "SELECT title FROM papers",
+        ";"
+      ],
+      "into": "again"
+    }
+  ],
+  "port": [
+    {
+      "cmd": "docker run --rm -p 5432:5432 postgres:19 2>&1 | grep -o 'Bind.*'"
+    }
+  ],
+  "_nv": [
+    {
+      "cmd": "docker run -d --name test -e POSTGRES_PASSWORD=x postgres:19; sleep 6; docker exec test psql -U postgres -c 'CREATE TABLE papers (title text)' -c \"INSERT INTO papers VALUES ('Adam')\""
+    }
+  ],
+  "gone": [
+    {
+      "cmd": "docker exec test psql -U postgres -c 'SELECT count(*) FROM papers;'"
+    },
+    {
+      "cmd": "docker rm -f test"
+    },
+    {
+      "cmd": "docker run -d --name test -e POSTGRES_PASSWORD=x postgres:19"
+    },
+    {
+      "cmd": "sleep 6"
+    },
+    {
+      "cmd": "docker exec test psql -U postgres -c 'SELECT count(*) FROM papers;'"
+    }
+  ],
+  "_nv2": [
+    {
+      "cmd": "docker rm -f -v test; cp solution.yaml compose.yaml"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "docker compose up -d --wait"
+    },
+    {
+      "cmd": "docker compose exec test-db psql -U assistant -c 'SELECT count(*) FROM papers;'"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:19
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: assistant
+      POSTGRES_PASSWORD: only-for-development
+    volumes:
+      - papers:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U assistant
+      interval: 2s
+
+  test-db:
+    image: postgres:19
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: assistant
+      POSTGRES_PASSWORD: only-for-development
+    healthcheck:
+      test: pg_isready -U assistant
+      interval: 2s
+
+volumes:
+  papers:

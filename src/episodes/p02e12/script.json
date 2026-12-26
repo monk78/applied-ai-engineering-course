@@ -7,118 +7,274 @@
       "heading": "Testing an API",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "intro-one",
+          "text": "Every time we changed our API, we started the server, and typed a few requests by hand. That's a test. A slow one, and we forget half of it."
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today we write seven of those requests down. Then one command checks them all, in a fifth of a second, and without a server. And of course, we'll find a bug."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-client",
+          "text": "You know {pytest|pie-test} already: arrange, act, assert. The first new word is test client. It looks like a real client, with get and post. But it gives the request directly to your app. No server, no port, no network."
+        },
+        {
+          "id": "c-override",
+          "text": "The second is a dependency override. Our endpoints ask for the library with depends. In a test, we say: when somebody asks for the library, give them this one instead."
+        },
+        {
+          "id": "c-integration",
+          "text": "And a test that checks several real parts together is called an integration test. A unit test checks a brick. An integration test checks the wall."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "What nobody tries by hand",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-hand",
+          "text": "By hand, we try what should work. We add a paper, and see a {201.|two oh one.} Good."
+        },
+        {
+          "id": "w-rest",
+          "text": "But who tries the same paper twice? Or a year that isn't a number? And who tries it again after every change? A customer will, sooner or later."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "A flight simulator",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-sim",
+          "text": "Think of a flight simulator. The cockpit is real. All the buttons are real, and they do the same as in a real plane."
+        },
+        {
+          "id": "a-outside",
+          "text": "But outside, there is no sky. The weather comes from a computer. So you can practise a storm, every Monday at nine."
+        },
+        {
+          "id": "a-map",
+          "text": "Our app is the cockpit. The library and the settings are the weather. And we decide what it's like today."
         }
       ]
     },
     {
-      "id": "architecture",
+      "id": "flow",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "What the test replaces",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "f-real",
+          "text": "In real life, a request comes over the network, to {Uvicorn,|you-vee-corn,} and then to our app. The app asks for the library and the settings, and gets the real ones."
+        },
+        {
+          "id": "f-client",
+          "text": "In a test, the test client takes the place of the network and the server. Everything inside of the app stays the same: the routes, the checks, the status codes."
+        },
+        {
+          "id": "f-override",
+          "text": "And the overrides replace what is behind it. A small library in an empty folder. A key that isn't a key."
+        },
+        {
+          "id": "f-clear",
+          "text": "Afterwards, the overrides are removed, so the next test starts clean."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "lines",
       "section": "code",
-      "heading": "TODO",
+      "heading": "One fixture for all tests",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "l-conftest",
+          "text": "This file is called conf test, and the name matters. Every fixture in it is available to all your tests, without an import."
+        },
+        {
+          "id": "l-file",
+          "text": "First we arrange. {tmp_path|Temp path} is an empty folder, new for every test. We put a library with one paper in it, and make settings with a test key."
+        },
+        {
+          "id": "l-overrides",
+          "text": "Then the two overrides. On the left is the function that our endpoints depend on. On the right, what they get instead."
+        },
+        {
+          "id": "l-yield",
+          "text": "Yield hands the client to the test, and waits. When the test is over, line twenty takes the overrides away."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "compare",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "The tests",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "p-list",
+          "text": "Now the tests are short. The first one asks for the papers. It checks the status, and also what is inside."
+        },
+        {
+          "id": "p-add",
+          "text": "The second one adds a paper. And it doesn't just believe the answer. It asks again, and looks if the paper is really in the list."
+        },
+        {
+          "id": "p-twice",
+          "text": "The third one adds a paper that is already there, with a small a. That must be a {409.|four oh nine.}"
+        },
+        {
+          "id": "p-wrong",
+          "text": "And the last one runs three times. An empty body, an empty title, and a year that says: soon. All of them must be refused, and nothing may be saved."
+        }
+      ]
+    },
+    {
+      "id": "real",
+      "section": "line-by-line",
+      "heading": "Once with the real parts",
+      "beats": [
+        {
+          "id": "r-why",
+          "text": "But if we replace everything, do the real parts fit together? For that, we have one more test, without overrides."
+        },
+        {
+          "id": "r-test",
+          "text": "It only sets the key, and then uses the real settings, and the real library file with two papers. One such test is often enough. It tells you if the program starts at all."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Run them",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-add",
+          "text": "We add {pytest|pie-test} as a development dependency. It's for us, not for the customer."
+        },
+        {
+          "id": "t-run",
+          "text": "Seven tests, all green, in two tenths of a second. So you can run them after every change, and you will."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-key",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: the wrong name",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "m1-code",
+          "text": "The first mistake is silent. We want an empty library, and override the class. But our endpoints don't depend on the class. They depend on the function, get library."
+        },
+        {
+          "id": "m1-error",
+          "text": "FastAPI doesn't complain. It simply never uses the override, and the test sees the other library. Always override exactly what is inside of depends."
+        }
+      ]
+    },
+    {
+      "id": "mistake-status",
+      "section": "mistakes",
+      "heading": "Mistake 2: only the status",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "The second: this test searches for a paper called transformer. The status is {200,|two hundred,} and the test is green."
+        },
+        {
+          "id": "m2-error",
+          "text": "But we never built a search. The API ignores the parameter, and sends all the papers. So look at the content, not only at the number."
+        }
+      ]
+    },
+    {
+      "id": "mistake-crash",
+      "section": "mistakes",
+      "heading": "Mistake 3: waiting for a 500",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And the third: we want to know what happens if the library is broken. We expect a {500.|five hundred.}"
+        },
+        {
+          "id": "m3-error",
+          "text": "But the test client hands the crash directly to the test. Usually, that's what you want, because you see the reason. If you really want the {500,|five hundred,} switch it off with raise server exceptions."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-start",
+          "text": "Your turn. There is a bug in our API. We refuse an empty title, and we refuse the same title twice."
+        },
+        {
+          "id": "e-second",
+          "text": "But what about a title that is only spaces? And what about Adam, with a space in front? Write a test for both."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here. First see it fail, and then repair it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "One test, two cases. Only spaces should be a {422,|four twenty-two,} and Adam with spaces a {409.|four oh nine.}"
+        },
+        {
+          "id": "z-fail",
+          "text": "Both fail. Our API accepted them, with a {201.|two oh one.} No customer would ever tell you that so politely."
+        },
+        {
+          "id": "z-fix",
+          "text": "The repair is one line in our Pydantic model. It removes the spaces around every text, before anything is checked. Nine tests, all green."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What to remember",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "sum-1",
+          "text": "Let's collect it. The test client talks to your app without a server."
+        },
+        {
+          "id": "sum-2",
+          "text": "Dependency overrides replace the library, the settings, and later the database and the language model."
+        },
+        {
+          "id": "sum-3",
+          "text": "Check the content, not only the status."
+        },
+        {
+          "id": "sum-4",
+          "text": "And try what your customers will try: empty, twice, and wrong."
+        },
+        {
+          "id": "sum-next",
+          "text": "That was the last episode about FastAPI. Our papers still live in a file, and that won't work much longer. In the next phase, they move into a real database."
         }
       ]
     }

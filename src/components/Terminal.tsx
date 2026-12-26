@@ -83,13 +83,15 @@ export const Terminal = ({
     }
     if (!done || !run.output) return;
     const printed = run.output.replace(/\n$/, "").split("\n");
+    // The database names the line with the error. For other programs, it's the last one.
+    const marked = run.kind === "repl" && printed.some((text) => text.startsWith("ERROR:"));
     const lines = printed.flatMap((text, n) => wrap(text, columns).map((part) => ({ text: part, n })));
     lines.forEach(({ text, n }, l) =>
       rows.push({
         key: `${i}-out-${l}`,
         text,
         caret: false,
-        error: run.exitCode !== 0 && n === printed.length - 1,
+        error: run.exitCode !== 0 && (marked ? text.startsWith("ERROR:") : n === printed.length - 1),
         opacity: ramp(frame, (outputAt ?? typedBy({ run, typeAt })) + l, 5),
       }),
     );

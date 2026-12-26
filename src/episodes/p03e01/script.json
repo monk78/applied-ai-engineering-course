@@ -1,0 +1,274 @@
+{
+  "id": "p03e01",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Why databases exist",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Two colleagues use our assistant at the same moment. Anna adds a paper. Ben adds one, too. And afterwards, Anna's paper is gone. No error, no message."
+        },
+        {
+          "id": "intro-goal",
+          "text": "That happens because our library is a file. In this phase, we replace it with a real database. And today, you'll start one on your own computer, and see what it does better."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four new words",
+      "beats": [
+        {
+          "id": "c-database",
+          "text": "A database is a program with one job: it keeps data, safely, for many people at once. Our app doesn't touch the files any more. It asks the database."
+        },
+        {
+          "id": "c-postgres",
+          "text": "{PostgreSQL|post-gress Q L} is one of the best known, and it's free. The data lives in tables: columns with a name and a type, and rows, one for every paper."
+        },
+        {
+          "id": "c-container",
+          "text": "To start it, we use Docker. An image is a finished package: a program with everything that it needs. A container is such an image, while it's running. So you install nothing, and you can throw it away."
+        },
+        {
+          "id": "c-psql",
+          "text": "And psql is a small program to talk to the database by hand."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "The lost paper",
+      "beats": [
+        {
+          "id": "w-code",
+          "text": "Let's look at Anna and Ben again. Both read the same file. Anna adds {LoRA,|Lora,} and saves. Ben adds RAG to his copy, and saves as well."
+        },
+        {
+          "id": "w-run",
+          "text": "And here is the result. Ben's file replaced Anna's file. Nobody did anything wrong. A file just doesn't know that there are two people."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The bank clerk",
+      "beats": [
+        {
+          "id": "a-open",
+          "text": "A file is like a safe that is always open, in a busy hall. Everybody walks in, takes the money book, and writes in it. That works, as long as you're alone."
+        },
+        {
+          "id": "a-clerk",
+          "text": "A database is a bank clerk. Nobody else touches the book. You go to the counter, and say what you want."
+        },
+        {
+          "id": "a-rules",
+          "text": "The clerk serves many people, checks every order, refuses nonsense, and has written it down before saying: done."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "Who talks to whom",
+      "beats": [
+        {
+          "id": "f-app",
+          "text": "The database is a server, like our API. It waits on a port, usually {5432.|fifty-four thirty-two.} Later, our app will connect to it. Today, we do it with psql."
+        },
+        {
+          "id": "f-container",
+          "text": "It runs in a container, separate from your computer. So we open one door: port {5432|fifty-four thirty-two} outside leads to port {5432|fifty-four thirty-two} inside."
+        },
+        {
+          "id": "f-volume",
+          "text": "And one more thing. What is written inside of a container disappears with it. So the data goes into a volume. That's a place outside, which stays."
+        }
+      ]
+    },
+    {
+      "id": "compose",
+      "section": "code",
+      "heading": "One file to start it",
+      "beats": [
+        {
+          "id": "l-image",
+          "text": "This is a Docker Compose file. It describes what should run. One service, called db. Line three is the image: {PostgreSQL,|post-gress Q L,} version nineteen."
+        },
+        {
+          "id": "l-ports",
+          "text": "Line five is the door. First the port on your computer, then the one in the container."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What it keeps, and what it checks",
+      "beats": [
+        {
+          "id": "l-env",
+          "text": "Then the name of the user, and a password. This one is only for your own computer. A real one never goes into a file like this."
+        },
+        {
+          "id": "l-volume",
+          "text": "Line ten connects the volume called papers to the folder where {PostgreSQL|post-gress Q L} keeps its data."
+        },
+        {
+          "id": "l-health",
+          "text": "And the health check asks every two seconds: are you ready? So we never talk to a database that is still waking up."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Start it, and say hello",
+      "beats": [
+        {
+          "id": "t-up",
+          "text": "One command starts it. Dash d means in the background, and wait means: come back when it's healthy."
+        },
+        {
+          "id": "t-table",
+          "text": "Then we open psql, inside of the container. We create a table for our papers. Don't worry about the language, that's the next episode."
+        },
+        {
+          "id": "t-insert",
+          "text": "We put in two papers, and ask for all of them. And here they are, as a table."
+        },
+        {
+          "id": "t-rule",
+          "text": "Now something wrong: a year that is a word. The database refuses. In our file, that would simply have been saved."
+        }
+      ]
+    },
+    {
+      "id": "two",
+      "section": "terminal",
+      "heading": "Anna and Ben, again",
+      "beats": [
+        {
+          "id": "b-both",
+          "text": "And now our two colleagues, each with their own connection. Anna adds {LoRA.|Lora.} Ben adds RAG. Then Ben looks. All four papers are there."
+        },
+        {
+          "id": "b-crash",
+          "text": "What about a crash? We kill the database, without any warning. We start it again, and count. Four. When {PostgreSQL|post-gress Q L} says that something is saved, it really is."
+        }
+      ]
+    },
+    {
+      "id": "mistake-volume",
+      "section": "mistakes",
+      "heading": "Mistake 1: no volume",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "The first mistake: a container without a volume. Here is one with a paper in it. We remove the container, and start a new one."
+        },
+        {
+          "id": "m1-error",
+          "text": "The table is gone, and the paper, too. For a test, that's perfect. For everything else, check that you have a volume before you put something in."
+        }
+      ]
+    },
+    {
+      "id": "mistake-semicolon",
+      "section": "mistakes",
+      "heading": "Mistake 2: nothing happens",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "The second one happens to everybody. You type a command, press Enter, and nothing happens. No error, no answer."
+        },
+        {
+          "id": "m2-error",
+          "text": "Look at the prompt. The equals sign has become a dash. So psql is waiting for the rest. Every command ends with a semicolon. Type one, and here is your answer."
+        }
+      ]
+    },
+    {
+      "id": "mistake-port",
+      "section": "mistakes",
+      "heading": "Mistake 3: the port is taken",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And the third: a second database wants the same port. Port is already allocated, it says. Often, that's an old one you forgot about, from another project."
+        },
+        {
+          "id": "m3-error",
+          "text": "Stop the old one, or choose another port. Only the first number changes, because inside of its container, every database has its own {5432.|fifty-four thirty-two.}"
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. We want a second database, only for tests. It should run at the same time."
+        },
+        {
+          "id": "e-second",
+          "text": "Give it its own name and its own port. And think about it: does this one need a volume?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here. Then start both, and check that the new one is empty."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one way. The second service is called test db, and its door is port {5433.|fifty-four thirty-three.} There is no volume, because after the tests, we want to forget everything."
+        },
+        {
+          "id": "z-run",
+          "text": "Both are healthy. We ask the new one for our papers, and it has never heard of them. Exactly right."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's collect it. A file is fine for one person. A database is for many at once."
+        },
+        {
+          "id": "sum-2",
+          "text": "It checks types, and what it has confirmed survives a crash."
+        },
+        {
+          "id": "sum-3",
+          "text": "An image is the package, a container is the running program, and a volume keeps the data."
+        },
+        {
+          "id": "sum-4",
+          "text": "And if psql is silent, look for the semicolon."
+        },
+        {
+          "id": "sum-next",
+          "text": "You've seen a few commands already. In the next episode, we learn the language behind them: SQL, from the very beginning."
+        }
+      ]
+    }
+  ]
+}
