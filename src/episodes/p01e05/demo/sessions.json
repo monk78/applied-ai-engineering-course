@@ -1,0 +1,30 @@
+{
+  "comprehensions": [
+    {
+      "repl": [
+        "titles = [\"Adam\", \"BERT\", \"Attention Is All You Need\"]",
+        "[len(title) for title in titles]",
+        "[title for title in titles if len(title) > 4]",
+        "{title: len(title) for title in titles}",
+        "sum(len(title) for title in titles)"
+      ]
+    }
+  ],
+  "iterator": [
+    {
+      "repl": [
+        "years = [2014, 2017]",
+        "position = iter(years)",
+        "next(position)",
+        "next(position)",
+        "next(position)"
+      ]
+    }
+  ],
+  "lazy": [{ "cmd": "python3 lazy.py" }],
+  "run": [{ "cmd": "python3 stream.py" }],
+  "used-up": [{ "cmd": "python3 used_up.py" }],
+  "not-a-list": [{ "cmd": "python3 not_a_list.py" }],
+  "skipping": [{ "cmd": "python3 skipping.py" }],
+  "solution": [{ "cmd": "python3 long_papers.py" }]
+}

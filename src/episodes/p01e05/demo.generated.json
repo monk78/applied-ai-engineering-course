@@ -1,0 +1,125 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "lazy.py": "def numbers():\n    print(\"start\")\n    yield 1\n    print(\"resume\")\n    yield 2\n\n\nstream = numbers()\nprint(\"Nothing has run yet\")\nfor number in stream:\n    print(number)\n",
+    "long_papers.py": "def long_titles(papers, limit):\n    for paper in papers:\n        if paper[\"pages\"] > limit:\n            yield paper[\"title\"]\n\n\npapers = [\n    {\"title\": \"Adam\", \"pages\": 15},\n    {\"title\": \"Deep Residual Learning\", \"pages\": 12},\n]\ntitles = [p[\"title\"] for p in papers if p[\"pages\"] > 12]\nprint(titles)\nprint(list(long_titles(papers, 12)))\n",
+    "not_a_list.py": "titles = [\"Adam\", \"BERT\"]\nlengths = (len(title) for title in titles)\nprint(lengths)\n",
+    "skipping.py": "years = [2012, 2013, 2017]\nfor year in years:\n    if year < 2015:\n        years.remove(year)\nprint(years)\n",
+    "stream.py": "def pieces(text, size):\n    \"\"\"Yield a text in pieces of a few words.\"\"\"\n    words = text.split()\n    for start in range(0, len(words), size):\n        yield \" \".join(words[start:start + size])\n\n\ntext = \"A Transformer reads every word at once, using attention\"\nfor piece in pieces(text, 4):\n    print(piece)\n",
+    "used_up.py": "years = (year for year in [2014, 2017])\n\nprint(list(years))\nprint(list(years))\n"
+  },
+  "sessions": {
+    "comprehensions": [
+      {
+        "kind": "repl",
+        "input": "titles = [\"Adam\", \"BERT\", \"Attention Is All You Need\"]",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "[len(title) for title in titles]",
+        "output": "[4, 4, 25]",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "[title for title in titles if len(title) > 4]",
+        "output": "['Attention Is All You Need']",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "{title: len(title) for title in titles}",
+        "output": "{'Adam': 4, 'BERT': 4, 'Attention Is All You Need': 25}",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "sum(len(title) for title in titles)",
+        "output": "33",
+        "exitCode": 0
+      }
+    ],
+    "iterator": [
+      {
+        "kind": "repl",
+        "input": "years = [2014, 2017]",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "position = iter(years)",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "next(position)",
+        "output": "2014",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "next(position)",
+        "output": "2017",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "next(position)",
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    next(position)\n    ~~~~^^^^^^^^^^\nStopIteration",
+        "exitCode": 0
+      }
+    ],
+    "lazy": [
+      {
+        "kind": "shell",
+        "input": "python3 lazy.py",
+        "output": "Nothing has run yet\nstart\n1\nresume\n2\n",
+        "exitCode": 0
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "python3 stream.py",
+        "output": "A Transformer reads every\nword at once, using\nattention\n",
+        "exitCode": 0
+      }
+    ],
+    "used-up": [
+      {
+        "kind": "shell",
+        "input": "python3 used_up.py",
+        "output": "[2014, 2017]\n[]\n",
+        "exitCode": 0
+      }
+    ],
+    "not-a-list": [
+      {
+        "kind": "shell",
+        "input": "python3 not_a_list.py",
+        "output": "<generator object <genexpr> at 0x7faa90c38e40>\n",
+        "exitCode": 0
+      }
+    ],
+    "skipping": [
+      {
+        "kind": "shell",
+        "input": "python3 skipping.py",
+        "output": "[2013, 2017]\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "python3 long_papers.py",
+        "output": "['Adam']\n['Adam']\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

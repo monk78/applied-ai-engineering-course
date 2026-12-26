@@ -1,0 +1,322 @@
+{
+  "id": "p01e05",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Comprehensions, iterators and generators",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "You can already loop over a list, and build a new one. You will do that so often that Python has a shorter way to write it."
+        },
+        {
+          "id": "intro-goal",
+          "text": "In this episode, you will transform a list in a single line. Then we look inside the for loop itself, and use what we find to handle text that is too long to hold in memory all at once."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three connected ideas",
+      "beats": [
+        {
+          "id": "c-comp",
+          "text": "Three ideas belong together. A comprehension builds a new collection from an old one, in one line."
+        },
+        {
+          "id": "c-iter",
+          "text": "An iterator hands out values one at a time, and remembers where it is. Every for loop uses one, even if you never see it."
+        },
+        {
+          "id": "c-gen",
+          "text": "And a generator is a function that produces values one at a time. It doesn't build the whole result first. It makes the next value when somebody asks for it."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Two problems",
+      "beats": [
+        {
+          "id": "w-long",
+          "text": "The first problem is noise. To collect the titles of recent papers, we wrote four lines. An empty list, a loop, a condition, and an append. The idea itself is only one sentence."
+        },
+        {
+          "id": "w-short",
+          "text": "A comprehension reads almost like that sentence. Give me the title of each paper, if the paper is recent."
+        },
+        {
+          "id": "w-memory",
+          "text": "The second problem is memory. A list needs all of its values at the same time. For three papers, nobody cares. But a list of ten million numbers takes hundreds of megabytes."
+        },
+        {
+          "id": "w-stream",
+          "text": "A generator holds only one value at a time. This is also how a chat assistant shows its answer word by word. It doesn't wait for the end. We will build exactly that later in the course."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Bottles and a tap",
+      "beats": [
+        {
+          "id": "a-list",
+          "text": "Think of water. A list is a crate of bottles. Everything is filled in advance, you can count the bottles, and take any one of them. But you have to carry the whole crate."
+        },
+        {
+          "id": "a-gen",
+          "text": "A generator is a tap. Nothing flows until you open it, and you get as much as you ask for. You never carry more than the glass in your hand."
+        },
+        {
+          "id": "a-limit",
+          "text": "Here the picture stops. You can open a tap again tomorrow. A generator runs once. When it has reached its end, it stays empty, and you have to create a new one."
+        }
+      ]
+    },
+    {
+      "id": "anatomy",
+      "section": "architecture",
+      "heading": "How to read a comprehension",
+      "beats": [
+        {
+          "id": "an-for",
+          "text": "Let's take one apart. Start reading in the middle. For paper in papers is the loop you know."
+        },
+        {
+          "id": "an-if",
+          "text": "At the end comes the condition. Papers that don't pass are left out. This part is optional."
+        },
+        {
+          "id": "an-value",
+          "text": "And at the front stands the value that goes into the new list. So: loop, filter, and then collect. The square brackets say that the result is a list."
+        }
+      ]
+    },
+    {
+      "id": "comprehensions",
+      "section": "code",
+      "heading": "Comprehensions in the REPL",
+      "beats": [
+        {
+          "id": "r-map",
+          "text": "Here are three titles. This comprehension takes the length of each one. Three titles go in, three numbers come out."
+        },
+        {
+          "id": "r-filter",
+          "text": "With a condition, we keep only the titles that are longer than four characters. One is left."
+        },
+        {
+          "id": "r-dict",
+          "text": "Curly braces with a colon build a dictionary instead. Now every title is connected to its length."
+        },
+        {
+          "id": "r-sum",
+          "text": "And without any brackets of its own, inside a function call, it is called a generator expression. Sum adds up the lengths as they arrive. No list is ever built."
+        }
+      ]
+    },
+    {
+      "id": "iterator",
+      "section": "code",
+      "heading": "What a for loop does",
+      "beats": [
+        {
+          "id": "i-iter",
+          "text": "Now let's do by hand what a for loop does for you. {Iter|Itter} takes a list, and gives back an iterator. Think of it as a bookmark."
+        },
+        {
+          "id": "i-next",
+          "text": "Next asks for one value, and moves the bookmark. The first call gives {2014,|twenty fourteen,} and the second gives {2017.|twenty seventeen.}"
+        },
+        {
+          "id": "i-stop",
+          "text": "There is no third value, so Python raises StopIteration. That is not a failure. It is the signal that tells a for loop to end. The loop catches it quietly, so you never see it."
+        }
+      ]
+    },
+    {
+      "id": "lazy",
+      "section": "code",
+      "heading": "A function that pauses",
+      "beats": [
+        {
+          "id": "g-yield",
+          "text": "Now, a generator. It looks like a normal function, but it uses the word yield instead of return. Return ends a function. Yield hands out a value, and pauses it."
+        },
+        {
+          "id": "g-call",
+          "text": "Look at the output. We call numbers in line eight, but the word start does not appear. Calling a generator runs nothing. It only prepares it."
+        },
+        {
+          "id": "g-run",
+          "text": "The for loop asks for the first value. Now the body runs up to the first yield, and stops there. After we print one, the loop asks again, and the function resumes right where it paused."
+        }
+      ]
+    },
+    {
+      "id": "stream",
+      "section": "code",
+      "heading": "Streaming a text",
+      "beats": [
+        {
+          "id": "code-gen",
+          "text": "Let's build something useful. Language models read text in pieces, so our assistant will have to cut papers up. This generator takes a text, and a number of words per piece."
+        },
+        {
+          "id": "code-use",
+          "text": "Then we loop over it, exactly as if it were a list."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l3",
+          "text": "Line three splits the text at its spaces. The result is a list of words. So this text is still in memory. In episode eight, we will read from a file, and stream for real."
+        },
+        {
+          "id": "l4",
+          "text": "Range, in line four, produces numbers. It starts at zero, stops before the number of words, and moves in steps of size. With nine words and a size of four, that is zero, four and eight."
+        },
+        {
+          "id": "l5",
+          "text": "Line five takes a slice of that many words. Join is a string method. It glues the words together, with a space between them. Then yield hands the piece out, and waits."
+        },
+        {
+          "id": "l9",
+          "text": "Line nine asks for one piece after the other. The next one is only built when we come back for it."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "Let's run it. We have nine words, in pieces of four. How long will the last piece be?"
+        },
+        {
+          "id": "t-out",
+          "text": "Four words, four words, and a single one at the end. A slice that reaches past the end is not an error. It simply stops at the last word."
+        }
+      ]
+    },
+    {
+      "id": "mistake-once",
+      "section": "mistakes",
+      "heading": "Mistake 1: using a generator twice",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, someone creates a generator with round brackets, and then uses it twice. List collects everything it has to offer."
+        },
+        {
+          "id": "m1-error",
+          "text": "The second time, it is empty, and there is no error to warn you. If you need the values more than once, build a list."
+        }
+      ]
+    },
+    {
+      "id": "mistake-print",
+      "section": "mistakes",
+      "heading": "Mistake 2: expecting a list",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, round brackets where square ones were meant. We want to see the lengths."
+        },
+        {
+          "id": "m2-error",
+          "text": "Python shows the generator itself, because nothing has been calculated yet. Change the brackets, and you get a list."
+        }
+      ]
+    },
+    {
+      "id": "mistake-remove",
+      "section": "mistakes",
+      "heading": "Mistake 3: changing a list while looping over it",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, removing values from a list while you loop over the same list. We want to get rid of everything before {2015.|twenty fifteen.}"
+        },
+        {
+          "id": "m3-error",
+          "text": "But {2013|twenty thirteen} is still there. When the first value was removed, everything moved one place to the left, and the bookmark skipped a value. Don't change the list. Build a new one with a comprehension."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Take a list of papers, with titles and page counts. Write a comprehension that collects the titles of all papers longer than twelve pages."
+        },
+        {
+          "id": "e-second",
+          "text": "Then write the same thing as a generator function. Give it the papers and a limit, and yield one title at a time."
+        },
+        {
+          "id": "e-pause",
+          "text": "Turn its result into a list, and check that both agree. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here is one solution. The generator needs four lines, and the comprehension in line eleven needs one. They follow the same steps: loop, filter, hand over."
+        },
+        {
+          "id": "s-run",
+          "text": "Both find one paper. For a short filter like this, use the comprehension. Write a generator when there is too much data, when it arrives slowly, or when the steps don't fit on one line."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. A comprehension is a loop, a filter and a value, in one line."
+        },
+        {
+          "id": "sum-2",
+          "text": "A for loop asks an iterator for the next value, until there are none left."
+        },
+        {
+          "id": "sum-3",
+          "text": "Yield hands out a value and pauses the function."
+        },
+        {
+          "id": "sum-4",
+          "text": "And a generator saves memory, but it can only be used once."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, our code outgrows a single file. We look at modules, packages, and what already comes with Python. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

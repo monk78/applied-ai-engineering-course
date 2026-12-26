@@ -138,7 +138,11 @@ export const Mistake = ({
           <span style={{ fontFamily: font.sans, fontSize: 30, color: color.textSoft }}>
             {fix.label ?? "Write this instead"}
           </span>
-          <span style={{ fontFamily: font.mono, fontSize: 32, color: color.green }}>{fix.code}</span>
+          <span
+            style={{ fontFamily: font.mono, fontSize: 32, fontVariantLigatures: "none", color: color.green }}
+          >
+            {fix.code}
+          </span>
         </Reveal>
       )}
     </>
