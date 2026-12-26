@@ -6,7 +6,7 @@ app = FastAPI(title="Research Assistant")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000/"],
+    allow_origins=["http://localhost:5173/"],
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )

@@ -8,7 +8,7 @@
     {
       "start": {
         "name": "page",
-        "cmd": "python3 -m http.server 3000 -d page",
+        "cmd": "python3 -m http.server 5173 -d page",
         "ready": "Serving"
       }
     }
@@ -28,7 +28,7 @@
   ],
   "before": [
     {
-      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers"
+      "cmd": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers"
     }
   ],
   "_s": [
@@ -46,7 +46,7 @@
   ],
   "after": [
     {
-      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers"
+      "cmd": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers"
     }
   ],
   "evil": [
@@ -56,7 +56,7 @@
   ],
   "preflight": [
     {
-      "cmd": "curl -i -X OPTIONS -H 'Origin: http://localhost:3000' -H 'Access-Control-Request-Method: POST' http://localhost:8000/papers"
+      "cmd": "curl -i -X OPTIONS -H 'Origin: http://localhost:5173' -H 'Access-Control-Request-Method: POST' http://localhost:8000/papers"
     }
   ],
   "_s1": [
@@ -74,7 +74,7 @@
   ],
   "slash": [
     {
-      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers | grep -i allow-origin || echo 'no header'"
+      "cmd": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers | grep -i allow-origin || echo 'no header'"
     }
   ],
   "_s2": [
@@ -92,7 +92,7 @@
   ],
   "crash": [
     {
-      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers"
+      "cmd": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers"
     }
   ],
   "_s3": [
@@ -118,7 +118,7 @@
       "cmd": "curl -i -H 'Origin: https://papers.example.com' http://localhost:8000/papers | grep -i allow"
     },
     {
-      "cmd": "curl -i -H 'Origin: http://localhost:3000' http://localhost:8000/papers | grep -i allow"
+      "cmd": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers | grep -i allow"
     }
   ],
   "_s5": [

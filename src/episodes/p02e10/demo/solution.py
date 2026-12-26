@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="ASSISTANT_")
 
-    origins: list[str] = ["http://localhost:3000"]
+    origins: list[str] = ["http://localhost:5173"]
 
 
 app = FastAPI()
