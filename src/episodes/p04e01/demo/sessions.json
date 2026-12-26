@@ -1,0 +1,60 @@
+{
+  "_setup": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "tokens": [
+    {
+      "cmd": "uv run tokens.py \"Tokenization is unbelievably useful.\""
+    }
+  ],
+  "paper": [
+    {
+      "cmd": "uv run count_paper.py"
+    }
+  ],
+  "predict-france": [
+    {
+      "cmd": "uv run predict.py \"The capital of France is\""
+    }
+  ],
+  "predict-book": [
+    {
+      "cmd": "uv run predict.py \"A good book is\""
+    }
+  ],
+  "write": [
+    {
+      "cmd": "uv run write.py \"The library is\""
+    }
+  ],
+  "sample-cold": [
+    {
+      "cmd": "uv run sample.py 0.2"
+    }
+  ],
+  "sample-warm": [
+    {
+      "cmd": "uv run sample.py 1.0"
+    }
+  ],
+  "letters": [
+    {
+      "cmd": "uv run mistakes/letters.py"
+    }
+  ],
+  "invented": [
+    {
+      "cmd": "uv run ask.py"
+    },
+    {
+      "cmd": "uv run ask.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
+    }
+  ]
+}

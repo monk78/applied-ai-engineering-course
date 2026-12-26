@@ -1,0 +1,85 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "SOURCES.md": "# Sources\n\n- `paper.txt` is the text of \"Fast, Consistent Tokenization of Natural Language Text\" by Lincoln A. Mullen,\n  Kenneth Benoit, Os Keyes, Dmitry Selivanov and Jeffrey Arnold, Journal of Open Source Software 3(23), 655 (2018),\n  https://doi.org/10.21105/joss.00655, licensed under CC BY 4.0. Citation keys and links were removed.\n",
+    "cost.py": "INPUT_PRICE = 1.00  # dollars per million tokens, an example\nOUTPUT_PRICE = 5.00\n\n\ndef cost(tokens_in: int, tokens_out: int) -> float:\n    return (tokens_in * INPUT_PRICE + tokens_out * OUTPUT_PRICE) / 1_000_000\n\n\nprint(f\"One abstract:    ${cost(200, 70):.5f}\")\nprint(f\"100,000 of them: ${cost(200, 70) * 100_000:.2f}\")\n",
+    "cut_off.py": "from llm import client\nfrom settings import settings\n\nresponse = client.chat.completions.create(\n    model=settings.llm_model,\n    messages=[{\"role\": \"user\", \"content\": \"Explain what a library is.\"}],\n    max_tokens=20,\n)\n\nprint(response.choices[0].message.content)\nprint(\"Finish reason:\", response.choices[0].finish_reason)\n",
+    "example.env": "LLM_BASE_URL=http://localhost:11434/v1\nLLM_API_KEY=ollama\nLLM_MODEL=qwen3:4b-instruct\n",
+    "first_call.py": "from openai import OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n)\n\nresponse = client.chat.completions.create(\n    model=settings.llm_model,\n    messages=[\n        {\"role\": \"system\", \"content\": \"You explain things to children. One short sentence, no emojis.\"},\n        {\"role\": \"user\", \"content\": \"What is a library?\"},\n    ],\n)\n\nprint(response.choices[0].message.content)\n",
+    "forget.py": "from llm import client\nfrom settings import settings\n\n\ndef ask(question: str) -> str:\n    response = client.chat.completions.create(\n        model=settings.llm_model,\n        messages=[\n            {\"role\": \"system\", \"content\": \"Answer in one short sentence, without emojis.\"},\n            {\"role\": \"user\", \"content\": question},\n        ],\n    )\n    return response.choices[0].message.content\n\n\nprint(ask(\"My name is Anna.\"))\nprint(ask(\"What is my name?\"))\n",
+    "llm.py": "from openai import OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n)\n",
+    "paper.txt": "Fast, Consistent Tokenization of Natural Language Text\n\nLincoln A. Mullen, Kenneth Benoit, Os Keyes, Dmitry Selivanov, Jeffrey Arnold\n\nComputational text analysis usually proceeds according to a series of well-defined steps. After importing texts, the usual next step is to turn the human-readable text into machine-readable tokens. Tokens are defined as segments of a text identified as meaningful units for the purpose of analyzing the text. They may consist of individual words or of larger or smaller segments, such as word sequences, word subsequences, paragraphs, sentences, or lines. Tokenization is the process of splitting the text into these smaller pieces, and it often involves preprocessing the text to remove punctuation and transform all tokens into lowercase. Decisions made during tokenization have a significant effect on subsequent analysis. Especially for large corpora, tokenization can be computationally expensive, and tokenization is highly language dependent. Efficiency and correctness are therefore paramount concerns for tokenization.\n\nThe tokenizers package for R provides fast, consistent tokenization for natural language text. (The package is available on GitHub and archived on Zenodo.) Each of the tokenizers expects a consistent input and returns a consistent output, so that the tokenizers can be used interchangeably with one another or relied on in other packages. To ensure the correctness of output, the package depends on the stringi package, which implements Unicode support for R. To ensure the speed of tokenization, key components such as the n-gram and skip n-gram tokenizers are written using the Rcpp package. The tokenizers package is part of the rOpenSci project.\n\nThe most important tokenizers in the current version of the package can be grouped as follows:\n\n- tokenizers for characters and shingled characters\n- tokenizers for words and word stems, as well as for Penn Treebank tokens\n- tokenizers n-grams and skip n-grams\n- tokenizers for tweets, which preserve formatting of usernames and hashtags\n\nIn addition the package provides functions for splitting longer documents into sentences and paragraphs, or for splitting a long text into smaller chunks each with the same number of words. This allows users to treat parts of very long texts as documents in their own right. The package also provides functions for counting words, characters, and sentences.\n\nThe tokenizers in this package can be used on their own, or they can be wrapped by higher-level R packages. For instance, the tokenizers package is a dependency for the tidytext, text2vec, and textreuse packages. More broadly, the output of the tokenization functions follows the guidelines set by the text-interchange format defined at an rOpenSci Text Workshop in 2017. Other packages which buy into the text-interchange format can thus use the tokenizers package interchangeably.\n\nThe tokenizers package has research applications in any discipline which uses computational text analysis. The package was originally created for historical research into the use of the Bible in American newspapers and into the borrowing of legal codes of civil procedure in the nineteenth-century United States. The tokenizers package underlies the tidytext package, and via that package tokenizers has been used in disciplines such as political science, social science, communication studies, English, and the digital humanities more generally.\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"openai>=3.76.0\",\n    \"pydantic-settings>=2.14.0\",\n]\n",
+    "remember.py": "from llm import client\nfrom settings import settings\n\nmessages = [{\"role\": \"system\", \"content\": \"Answer in one short sentence, without emojis.\"}]\n\n\ndef ask(question: str) -> str:\n    messages.append({\"role\": \"user\", \"content\": question})\n    response = client.chat.completions.create(model=settings.llm_model, messages=messages)\n    answer = response.choices[0].message.content\n    messages.append({\"role\": \"assistant\", \"content\": answer})\n    return answer\n\n\nprint(ask(\"My name is Anna.\"))\nprint(ask(\"What is my name?\"))\n",
+    "request.json": "{\n  \"model\": \"qwen3:4b-instruct\",\n  \"messages\": [\n    {\"role\": \"user\", \"content\": \"What is a library? One short sentence.\"}\n  ]\n}\n",
+    "settings.py": "from pydantic import SecretStr\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_file=\".env\")\n\n    llm_base_url: str\n    llm_api_key: SecretStr\n    llm_model: str\n\n\nsettings = Settings()\n",
+    "solution.py": "from pathlib import Path\n\nfrom llm import client\nfrom settings import settings\n\nabstract = Path(\"paper.txt\").read_text().split(\"\\n\\n\")[2]\nmessages = [\n    {\"role\": \"system\", \"content\": \"Use only the text you get. Answer in one short sentence.\"},\n    {\"role\": \"user\", \"content\": abstract},\n]\n\nfor question in [\"What is a token?\", \"Why can it be slow?\"]:\n    messages.append({\"role\": \"user\", \"content\": question})\n    response = client.chat.completions.create(model=settings.llm_model, messages=messages)\n    answer = response.choices[0].message.content\n    messages.append({\"role\": \"assistant\", \"content\": answer})\n    print(f\"{response.usage.prompt_tokens} tokens in: {answer}\")\n",
+    "summarize.py": "from pathlib import Path\n\nfrom llm import client\nfrom settings import settings\n\nSYSTEM = \"You summarise research papers for software engineers. Use only the text you get.\"\nabstract = Path(\"paper.txt\").read_text().split(\"\\n\\n\")[2]\n\nresponse = client.chat.completions.create(\n    model=settings.llm_model,\n    messages=[\n        {\"role\": \"system\", \"content\": SYSTEM},\n        {\"role\": \"user\", \"content\": f\"Summarise this in two sentences:\\n\\n{abstract}\"},\n    ],\n    temperature=0.2,\n    max_tokens=200,\n)\n\nchoice = response.choices[0]\nprint(choice.message.content)\nprint()\nprint(\"Finish reason:\", choice.finish_reason)\nprint(\"Tokens in:    \", response.usage.prompt_tokens)\nprint(\"Tokens out:   \", response.usage.completion_tokens)\n"
+  },
+  "sessions": {
+    "curl": [
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:11434/v1/chat/completions --json @request.json | jq '.choices[0], .usage'",
+        "output": "{\n  \"index\": 0,\n  \"message\": {\n    \"role\": \"assistant\",\n    \"content\": \"A library is a collection of books, media, and resources organized for public access and use.\"\n  },\n  \"finish_reason\": \"stop\"\n}\n{\n  \"prompt_tokens\": 17,\n  \"prompt_tokens_details\": {\n    \"cached_tokens\": 16\n  },\n  \"completion_tokens\": 20,\n  \"total_tokens\": 37\n}\n",
+        "exitCode": 0
+      }
+    ],
+    "first": [
+      {
+        "kind": "shell",
+        "input": "uv run first_call.py",
+        "output": "A library is a place where you can borrow books, see movies, and learn new things.\n",
+        "exitCode": 0
+      }
+    ],
+    "summary": [
+      {
+        "kind": "shell",
+        "input": "uv run summarize.py",
+        "output": "Computational text analysis begins with tokenization, the process of splitting human-readable text into meaningful units like words, phrases, or sentences, often involving preprocessing such as punctuation removal and lowercase conversion. The choices made during tokenization significantly impact downstream analysis and are critical due to their language dependence and computational cost, especially in large-scale corpora.\n\nFinish reason: stop\nTokens in:     199\nTokens out:    68\n",
+        "exitCode": 0
+      }
+    ],
+    "cost": [
+      {
+        "kind": "shell",
+        "input": "uv run cost.py",
+        "output": "One abstract:    $0.00055\n100,000 of them: $55.00\n",
+        "exitCode": 0
+      }
+    ],
+    "cut": [
+      {
+        "kind": "shell",
+        "input": "uv run cut_off.py",
+        "output": "A library is a collection of resources—such as books, journals, digital media, maps, manuscripts\nFinish reason: length\n",
+        "exitCode": 0
+      }
+    ],
+    "forget": [
+      {
+        "kind": "shell",
+        "input": "uv run forget.py",
+        "output": "Hello Anna! How can I assist you today?\nI don't know your name. You would need to tell me yourself.\n",
+        "exitCode": 0
+      }
+    ],
+    "remember": [
+      {
+        "kind": "shell",
+        "input": "uv run remember.py",
+        "output": "Hello Anna! How can I assist you today?\nYour name is Anna.\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py",
+        "output": "198 tokens in: A token is a meaningful segment of text identified as a unit for analysis, such as a word, word sequence, subsequence, paragraph, sentence, or line.\n247 tokens in: Tokenization can be slow because it involves processing large volumes of text, which requires significant computational resources, especially for large corpora where efficiency and speed are crucial.\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

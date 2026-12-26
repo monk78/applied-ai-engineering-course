@@ -1,0 +1,105 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "SOURCES.md": "# Sources\n\n- `paper.txt` is the text of \"Fast, Consistent Tokenization of Natural Language Text\" by Lincoln A. Mullen,\n  Kenneth Benoit, Os Keyes, Dmitry Selivanov and Jeffrey Arnold, Journal of Open Source Software 3(23), 655 (2018),\n  https://doi.org/10.21105/joss.00655, licensed under CC BY 4.0. Citation keys and links were removed.\n- `tokenizer.json` is the tokenizer of Qwen3-4B-Instruct-2507 (Apache 2.0). It is not in this repository. Download it\n  from https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/tokenizer.json\n",
+    "ask.py": "import httpx\n\nURL = \"http://localhost:11434/api/generate\"\nQUESTION = \"\"\"Who wrote the paper \"Fast, Consistent Tokenization\nof Natural Language Text\"? Only the names.\"\"\"\n\nquestion = {\"model\": \"qwen3:4b-instruct\", \"prompt\": QUESTION, \"stream\": False}\nprint(httpx.post(URL, json=question, timeout=120).json()[\"response\"])\n",
+    "count_paper.py": "from pathlib import Path\n\nfrom tokenizers import Tokenizer\n\nCONTEXT_WINDOW = 262_144\n\ntokenizer = Tokenizer.from_file(\"tokenizer.json\").compile()\ntext = Path(\"paper.txt\").read_text()\ntokens = len(tokenizer.encode(text).ids)\n\nprint(f\"Characters: {len(text):,}\")\nprint(f\"Words:      {len(text.split()):,}\")\nprint(f\"Tokens:     {tokens:,}\")\nprint(f\"Papers like this in one context: {CONTEXT_WINDOW // tokens}\")\n",
+    "mistakes/letters.py": "from tokenizers import Tokenizer\n\ntokenizer = Tokenizer.from_file(\"tokenizer.json\").compile()\n\nfor word in [\"library\", \"Library\", \" library\", \"LIBRARY\"]:\n    print(f\"{word!r:12} {tokenizer.encode(word).ids}\")\n",
+    "model.py": "from math import exp\n\nimport httpx\n\nURL = \"http://localhost:11434/api/generate\"\n\n\ndef next_tokens(text: str) -> dict[str, float]:\n    \"\"\"The ten likeliest next tokens, each with its probability.\"\"\"\n    question = {\n        \"model\": \"qwen3:4b-instruct\",\n        \"prompt\": text,\n        \"raw\": True,\n        \"stream\": False,\n        \"logprobs\": True,\n        \"top_logprobs\": 10,\n        \"options\": {\"num_predict\": 1},\n    }\n    answer = httpx.post(URL, json=question, timeout=120).json()\n    top = answer[\"logprobs\"][0][\"top_logprobs\"]\n    return {item[\"token\"]: exp(item[\"logprob\"]) for item in top}\n",
+    "paper.txt": "Fast, Consistent Tokenization of Natural Language Text\n\nLincoln A. Mullen, Kenneth Benoit, Os Keyes, Dmitry Selivanov, Jeffrey Arnold\n\nComputational text analysis usually proceeds according to a series of well-defined steps. After importing texts, the usual next step is to turn the human-readable text into machine-readable tokens. Tokens are defined as segments of a text identified as meaningful units for the purpose of analyzing the text. They may consist of individual words or of larger or smaller segments, such as word sequences, word subsequences, paragraphs, sentences, or lines. Tokenization is the process of splitting the text into these smaller pieces, and it often involves preprocessing the text to remove punctuation and transform all tokens into lowercase. Decisions made during tokenization have a significant effect on subsequent analysis. Especially for large corpora, tokenization can be computationally expensive, and tokenization is highly language dependent. Efficiency and correctness are therefore paramount concerns for tokenization.\n\nThe tokenizers package for R provides fast, consistent tokenization for natural language text. (The package is available on GitHub and archived on Zenodo.) Each of the tokenizers expects a consistent input and returns a consistent output, so that the tokenizers can be used interchangeably with one another or relied on in other packages. To ensure the correctness of output, the package depends on the stringi package, which implements Unicode support for R. To ensure the speed of tokenization, key components such as the n-gram and skip n-gram tokenizers are written using the Rcpp package. The tokenizers package is part of the rOpenSci project.\n\nThe most important tokenizers in the current version of the package can be grouped as follows:\n\n- tokenizers for characters and shingled characters\n- tokenizers for words and word stems, as well as for Penn Treebank tokens\n- tokenizers n-grams and skip n-grams\n- tokenizers for tweets, which preserve formatting of usernames and hashtags\n\nIn addition the package provides functions for splitting longer documents into sentences and paragraphs, or for splitting a long text into smaller chunks each with the same number of words. This allows users to treat parts of very long texts as documents in their own right. The package also provides functions for counting words, characters, and sentences.\n\nThe tokenizers in this package can be used on their own, or they can be wrapped by higher-level R packages. For instance, the tokenizers package is a dependency for the tidytext, text2vec, and textreuse packages. More broadly, the output of the tokenization functions follows the guidelines set by the text-interchange format defined at an rOpenSci Text Workshop in 2017. Other packages which buy into the text-interchange format can thus use the tokenizers package interchangeably.\n\nThe tokenizers package has research applications in any discipline which uses computational text analysis. The package was originally created for historical research into the use of the Bible in American newspapers and into the borrowing of legal codes of civil procedure in the nineteenth-century United States. The tokenizers package underlies the tidytext package, and via that package tokenizers has been used in disciplines such as political science, social science, communication studies, English, and the digital humanities more generally.\n",
+    "predict.py": "import sys\n\nfrom model import next_tokens\n\nfor token, probability in next_tokens(sys.argv[1]).items():\n    print(f\"{probability:6.1%}  {token!r}\")\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"httpx>=0.28.0\",\n    \"tokenizers>=1.0.0\",\n]\n",
+    "sample.py": "import random\nimport sys\n\nfrom model import next_tokens\n\n\ndef pick(options: dict[str, float], temperature: float) -> str:\n    weights = [p ** (1 / temperature) for p in options.values()]\n    return random.choices(list(options), weights)[0]\n\n\ntemperature = float(sys.argv[1])\nrandom.seed(7)\n\nfor _ in range(3):\n    text = \"My favourite library is\"\n    for _ in range(9):\n        text += pick(next_tokens(text), temperature)\n    print(text)\n",
+    "solution.py": "from tokenizers import Tokenizer\n\ntokenizer = Tokenizer.from_file(\"tokenizer.json\").compile()\n\nSENTENCES = {\n    \"English\": \"The library is open today.\",\n    \"Spanish\": \"La biblioteca está abierta hoy.\",\n    \"Hindi\": \"पुस्तकालय आज खुला है।\",\n}\n\nfor language, sentence in SENTENCES.items():\n    tokens = len(tokenizer.encode(sentence).ids)\n    print(f\"{language:8} {len(sentence):3} characters {tokens:3} tokens\")\n",
+    "tokens.py": "import sys\n\nfrom tokenizers import Tokenizer\n\ntokenizer = Tokenizer.from_file(\"tokenizer.json\").compile()\n\nids = tokenizer.encode(sys.argv[1]).ids\npieces = [tokenizer.decode([number]) for number in ids]\n\nprint(len(ids), \"tokens\")\nprint(pieces)\nprint(ids)\n",
+    "write.py": "import sys\n\nfrom model import next_tokens\n\ntext = sys.argv[1]\n\nfor _ in range(8):\n    options = next_tokens(text)\n    text += max(options, key=options.get)\n    print(text)\n"
+  },
+  "sessions": {
+    "tokens": [
+      {
+        "kind": "shell",
+        "input": "uv run tokens.py \"Tokenization is unbelievably useful.\"",
+        "output": "7 tokens\n['Token', 'ization', ' is', ' unbelie', 'vably', ' useful', '.']\n[3323, 2022, 374, 38937, 88134, 5390, 13]\n",
+        "exitCode": 0
+      }
+    ],
+    "paper": [
+      {
+        "kind": "shell",
+        "input": "uv run count_paper.py",
+        "output": "Characters: 3,444\nWords:      516\nTokens:     659\nPapers like this in one context: 397\n",
+        "exitCode": 0
+      }
+    ],
+    "predict-france": [
+      {
+        "kind": "shell",
+        "input": "uv run predict.py \"The capital of France is\"",
+        "output": " 66.9%  ' Paris'\n  4.3%  ' located'\n  3.4%  ' ______'\n  3.0%  ' in'\n  1.7%  ' not'\n  1.6%  ' __'\n  1.6%  ' what'\n  1.5%  ' a'\n  1.5%  ':\\n'\n  1.5%  ' ____'\n",
+        "exitCode": 0
+      }
+    ],
+    "predict-book": [
+      {
+        "kind": "shell",
+        "input": "uv run predict.py \"A good book is\"",
+        "output": " 30.9%  ' a'\n 29.4%  ' one'\n 11.2%  ' not'\n  7.3%  ' like'\n  2.7%  ' the'\n  2.4%  ' often'\n  1.3%  ' an'\n  1.2%  ' more'\n  1.1%  ' always'\n  0.7%  ' worth'\n",
+        "exitCode": 0
+      }
+    ],
+    "write": [
+      {
+        "kind": "shell",
+        "input": "uv run write.py \"The library is\"",
+        "output": "The library is a\nThe library is a place\nThe library is a place of\nThe library is a place of knowledge\nThe library is a place of knowledge and\nThe library is a place of knowledge and learning\nThe library is a place of knowledge and learning,\nThe library is a place of knowledge and learning, and\n",
+        "exitCode": 0
+      }
+    ],
+    "sample-cold": [
+      {
+        "kind": "shell",
+        "input": "uv run sample.py 0.2",
+        "output": "My favourite library is the one in the city centre. It is\nMy favourite library is the one in the city centre. It is\nMy favourite library is the one in the city centre. It is\n",
+        "exitCode": 0
+      }
+    ],
+    "sample-warm": [
+      {
+        "kind": "shell",
+        "input": "uv run sample.py 1.0",
+        "output": "My favourite library is the one that has the most books, and\nMy favourite library is the one in the centre of the city.\n\n\nMy favourite library is the one with the books that are not on\n",
+        "exitCode": 0
+      }
+    ],
+    "letters": [
+      {
+        "kind": "shell",
+        "input": "uv run mistakes/letters.py",
+        "output": "'library'    [18065]\n'Library'    [16915]\n' library'   [6733]\n'LIBRARY'    [23838, 39655]\n",
+        "exitCode": 0
+      }
+    ],
+    "invented": [
+      {
+        "kind": "shell",
+        "input": "uv run ask.py",
+        "output": "Noah A. Smith, Chris L. H. Chien, and Daniel M. Z. Li\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run ask.py",
+        "output": "Noah A. Smith, Lila Karger, Oren Etzioni\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py",
+        "output": "English   26 characters   6 tokens\nSpanish   31 characters   9 tokens\nHindi     21 characters  21 tokens\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

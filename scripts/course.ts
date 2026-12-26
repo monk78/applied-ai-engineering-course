@@ -115,13 +115,16 @@ const DEMO_IGNORED = new Set([
   ".ruff_cache",
 ]);
 
+/** Files that a demo needs, but that are not part of the course: local settings and what belongs to a model. */
+const DEMO_LOCAL = new Set(["sessions.json", ".env", "tokenizer.json"]);
+
 const demoFiles = (id: string) => {
   const demoDir = join(dir(id), "demo");
   const walk = (folder: string): string[] =>
     readdirSync(join(demoDir, folder), { withFileTypes: true }).flatMap((f) => {
       const path = folder ? `${folder}/${f.name}` : f.name;
       if (f.isDirectory()) return DEMO_IGNORED.has(f.name) ? [] : walk(path);
-      return path === "sessions.json" ? [] : [path];
+      return DEMO_LOCAL.has(path) ? [] : [path];
     });
   return Object.fromEntries(walk("").map((path) => [path, readFileSync(join(demoDir, path), "utf8")]));
 };

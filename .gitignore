@@ -6,3 +6,5 @@ tts/models/
 .DS_Store
 scripts/_*
 __pycache__/
+src/episodes/*/demo/tokenizer.json
+src/episodes/*/demo/.env

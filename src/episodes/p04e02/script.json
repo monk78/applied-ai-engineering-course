@@ -1,0 +1,372 @@
+{
+  "id": "p04e02",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Your first model call",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "You know what a language model does. Today, your code talks to one."
+        },
+        {
+          "id": "i-plan",
+          "text": "We'll send it the abstract of a real paper, and get back two clear sentences."
+        },
+        {
+          "id": "i-same",
+          "text": "And the same code will work with a model on your laptop, or with one in the cloud."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "What goes in, what comes out",
+      "beats": [
+        {
+          "id": "c-api",
+          "text": "An LLM API is an HTTP API, like the one we built. You send JSON, and you get JSON."
+        },
+        {
+          "id": "c-messages",
+          "text": "What you send is a list of messages. Each one has a role, and some content."
+        },
+        {
+          "id": "c-system",
+          "text": "The system message says how the model should behave. The user message is the question. And the assistant message is its answer."
+        },
+        {
+          "id": "c-usage",
+          "text": "And with the answer, you get the usage. That's how many tokens went in, and how many came out."
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "section": "concept",
+      "heading": "The API key",
+      "beats": [
+        {
+          "id": "k-what",
+          "text": "Hosted models also want an API key. It's a long, secret text, which says who's calling, and who pays."
+        },
+        {
+          "id": "k-secret",
+          "text": "So treat it like a password. If somebody finds it, they spend your money. It belongs in the environment, and never in your code."
+        },
+        {
+          "id": "k-local",
+          "text": "Our local model doesn't need one. But we'll build it in now, so we can switch later."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why an API, and not a library?",
+      "beats": [
+        {
+          "id": "w-big",
+          "text": "Why don't we simply load the model in our Python code? Because it's huge. It needs gigabytes of memory, and it's slow to start."
+        },
+        {
+          "id": "w-server",
+          "text": "So a server loads it once, and many programs share it."
+        },
+        {
+          "id": "w-same",
+          "text": "And many providers offer the same kind of API. It started at OpenAI, and today a lot of tools understand it. So we change an address, not our code."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A consultant without a memory",
+      "beats": [
+        {
+          "id": "a-letter",
+          "text": "Imagine a very well-read consultant, who only answers letters."
+        },
+        {
+          "id": "a-system",
+          "text": "On top of each letter, you write the house rules. That's the system message."
+        },
+        {
+          "id": "a-forget",
+          "text": "And after each answer, they forget you completely. So if you have a second question, you send copies of all the letters before."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The way of one call",
+      "beats": [
+        {
+          "id": "r-app",
+          "text": "Let's follow a call. Our app has a paper, and wants a summary."
+        },
+        {
+          "id": "r-client",
+          "text": "It gives the messages to the client. That's a small library, which adds the key, and sends the request."
+        },
+        {
+          "id": "r-server",
+          "text": "The server, in our case Ollama, turns the messages into one long text, with markers for each role."
+        },
+        {
+          "id": "r-model",
+          "text": "Then the model writes its answer, token by token."
+        },
+        {
+          "id": "r-back",
+          "text": "The whole answer comes back as JSON, with the usage. And our app reads just the parts it needs."
+        }
+      ]
+    },
+    {
+      "id": "code-curl",
+      "section": "code",
+      "heading": "It's only HTTP",
+      "beats": [
+        {
+          "id": "h-body",
+          "text": "Before we use a library, let's look at it without one. This is the request. A model, and one message."
+        },
+        {
+          "id": "h-send",
+          "text": "We send it with curl. The option JSON sets the right header for us."
+        },
+        {
+          "id": "h-content",
+          "text": "Here's the answer. It's quite deep inside. Choices, then message, then content."
+        },
+        {
+          "id": "h-reason",
+          "text": "The finish reason is stop. So the model was done by itself."
+        },
+        {
+          "id": "h-usage",
+          "text": "And there's the usage. Seventeen tokens in, twenty-seven out."
+        }
+      ]
+    },
+    {
+      "id": "code-client",
+      "section": "code",
+      "heading": "The client",
+      "beats": [
+        {
+          "id": "l-settings",
+          "text": "Now in Python. First, our settings, as you know them. An address, a key, and the name of a model."
+        },
+        {
+          "id": "l-secret",
+          "text": "The key is a secret string. If somebody prints the settings, they only see stars."
+        },
+        {
+          "id": "l-env",
+          "text": "And here's the environment file. Ollama ignores the key, but the client wants to have one."
+        },
+        {
+          "id": "l-client",
+          "text": "In the file llm, we create one client for the whole app. It's called OpenAI, but it doesn't have to talk to OpenAI. The base URL decides that."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Summarize an abstract",
+      "beats": [
+        {
+          "id": "n-system",
+          "text": "This is the job for our assistant. The system message has two rules. It writes for engineers, and it uses only the text it gets."
+        },
+        {
+          "id": "n-abstract",
+          "text": "Line seven reads the paper, and takes the third block. That's the abstract. The first two are the title and the authors."
+        },
+        {
+          "id": "n-create",
+          "text": "Then we create a completion. We name the model, and send two messages. The rules first, and then the task with the text."
+        },
+        {
+          "id": "n-temp",
+          "text": "The temperature is low, because we want facts. Not every hosted model lets you change it, so check the documentation."
+        },
+        {
+          "id": "n-max",
+          "text": "And max tokens is the brake. After two hundred tokens, it stops, whatever happens."
+        },
+        {
+          "id": "n-read",
+          "text": "From the answer, we take the content, the finish reason, and the usage."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "A real summary",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "Let's run it. On a laptop, this takes a few seconds."
+        },
+        {
+          "id": "t-read",
+          "text": "And that's a good summary. Tokenization is explained, and it even says why it matters."
+        },
+        {
+          "id": "t-usage",
+          "text": "It read {199|one hundred ninety-nine} tokens, and wrote {68.|sixty-eight.}"
+        }
+      ]
+    },
+    {
+      "id": "cost",
+      "section": "terminal",
+      "heading": "What would it cost?",
+      "beats": [
+        {
+          "id": "o-price",
+          "text": "On your own machine, that's free. For a hosted model, let's calculate. Prices are per million tokens, and output usually costs more than input."
+        },
+        {
+          "id": "o-example",
+          "text": "I take one dollar for input, and five for output. That's only an example, so look up the real prices."
+        },
+        {
+          "id": "o-result",
+          "text": "One abstract costs a small part of a cent. A hundred thousand of them cost fifty-five dollars. So count before you start a big job."
+        }
+      ]
+    },
+    {
+      "id": "mistake-cut",
+      "section": "mistakes",
+      "heading": "Mistake 1: a half answer",
+      "beats": [
+        {
+          "id": "x-cut",
+          "text": "Mistake one. Max tokens is too small. The answer stops in the middle of a sentence."
+        },
+        {
+          "id": "x-status",
+          "text": "There's no error. The status is {200,|two hundred,} and your code is happy. Only the finish reason tells you. It's length, and not stop."
+        },
+        {
+          "id": "x-check",
+          "text": "So check it, before you save an answer."
+        }
+      ]
+    },
+    {
+      "id": "mistake-memory",
+      "section": "mistakes",
+      "heading": "Mistake 2: it forgets",
+      "beats": [
+        {
+          "id": "y-anna",
+          "text": "Mistake two. I say, my name is Anna. Then I ask for my name. And it has no idea."
+        },
+        {
+          "id": "y-why",
+          "text": "Every call starts from zero. It never saw my first message."
+        },
+        {
+          "id": "y-fix",
+          "text": "So we keep a list, and send all of it. My question goes in, and its answer, too. Now it knows my name."
+        }
+      ]
+    },
+    {
+      "id": "mistake-key",
+      "section": "mistakes",
+      "heading": "Mistake 3: the key in the code",
+      "beats": [
+        {
+          "id": "z-key",
+          "text": "Mistake three is the expensive one. The key is written in the code, and the code goes to GitHub."
+        },
+        {
+          "id": "z-bots",
+          "text": "Programs search public code for keys all day long. It can take only minutes until somebody uses yours."
+        },
+        {
+          "id": "z-fix",
+          "text": "So keep it in the environment file, and keep that file out of git. And if a key was ever public, delete it, and create a new one."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Ask two questions about the abstract. What is a token? And, why can it be slow?"
+        },
+        {
+          "id": "e-history",
+          "text": "Keep the messages in one list, so the model knows what you've talked about."
+        },
+        {
+          "id": "e-tokens",
+          "text": "And print the input tokens of each call. What do you expect?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here's mine. The abstract is the first message. In the loop, each question goes into the list, and each answer, too."
+        },
+        {
+          "id": "s-out",
+          "text": "Both answers come from the text. And look at the tokens. {198|One hundred ninety-eight} for the first call, {247|two hundred forty-seven} for the second."
+        },
+        {
+          "id": "s-grow",
+          "text": "You pay for the whole conversation again, with each question. Long chats get expensive, and that's why."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "A model call is an HTTP request with a list of messages."
+        },
+        {
+          "id": "u-two",
+          "text": "Check the finish reason, and keep an eye on the usage."
+        },
+        {
+          "id": "u-three",
+          "text": "The model remembers nothing, so you send the history."
+        },
+        {
+          "id": "u-next",
+          "text": "Next, we make the answers better. With prompts that we design, test, and version, like code."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "model": "qwen3:4b-instruct",
+  "messages": [
+    {"role": "user", "content": "What is a library? One short sentence."}
+  ]
+}

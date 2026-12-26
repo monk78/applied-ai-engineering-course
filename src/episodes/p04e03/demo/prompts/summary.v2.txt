@@ -1,0 +1,10 @@
+Summarise the paper below for a busy software engineer.
+
+Rules:
+- Write exactly two sentences, with at most 40 words in total.
+- Sentence 1: what the software is. Sentence 2: what it makes possible.
+- Use only facts from the paper, and plain words. No praise.
+
+<paper>
+$text
+</paper>

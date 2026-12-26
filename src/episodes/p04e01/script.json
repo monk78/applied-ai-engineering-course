@@ -1,0 +1,390 @@
+{
+  "id": "p04e01",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "What a language model does",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Our Research Assistant can store papers. But it can't read a single one. That changes in this phase."
+        },
+        {
+          "id": "i-honest",
+          "text": "To understand a text, it'll use a language model. And before we call one, I want you to know what it really does."
+        },
+        {
+          "id": "i-plan",
+          "text": "Because it does just one thing. It predicts the next piece of text."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Five words you need",
+      "beats": [
+        {
+          "id": "c-llm",
+          "text": "A large language model, or LLM, is a program that takes a text, and predicts how it goes on."
+        },
+        {
+          "id": "c-token",
+          "text": "It doesn't see letters or words. It sees tokens. A token is a piece of text, often a word, sometimes only a part of one."
+        },
+        {
+          "id": "c-weights",
+          "text": "Inside, there are billions of numbers, called weights. Ours has four billion. They decide what it predicts."
+        },
+        {
+          "id": "c-context",
+          "text": "The context window is the most tokens it can look at in one go. Your question and its answer share that space."
+        },
+        {
+          "id": "c-sampling",
+          "text": "And sampling is how one token gets picked from the predictions."
+        }
+      ]
+    },
+    {
+      "id": "training",
+      "section": "concept",
+      "heading": "Two separate times",
+      "beats": [
+        {
+          "id": "t-train",
+          "text": "Where do the weights come from? From training. The model sees an enormous amount of text, guesses the next token again and again, and after each guess, the weights are corrected a little."
+        },
+        {
+          "id": "t-chat",
+          "text": "After that, it's trained some more, on examples of questions and good answers. That's why it answers, and doesn't just ramble on."
+        },
+        {
+          "id": "t-infer",
+          "text": "Then the weights are frozen. When we use the model, that's called inference. It reads our text, but it doesn't learn from it."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why you should know this",
+      "beats": [
+        {
+          "id": "w-cost",
+          "text": "Why does it matter for you as an engineer? First, money. Hosted models are paid by the token, not by the request."
+        },
+        {
+          "id": "w-limit",
+          "text": "Second, limits. A text that's longer than the context window simply doesn't fit."
+        },
+        {
+          "id": "w-trust",
+          "text": "And third, trust. A likely text isn't always a true one. Many bad products start with forgetting that."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The phone keyboard",
+      "beats": [
+        {
+          "id": "a-key",
+          "text": "You know this from your phone. You type a word, and the keyboard suggests three more."
+        },
+        {
+          "id": "a-tap",
+          "text": "Keep tapping the suggestion, and you get a whole sentence. That's the principle."
+        },
+        {
+          "id": "a-big",
+          "text": "But your keyboard looks at a few words. A language model looks at thousands of them, so its suggestions fit the entire text."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "One token at a time",
+      "beats": [
+        {
+          "id": "r-text",
+          "text": "Let's follow one sentence. The capital of France is. The tokenizer cuts it into pieces, and each piece becomes a number."
+        },
+        {
+          "id": "r-model",
+          "text": "The numbers go into the model. It calculates with all its weights, once."
+        },
+        {
+          "id": "r-probs",
+          "text": "The result is a list. Every token it knows gets a probability. Paris is far ahead."
+        },
+        {
+          "id": "r-pick",
+          "text": "Now one of them is picked, and added to the text."
+        },
+        {
+          "id": "r-loop",
+          "text": "And then everything starts again, with the longer text. So a long answer is this loop, hundreds of times."
+        }
+      ]
+    },
+    {
+      "id": "code-tokens",
+      "section": "code",
+      "heading": "Tokens you can see",
+      "beats": [
+        {
+          "id": "k-load",
+          "text": "Let's look at real tokens. The library is called tokenizers, and it loads one file, which belongs to the model. Compile makes it ready for use."
+        },
+        {
+          "id": "k-encode",
+          "text": "Encode turns the text into numbers. Decode turns one number back into its piece of text."
+        },
+        {
+          "id": "k-out",
+          "text": "Seven tokens for four words. Useful is one token. Unbelievably needs two. And look, the space belongs to the word that follows."
+        },
+        {
+          "id": "k-ids",
+          "text": "This is all the model ever gets. A list of numbers."
+        }
+      ]
+    },
+    {
+      "id": "code-paper",
+      "section": "code",
+      "heading": "Count a real paper",
+      "beats": [
+        {
+          "id": "p-paper",
+          "text": "Now the job for our assistant. This is a real paper, from an open journal. And it's about tokenization, which fits quite well."
+        },
+        {
+          "id": "p-count",
+          "text": "We read the file, encode it, and count. Line five is the context window of our model, about two hundred sixty thousand tokens."
+        },
+        {
+          "id": "p-out",
+          "text": "{516|Five hundred sixteen} words, but {659|six hundred fifty-nine} tokens. In English, a token is roughly three quarters of a word. That's good enough for a quick estimate."
+        },
+        {
+          "id": "p-fit",
+          "text": "Almost four hundred papers like this one would fit. But more text also means more waiting, and more cost."
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "section": "code",
+      "heading": "The model on your machine",
+      "beats": [
+        {
+          "id": "s-ollama",
+          "text": "Now we need a model. We'll use an open one, called Qwen3, with a program called Ollama. It runs models on your own computer, for free."
+        },
+        {
+          "id": "s-pull",
+          "text": "Install Ollama, and pull the model. It's two and a half gigabytes. You don't need an account, or a key."
+        },
+        {
+          "id": "s-local",
+          "text": "Then it waits for requests on your machine, like our database did."
+        }
+      ]
+    },
+    {
+      "id": "lines-next",
+      "section": "line-by-line",
+      "heading": "Ask for the next token",
+      "beats": [
+        {
+          "id": "n-ask",
+          "text": "This function sends a text to the model. The next episode is all about calls like this, so here are just the parts that matter today."
+        },
+        {
+          "id": "n-raw",
+          "text": "Raw means: take my text as it is, don't turn it into a chat. And num predict is one, so we want a single token."
+        },
+        {
+          "id": "n-top",
+          "text": "Top logprobs asks for the ten likeliest candidates. A logprob is a probability on a different scale, and exp turns it back."
+        },
+        {
+          "id": "n-dict",
+          "text": "So we get a dictionary. Each token, with its probability."
+        }
+      ]
+    },
+    {
+      "id": "lines-write",
+      "section": "line-by-line",
+      "heading": "A writer in ten lines",
+      "beats": [
+        {
+          "id": "l-loop",
+          "text": "With that, we can build a text generator ourselves. Line eight asks what could come next."
+        },
+        {
+          "id": "l-max",
+          "text": "Line nine takes the likeliest token, and adds it to the text. Then the loop asks again."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Watch it think",
+      "beats": [
+        {
+          "id": "m-france",
+          "text": "First, only the predictions. After the capital of France is, it's about two thirds sure of Paris. The rest is spread over many others."
+        },
+        {
+          "id": "m-book",
+          "text": "But a good book is? Now there's no clear winner. Is it a something? Or one that? Both are fine."
+        },
+        {
+          "id": "m-write",
+          "text": "And here's our loop. One token per line, and a sentence grows. That's how almost every chatbot writes."
+        }
+      ]
+    },
+    {
+      "id": "temperature",
+      "section": "terminal",
+      "heading": "Dice with weights",
+      "beats": [
+        {
+          "id": "d-always",
+          "text": "If we always take the likeliest token, we always get the same text. So models usually roll dice. A likely token wins often, an unlikely one sometimes."
+        },
+        {
+          "id": "d-temp",
+          "text": "The temperature controls how brave it is. Line eight changes the weights. A low temperature makes the favourite even stronger."
+        },
+        {
+          "id": "d-cold",
+          "text": "With {0.2,|zero point two,} we get the same sentence three times."
+        },
+        {
+          "id": "d-warm",
+          "text": "With {1.0,|one point oh,} we get three different ones. For facts, stay low. For ideas, go higher."
+        }
+      ]
+    },
+    {
+      "id": "mistake-truth",
+      "section": "mistakes",
+      "heading": "Mistake 1: believing a smooth answer",
+      "beats": [
+        {
+          "id": "x-ask",
+          "text": "Mistake one is the big one. I ask who wrote our paper. You've seen the file, so we know the answer. It has five authors, and the first is Lincoln Mullen."
+        },
+        {
+          "id": "x-wrong",
+          "text": "The model gives me three names. I ask again, and two of them have changed. Not one of them is right, and it doesn't warn me."
+        },
+        {
+          "id": "x-why",
+          "text": "This is called a hallucination. It isn't a crash. The model did its job, and continued the text with something likely."
+        },
+        {
+          "id": "x-fix",
+          "text": "So give it the facts, inside the context, and let it work with them. That's what our assistant will do."
+        }
+      ]
+    },
+    {
+      "id": "mistake-letters",
+      "section": "mistakes",
+      "heading": "Mistake 2: thinking in words",
+      "beats": [
+        {
+          "id": "y-library",
+          "text": "Mistake two. You think in words, but the model doesn't. The same word, four times, and each time with different numbers."
+        },
+        {
+          "id": "y-letters",
+          "text": "That's why models can stumble when they count letters, or calculate with long numbers. Leave that to normal code."
+        }
+      ]
+    },
+    {
+      "id": "mistake-memory",
+      "section": "mistakes",
+      "heading": "Mistake 3: expecting it to remember",
+      "beats": [
+        {
+          "id": "z-memory",
+          "text": "Mistake three. People tell it something today, and expect that it knows it tomorrow. But the weights are frozen."
+        },
+        {
+          "id": "z-send",
+          "text": "If it should know something, you have to send it. Every time."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Does every language cost the same? Take one short sentence, in English, and in two other languages."
+        },
+        {
+          "id": "e-count",
+          "text": "Count the characters, and the tokens. Guess the result first."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "What languages cost",
+      "beats": [
+        {
+          "id": "e-solution",
+          "text": "Here's mine. The library is open today. It's six tokens in English, and nine in Spanish."
+        },
+        {
+          "id": "e-hindi",
+          "text": "In Hindi, it's twenty-one. Fewer characters, but more than three times as many tokens. The tokenizer saw less Hindi, so it cuts smaller pieces. Your users pay for that, so measure it."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "A model predicts the next token, one after another."
+        },
+        {
+          "id": "u-two",
+          "text": "Tokens are what you pay for, and what the context window counts."
+        },
+        {
+          "id": "u-three",
+          "text": "Temperature decides how it picks. And likely isn't the same as true."
+        },
+        {
+          "id": "u-next",
+          "text": "Next time, we make our first real model call, and summarize this paper."
+        }
+      ]
+    }
+  ]
+}

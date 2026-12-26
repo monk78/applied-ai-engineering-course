@@ -1,0 +1,59 @@
+{
+  "_setup": [
+    {
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "uv sync -q"
+    },
+    {
+      "cmd": "uv run first_call.py"
+    }
+  ],
+  "curl": [
+    {
+      "cmd": "curl -s localhost:11434/v1/chat/completions --json @request.json -o answer.json"
+    },
+    {
+      "cmd": "jq '.choices[0]' answer.json"
+    },
+    {
+      "cmd": "jq '.usage' answer.json"
+    }
+  ],
+  "first": [
+    {
+      "cmd": "uv run first_call.py"
+    }
+  ],
+  "summary": [
+    {
+      "cmd": "uv run summarize.py"
+    }
+  ],
+  "cost": [
+    {
+      "cmd": "uv run cost.py"
+    }
+  ],
+  "cut": [
+    {
+      "cmd": "uv run cut_off.py"
+    }
+  ],
+  "forget": [
+    {
+      "cmd": "uv run forget.py"
+    }
+  ],
+  "remember": [
+    {
+      "cmd": "uv run remember.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
+    }
+  ]
+}
