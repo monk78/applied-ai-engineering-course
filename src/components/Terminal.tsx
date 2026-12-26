@@ -62,13 +62,15 @@ export const Terminal = ({
 
     const typed = Math.max(0, Math.floor((frame - typeAt) / FRAMES_PER_CHAR));
     const done = frame >= (outputAt ?? typedBy({ run, typeAt }));
-    rows.push({
-      key: `${i}-in`,
-      prompt: promptFor(run),
-      text: run.input.slice(0, typed),
-      caret: !done && (typed > 0 && typed < run.input.length ? true : blink),
-      opacity: 1,
-    });
+    // A server that is already running writes without being asked.
+    if (run.kind !== "log")
+      rows.push({
+        key: `${i}-in`,
+        prompt: promptFor(run),
+        text: run.input.slice(0, typed),
+        caret: !done && (typed > 0 && typed < run.input.length ? true : blink),
+        opacity: 1,
+      });
     if (!done || !run.output) return;
     const printed = run.output.replace(/\n$/, "").split("\n");
     const lines = printed.flatMap((text, n) => wrap(text, columns).map((part) => ({ text: part, n })));
@@ -123,4 +125,4 @@ export const Terminal = ({
 
 /** Frame at which a command has been typed and Enter pressed. */
 export const typedBy = ({ run, typeAt }: Pick<TerminalStep, "run" | "typeAt">) =>
-  Math.ceil(typeAt + run.input.length * FRAMES_PER_CHAR + RUN_DELAY);
+  run.kind === "log" ? typeAt : Math.ceil(typeAt + run.input.length * FRAMES_PER_CHAR + RUN_DELAY);

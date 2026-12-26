@@ -1,0 +1,27 @@
+{
+  "_setup": [{ "cmd": "uv sync -q" }],
+  "listen": [{ "start": { "cmd": "nc -v -l 8000", "ready": "istening", "name": "listener" } }],
+  "ask": [{ "cmd": "curl -m 1 'http://localhost:8000/papers?year=2017'" }],
+  "heard": [{ "log": "listener" }],
+  "_ignore": [{ "stop": "listener" }],
+  "serve": [{ "start": { "cmd": "python3 -m http.server 8000 -d website -p HTTP/1.1", "ready": "Serving" } }],
+  "answer": [{ "cmd": "curl -i http://localhost:8000/adam.json" }],
+  "missing": [{ "cmd": "curl -i http://localhost:8000/bert.json | head -4" }],
+  "post": [{ "cmd": "curl -i -X POST http://localhost:8000/adam.json | head -4" }],
+  "server-log": [{ "log": "server" }],
+  "amp": [
+    { "cmd": "curl -o /dev/null http://localhost:8000/papers?year=2017&topic=ai" },
+    { "log": "server" },
+    { "cmd": "curl -o /dev/null 'http://localhost:8000/papers?year=2017&topic=ai'" },
+    { "log": "server" }
+  ],
+  "_down": [{ "stop": "server" }],
+  "refused": [{ "cmd": "curl http://localhost:8000/adam.json" }],
+  "public": [
+    { "cmd": "curl https://pypi.org/pypi/fastapi/json | jq '.info | {name, summary, license_expression}'" }
+  ],
+  "look-up": [{ "cmd": "uv run look_up.py" }],
+  "unchecked": [{ "cmd": "uv run unchecked.py" }],
+  "checked": [{ "cmd": "uv run checked.py 2>&1 | tail -3" }],
+  "solution": [{ "cmd": "uv run solution.py" }]
+}

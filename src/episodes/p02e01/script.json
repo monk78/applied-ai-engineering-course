@@ -1,0 +1,315 @@
+{
+  "id": "p02e01",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "What happens in an HTTP request",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Every time you open a website, use an app, or ask a chatbot something, the same thing happens. One computer sends a few lines of text to another one, and gets a few lines of text back."
+        },
+        {
+          "id": "intro-goal",
+          "text": "That is HTTP, and it is much simpler than most people think. In this episode, we look at these lines directly. After that, web frameworks are no longer magic. They just read and write such text."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "The words you need",
+      "beats": [
+        {
+          "id": "c-client",
+          "text": "A client is the one who asks. That can be a browser, an app, or your Python program. A server is the one who waits, and answers."
+        },
+        {
+          "id": "c-http",
+          "text": "HTTP is the language between them. It is a set of rules for how a question has to look, which is called a request, and how an answer has to look, which is called a response."
+        },
+        {
+          "id": "c-url",
+          "text": "And a URL is the address of something. You have seen thousands of them. In a minute, you will know what every part means."
+        },
+        {
+          "id": "c-curl",
+          "text": "Our tool for today is called curl. It is a program for the terminal that sends requests, and shows you the answer without any decoration."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why look at the raw text?",
+      "beats": [
+        {
+          "id": "w-frame",
+          "text": "You could go directly to FastAPI, and never see any of this. That works, until something goes wrong. A browser says failed to fetch. A customer says, your API is broken."
+        },
+        {
+          "id": "w-look",
+          "text": "Then it helps to know what really travels over the line. Every web framework, every language model API, and every browser uses the same few lines. You learn them once."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The order slip in a restaurant",
+      "beats": [
+        {
+          "id": "a-order",
+          "text": "Think of a restaurant. You write an order slip. On it is what you want, for which table, and perhaps a note: no onions, please. The waiter takes it to the kitchen."
+        },
+        {
+          "id": "a-answer",
+          "text": "From the kitchen, a tray comes back. There is a small card on it. Here you are. Or, we don't have that. Or, the oven is broken. And with luck, there is also some food."
+        },
+        {
+          "id": "a-memory",
+          "text": "But this kitchen has no memory. With every slip, it has forgotten all the earlier ones. If something is important, you have to write it on every slip again. HTTP works in exactly that way."
+        }
+      ]
+    },
+    {
+      "id": "url",
+      "section": "architecture",
+      "heading": "The parts of a URL",
+      "beats": [
+        {
+          "id": "u-scheme",
+          "text": "Let's take an address apart. At the beginning is the scheme. HTTPS means: talk HTTP, but encrypted."
+        },
+        {
+          "id": "u-host",
+          "text": "Then comes the host, the name of the computer. After a colon, there can be a port. That is the number of a door on that computer, because one computer can run many servers."
+        },
+        {
+          "id": "u-path",
+          "text": "The path says which thing you want. It looks like a folder, but the server decides what it means."
+        },
+        {
+          "id": "u-query",
+          "text": "And after the question mark comes the query. These are extra wishes, each with a name and a value. The and sign separates them."
+        }
+      ]
+    },
+    {
+      "id": "listen",
+      "section": "code",
+      "heading": "What a client really sends",
+      "beats": [
+        {
+          "id": "l-listen",
+          "text": "Now let's catch a request. {nc,|N C,} short for netcat, is a small tool that listens at a door, and prints everything that arrives. It isn't a real server. It never answers."
+        },
+        {
+          "id": "l-send",
+          "text": "In a second terminal, we send a request with curl. Localhost means: this very computer. Dash m one means: give up after one second."
+        },
+        {
+          "id": "l-first",
+          "text": "And here it is. This is all that a client sends. The first line has three parts. The method, GET. The path, with the query. And the version of the language."
+        },
+        {
+          "id": "l-headers",
+          "text": "Below it are the headers. Each one is a name, a colon, and a value. Which host I want. Which program I am. And that I accept any kind of answer."
+        }
+      ]
+    },
+    {
+      "id": "respond",
+      "section": "code",
+      "heading": "What a server really answers",
+      "beats": [
+        {
+          "id": "r-serve",
+          "text": "Now a real server. Python has a small one built in. It simply hands out the files of a folder, here a folder called website. We start it at the door 8000."
+        },
+        {
+          "id": "r-ask",
+          "text": "With dash i, curl shows us the complete response. The first line has the status. {200,|two hundred,} OK. It worked."
+        },
+        {
+          "id": "r-headers",
+          "text": "Then the headers again. The content type tells us what kind of thing this is, JSON. And the length says how many characters will follow."
+        },
+        {
+          "id": "r-body",
+          "text": "Then comes one empty line. It separates the headers from the body. And the body is what you actually wanted."
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "section": "code",
+      "heading": "The first digit tells the story",
+      "beats": [
+        {
+          "id": "s-missing",
+          "text": "What if the file doesn't exist? Then we get the famous {404.|four oh four.} Not found."
+        },
+        {
+          "id": "s-digits",
+          "text": "You don't have to learn all the numbers. Look at the first digit. Two means, it worked. Three means, look somewhere else. Four means, you made a mistake. And five means, the server has a problem."
+        },
+        {
+          "id": "s-method",
+          "text": "Now we use another method, POST. GET means, give me something. POST means, here is something new. PUT and PATCH change something, and DELETE removes it. Our little server can't do that, and says so. {501,|five oh one,} unsupported."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "The same thing in Python",
+      "beats": [
+        {
+          "id": "n1",
+          "text": "In Python, we use a package called {httpx.|H T T P X.} Line three sends a GET request, and waits for the response. This time, we ask a real public API, the one of the Python package index."
+        },
+        {
+          "id": "n5",
+          "text": "Line five prints the status code. It is a normal number."
+        },
+        {
+          "id": "n6",
+          "text": "Line six looks into the headers. You use them like a dictionary."
+        },
+        {
+          "id": "n8",
+          "text": "And line eight turns the body into Python dictionaries and lists. From there on, it is ordinary Python."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Ask a public API",
+      "beats": [
+        {
+          "id": "t-curl",
+          "text": "First by hand. The address contains the name of the package. The answer is very long, so we send it through a tool called {jq,|jay queue,} which picks out three fields."
+        },
+        {
+          "id": "t-python",
+          "text": "And now our program. {200,|two hundred,} JSON, and the same information. Two different clients, but on the line, the same few lines of text."
+        }
+      ]
+    },
+    {
+      "id": "mistake-unchecked",
+      "section": "mistakes",
+      "heading": "Mistake 1: not looking at the status",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, we make a typing error in the package name, and use the answer without looking at the status."
+        },
+        {
+          "id": "m1-error",
+          "text": "We get a key error, for info. That sounds like a problem in our code. In fact, the server said {404.|four oh four.} With {raise_for_status,|raise for status,} the real reason appears."
+        }
+      ]
+    },
+    {
+      "id": "mistake-refused",
+      "section": "mistakes",
+      "heading": "Mistake 2: mixing up two errors",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, two errors that sound alike. We have stopped our server, and ask again."
+        },
+        {
+          "id": "m2-error",
+          "text": "Failed to connect. There is no status code, because nobody was there to send one. So a {404|four oh four} is good news in a way. It means, the server is alive, and has understood you. Failed to connect means: wrong address, wrong port, or the server isn't running."
+        }
+      ]
+    },
+    {
+      "id": "mistake-quotes",
+      "section": "mistakes",
+      "heading": "Mistake 3: an address without quotes",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, a trap in the terminal. This address has two query values, but it has no quotes."
+        },
+        {
+          "id": "m3-error",
+          "text": "Look at what the server received. Only the year. For the terminal, the and sign has a meaning of its own, so it cuts the address in two. With quotes, everything arrives."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Write a function that takes the name of a package, and returns its summary from the package index."
+        },
+        {
+          "id": "e-second",
+          "text": "But if the package doesn't exist, it should return None. How can you recognize that?"
+        },
+        {
+          "id": "e-third",
+          "text": "And if anything else goes wrong, it should raise an error."
+        },
+        {
+          "id": "e-pause",
+          "text": "Try it with a real package, and with one that you have made up. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. We put the name into the address. If the status is {404,|four oh four,} we return None, because that is an answer we expect. For every other error, {raise_for_status|raise for status} does the work."
+        },
+        {
+          "id": "z-run",
+          "text": "The first one has a summary. The second one gives us None. Three lines, and your program can deal with an unfriendly world."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. HTTP is text. A request has a method, a path, and headers."
+        },
+        {
+          "id": "sum-2",
+          "text": "A response has a status, headers, and a body."
+        },
+        {
+          "id": "sum-3",
+          "text": "The first digit of the status tells you who has to act. Four, you. Five, the server."
+        },
+        {
+          "id": "sum-4",
+          "text": "And the server forgets you after every request."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we build our own server, with FastAPI. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

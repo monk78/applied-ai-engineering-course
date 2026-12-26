@@ -10,6 +10,7 @@ import {
   part,
   Recap,
   Reveal,
+  Terminals,
   Walkthrough,
 } from "../../components";
 import { ramp, useCues } from "../../lib/scene";
@@ -291,14 +292,15 @@ export const Split = () => {
         />
       </Layer>
       <Layer at={run}>
-        <Demo
-          filename="tests/test_split.py"
-          from={10}
-          layout="stack"
-          focus={[{ lines: [13], at: at("t-read", "expected"), tone: "red" }]}
-          plays={[
-            { session: "install", at: run },
-            { session: "split", at: run + 40, outputAt: at("t-run", "dot") - 20 },
+        <Terminals
+          panes={[
+            {
+              title: "Terminal",
+              plays: [
+                { session: "install", at: run },
+                { session: "split", at: run + 40, outputAt: at("t-run", "dot") - 20 },
+              ],
+            },
           ]}
         />
       </Layer>
@@ -349,6 +351,7 @@ export const Double = () => {
       <Layer at={fake}>
         <Demo
           filename="tests/test_importing.py"
+          from={4}
           focus={[
             { lines: [4, 5], at: at("d-fake", "fake"), tone: "violet" },
             { lines: [9], at: at("d-fake", "network") },
@@ -386,12 +389,13 @@ export const Lines = () => (
 export const Terminal = () => {
   const { at } = useCues();
   return (
-    <Demo
-      filename="tests/test_storage.py"
-      from={18}
-      layout="stack"
-      focus={[{ lines: [18], at: at("r-names", "missing"), tone: "green" }]}
-      plays={[{ session: "all", at: at("r-run"), outputAt: at("r-run", "verbose") }]}
+    <Terminals
+      panes={[
+        {
+          title: "Terminal",
+          plays: [{ session: "all", at: at("r-run"), outputAt: at("r-run", "verbose") }],
+        },
+      ]}
     />
   );
 };
@@ -488,22 +492,23 @@ export const Exercise = () => {
 
 export const Solution = () => {
   const { at, file } = useCues();
+  const run = at("z-run");
   const fix = at("z-fix");
   return (
     <>
-      <Layer at={4} until={fix}>
+      <Layer at={4} until={run}>
         <Demo
           filename="later/test_empty.py"
           title="tests/test_empty.py"
           from={6}
-          layout="stack"
           focus={[
             { lines: [6], at: at("z-code", "Parametrize"), tone: "violet" },
             { lines: [9], at: at("z-code", "lambda"), tone: "green" },
-            { lines: [], at: at("z-run") },
           ]}
-          plays={[{ session: "solution", at: at("z-run") - 80, outputAt: at("z-run") }]}
         />
+      </Layer>
+      <Layer at={run} until={fix}>
+        <Terminals panes={[{ title: "Terminal", plays: [{ session: "solution", at: run + 4 }] }]} />
       </Layer>
       <Layer at={fix}>
         <Demo

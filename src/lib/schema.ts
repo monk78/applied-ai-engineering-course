@@ -77,7 +77,7 @@ export const demoSchema = z.object({
     z.string(),
     z.array(
       z.object({
-        kind: z.enum(["shell", "repl"]),
+        kind: z.enum(["shell", "repl", "log"]),
         /** What stands before the input, when it is not the usual prompt. */
         prompt: z.string().optional(),
         input: z.string(),

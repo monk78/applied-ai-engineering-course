@@ -202,7 +202,17 @@ ${SECTIONS.map((s) => `    "${s}": S.Todo,`).join("\n")}
 };
 
 /** One command, a few lines for the Python prompt, or a program that asks for input, such as a debugger. */
-type Step = { cmd?: string; repl?: string[]; ask?: { cmd: string; prompt: string; lines: string[] } };
+type Step = {
+  cmd?: string;
+  repl?: string[];
+  ask?: { cmd: string; prompt: string; lines: string[] };
+  /** Starts a server and leaves it running. `ready` is what it prints when it can be used. */
+  start?: { cmd: string; ready: string; name?: string };
+  /** What that server has printed since the last time. */
+  log?: string;
+  /** Stops it with Ctrl and C. */
+  stop?: string;
+};
 
 /** Runs the episode's real commands and records what they print. */
 const capture = (id: string) => {
@@ -231,22 +241,74 @@ const capture = (id: string) => {
     PYTHONDONTWRITEBYTECODE: "1",
     // Tools such as uv would otherwise write the name of whoever records the demo into its files.
     GIT_CONFIG_GLOBAL: "/dev/null",
+    CURL_HOME: scratch,
   };
+  // In a terminal, curl shows no progress for a short answer. Here it would, because its output is recorded.
+  writeFileSync(join(scratch, ".curlrc"), "silent\nshow-error\n");
   const clean = (s: string) => shownHome(s.replaceAll(demoDir, SHOWN_DIR));
   const plan = read(join(demoDir, "sessions.json")) as Record<string, Step[]>;
   rmSync(join(demoDir, "sessions.json"));
   const sessions: Demo["sessions"] = {};
+  const servers = new Map<string, { pid: number; path: string; seen: number }>();
+  const pause = (seconds: number) => spawnSync("sleep", [String(seconds)]);
+  const newOutput = (name: string) => {
+    const server = servers.get(name) ?? fail(`No server called ${name} was started`);
+    pause(0.4);
+    const all = readFileSync(server.path, "utf8");
+    const fresh = all.slice(server.seen);
+    server.seen = all.length;
+    return clean(fresh).trimEnd();
+  };
+  const stopServer = (name: string) => {
+    const server = servers.get(name);
+    if (!server) return;
+    try {
+      process.kill(-server.pid, "SIGINT");
+    } catch {
+      return;
+    }
+    for (let i = 0; i < 50 && spawnSync("kill", ["-0", String(-server.pid)]).status === 0; i++) pause(0.1);
+  };
+  const serverStep = (step: Step): Demo["sessions"][string] | null => {
+    if (step.start) {
+      const { cmd, ready, name = "server" } = step.start;
+      stopServer(name);
+      const path = join(scratch, `${name}.log`);
+      const child = spawn("bash", ["-c", `exec ${cmd} > ${path} 2>&1`], {
+        cwd: demoDir,
+        env: { ...env, PYTHONUNBUFFERED: "1" },
+        detached: true,
+        stdio: "ignore",
+      });
+      child.unref();
+      servers.set(name, { pid: child.pid!, path, seen: 0 });
+      for (let i = 0; !(existsSync(path) && readFileSync(path, "utf8").includes(ready)); i++) {
+        if (i > 200) fail(`"${cmd}" never printed "${ready}":\n${readFileSync(path, "utf8")}`);
+        pause(0.1);
+      }
+      return [{ kind: "shell", input: cmd, output: newOutput(name), exitCode: 0 }];
+    }
+    if (step.log) return [{ kind: "log", input: "", output: newOutput(step.log), exitCode: 0 }];
+    if (step.stop) {
+      stopServer(step.stop);
+      return [{ kind: "log", input: "", output: newOutput(step.stop), exitCode: 0 }];
+    }
+    return null;
+  };
 
   for (const [name, steps] of Object.entries(plan)) {
     // Preparation, such as installing the project's packages. It is not shown in the lesson.
     if (name.startsWith("_")) {
       for (const step of steps) {
+        if (serverStep(step)) continue;
         const r = spawnSync("bash", ["-c", step.cmd ?? ""], { cwd: demoDir, env, encoding: "utf8" });
         if (r.status) fail(`${name}: "${step.cmd}" failed:\n${r.stdout}${r.stderr}`);
       }
       continue;
     }
     sessions[name] = steps.flatMap((step): Demo["sessions"][string] => {
+      const served = serverStep(step);
+      if (served) return served;
       if (step.cmd) {
         const r = spawnSync("bash", ["-c", `${step.cmd} 2>&1`], { cwd: demoDir, env, encoding: "utf8" });
         return [{ kind: "shell", input: step.cmd, output: clean(r.stdout), exitCode: r.status ?? 1 }];
@@ -291,7 +353,8 @@ const capture = (id: string) => {
       });
     });
   }
-  rmSync(scratch, { recursive: true });
+  for (const name of servers.keys()) stopServer(name);
+  rmSync(scratch, { recursive: true, force: true });
   const python = spawnSync(join(bin, "python"), ["--version"], { encoding: "utf8" }).stdout.trim();
   write(demoPath(id), { python, files: demoFiles(id), sessions } satisfies Demo);
   console.log(`${id}: recorded ${Object.keys(sessions).length} terminal sessions with ${python}`);

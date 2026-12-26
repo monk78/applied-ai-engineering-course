@@ -1,7 +1,7 @@
 {
   "_setup": [{ "cmd": "uv sync -q" }],
   "install": [{ "cmd": "uv add --dev -q pytest" }],
-  "split": [{ "cmd": "uv run pytest -q tests/test_split.py" }],
+  "split": [{ "cmd": "uv run pytest -q --tb=short tests/test_split.py" }],
   "_fix": [{ "cmd": "python3 fix_split.py" }],
   "fixed": [{ "cmd": "uv run pytest -q tests/test_split.py" }],
   "storage": [{ "cmd": "uv run pytest -q tests/test_storage.py" }],

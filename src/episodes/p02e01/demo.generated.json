@@ -1,0 +1,152 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "checked.py": "import httpx\n\nresponse = httpx.get(\"https://pypi.org/pypi/fastapii/json\")\nresponse.raise_for_status()\ndata = response.json()\nprint(data[\"info\"][\"summary\"])\n",
+    "look_up.py": "import httpx\n\nresponse = httpx.get(\"https://pypi.org/pypi/fastapi/json\")\n\nprint(response.status_code)\nprint(response.headers[\"content-type\"])\n\ndata = response.json()\nprint(data[\"info\"][\"name\"], data[\"info\"][\"license_expression\"])\nprint(data[\"info\"][\"summary\"])\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"httpx>=0.28.1\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "solution.py": "import httpx\n\n\ndef summary(package: str) -> str | None:\n    response = httpx.get(f\"https://pypi.org/pypi/{package}/json\")\n    if response.status_code == 404:\n        return None\n    response.raise_for_status()\n    return response.json()[\"info\"][\"summary\"]\n\n\nprint(summary(\"httpx\"))\nprint(summary(\"no-such-package-93\"))\n",
+    "src/research_assistant/__init__.py": "",
+    "unchecked.py": "import httpx\n\nresponse = httpx.get(\"https://pypi.org/pypi/fastapii/json\")\ndata = response.json()\nprint(data[\"info\"][\"summary\"])\n",
+    "website/adam.json": "{\"title\": \"Adam\", \"pages\": 15}\n"
+  },
+  "sessions": {
+    "listen": [
+      {
+        "kind": "shell",
+        "input": "nc -v -l 8000",
+        "output": "Listening on 0.0.0.0 8000",
+        "exitCode": 0
+      }
+    ],
+    "ask": [
+      {
+        "kind": "shell",
+        "input": "curl -m 1 'http://localhost:8000/papers?year=2017'",
+        "output": "curl: (28) Operation timed out after 1002 milliseconds with 0 bytes received\n",
+        "exitCode": 28
+      }
+    ],
+    "heard": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "Connection received on localhost 52082\nGET /papers?year=2017 HTTP/1.1\r\nHost: localhost:8000\r\nUser-Agent: curl/8.5.0\r\nAccept: */*",
+        "exitCode": 0
+      }
+    ],
+    "serve": [
+      {
+        "kind": "shell",
+        "input": "python3 -m http.server 8000 -d website -p HTTP/1.1",
+        "output": "Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...",
+        "exitCode": 0
+      }
+    ],
+    "answer": [
+      {
+        "kind": "shell",
+        "input": "curl -i http://localhost:8000/adam.json",
+        "output": "HTTP/1.1 200 OK\r\nServer: SimpleHTTP/0.6 Python/3.14.6\r\nDate: Sat, 26 Dec 2026 14:15:21 GMT\r\nContent-type: application/json\r\nContent-Length: 31\r\nLast-Modified: Sat, 26 Dec 2026 14:15:18 GMT\r\n\r\n{\"title\": \"Adam\", \"pages\": 15}\n",
+        "exitCode": 0
+      }
+    ],
+    "missing": [
+      {
+        "kind": "shell",
+        "input": "curl -i http://localhost:8000/bert.json | head -4",
+        "output": "HTTP/1.1 404 File not found\r\nServer: SimpleHTTP/0.6 Python/3.14.6\r\nDate: Sat, 26 Dec 2026 14:15:21 GMT\r\nConnection: close\r\n",
+        "exitCode": 0
+      }
+    ],
+    "post": [
+      {
+        "kind": "shell",
+        "input": "curl -i -X POST http://localhost:8000/adam.json | head -4",
+        "output": "HTTP/1.1 501 Unsupported method ('POST')\r\nServer: SimpleHTTP/0.6 Python/3.14.6\r\nDate: Sat, 26 Dec 2026 14:15:21 GMT\r\nConnection: close\r\n",
+        "exitCode": 0
+      }
+    ],
+    "server-log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "127.0.0.1 - - [26/Dec/2026 14:15:21] \"GET /adam.json HTTP/1.1\" 200 -\n127.0.0.1 - - [26/Dec/2026 14:15:21] code 404, message File not found\n127.0.0.1 - - [26/Dec/2026 14:15:21] \"GET /bert.json HTTP/1.1\" 404 -\n127.0.0.1 - - [26/Dec/2026 14:15:21] code 501, message Unsupported method ('POST')\n127.0.0.1 - - [26/Dec/2026 14:15:21] \"POST /adam.json HTTP/1.1\" 501 -",
+        "exitCode": 0
+      }
+    ],
+    "amp": [
+      {
+        "kind": "shell",
+        "input": "curl -o /dev/null http://localhost:8000/papers?year=2017&topic=ai",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "log",
+        "input": "",
+        "output": "127.0.0.1 - - [26/Dec/2026 14:15:22] code 404, message File not found\n127.0.0.1 - - [26/Dec/2026 14:15:22] \"GET /papers?year=2017 HTTP/1.1\" 404 -",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -o /dev/null 'http://localhost:8000/papers?year=2017&topic=ai'",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "log",
+        "input": "",
+        "output": "127.0.0.1 - - [26/Dec/2026 14:15:22] code 404, message File not found\n127.0.0.1 - - [26/Dec/2026 14:15:22] \"GET /papers?year=2017&topic=ai HTTP/1.1\" 404 -",
+        "exitCode": 0
+      }
+    ],
+    "refused": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/adam.json",
+        "output": "curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server\n",
+        "exitCode": 7
+      }
+    ],
+    "public": [
+      {
+        "kind": "shell",
+        "input": "curl https://pypi.org/pypi/fastapi/json | jq '.info | {name, summary, license_expression}'",
+        "output": "{\n  \"name\": \"fastapi\",\n  \"summary\": \"FastAPI framework, high performance, easy to learn, fast to code, ready for production\",\n  \"license_expression\": \"MIT\"\n}\n",
+        "exitCode": 0
+      }
+    ],
+    "look-up": [
+      {
+        "kind": "shell",
+        "input": "uv run look_up.py",
+        "output": "200\napplication/json\nfastapi MIT\nFastAPI framework, high performance, easy to learn, fast to code, ready for production\n",
+        "exitCode": 0
+      }
+    ],
+    "unchecked": [
+      {
+        "kind": "shell",
+        "input": "uv run unchecked.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/unchecked.py\", line 5, in <module>\n    print(data[\"info\"][\"summary\"])\n          ~~~~^^^^^^^^\nKeyError: 'info'\n",
+        "exitCode": 1
+      }
+    ],
+    "checked": [
+      {
+        "kind": "shell",
+        "input": "uv run checked.py 2>&1 | tail -3",
+        "output": "    raise HTTPStatusError(message, request=request, response=self)\nhttpx.HTTPStatusError: Client error '404 Not Found' for url 'https://pypi.org/pypi/fastapii/json'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py",
+        "output": "The next generation HTTP client.\nNone\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

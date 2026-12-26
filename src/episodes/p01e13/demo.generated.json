@@ -29,8 +29,8 @@
     "split": [
       {
         "kind": "shell",
-        "input": "uv run pytest -q tests/test_split.py",
-        "output": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n_______________________ test_split_keeps_the_last_words ________________________\n\n    def test_split_keeps_the_last_words():\n        paper = Paper(\"Adam\", 15)\n        paper.split(\"one two three\", size=2)\n>       assert paper.chunks == [\"one two\", \"three\"]\nE       AssertionError: assert ['one two'] == ['one two', 'three']\nE         \nE         Right contains one more item: 'three'\nE         Use -v to get more diff\n\ntests/test_split.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_split.py::test_split_keeps_the_last_words - AssertionError:...\n1 failed, 1 passed in 0.04s\n",
+        "input": "uv run pytest -q --tb=short tests/test_split.py",
+        "output": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n_______________________ test_split_keeps_the_last_words ________________________\ntests/test_split.py:13: in test_split_keeps_the_last_words\n    assert paper.chunks == [\"one two\", \"three\"]\nE   AssertionError: assert ['one two'] == ['one two', 'three']\nE     \nE     Right contains one more item: 'three'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_split.py::test_split_keeps_the_last_words - AssertionError:...\n1 failed, 1 passed in 0.03s\n",
         "exitCode": 1
       }
     ],
@@ -54,7 +54,7 @@
       {
         "kind": "shell",
         "input": "uv run pytest -q tests/test_importing.py",
-        "output": ".                                                                        [100%]\n1 passed in 0.07s\n",
+        "output": ".                                                                        [100%]\n1 passed in 0.01s\n",
         "exitCode": 0
       }
     ],
@@ -62,7 +62,7 @@
       {
         "kind": "shell",
         "input": "uv run pytest -v tests",
-        "output": "============================= test session starts ==============================\nplatform linux -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- /home/you/assistant/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/you/assistant\nconfigfile: pyproject.toml\ncollecting ... collected 5 items\n\ntests/test_importing.py::test_import_creates_chunks PASSED               [ 20%]\ntests/test_split.py::test_split_cuts_a_text_into_chunks PASSED           [ 40%]\ntests/test_split.py::test_split_keeps_the_last_words PASSED              [ 60%]\ntests/test_storage.py::test_papers_survive_the_round_trip PASSED         [ 80%]\ntests/test_storage.py::test_a_missing_file_is_an_empty_library PASSED    [100%]\n\n============================== 5 passed in 0.12s ===============================\n",
+        "output": "============================= test session starts ==============================\nplatform linux -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- /home/you/assistant/.venv/bin/python\ncachedir: .pytest_cache\nrootdir: /home/you/assistant\nconfigfile: pyproject.toml\ncollecting ... collected 5 items\n\ntests/test_importing.py::test_import_creates_chunks PASSED               [ 20%]\ntests/test_split.py::test_split_cuts_a_text_into_chunks PASSED           [ 40%]\ntests/test_split.py::test_split_keeps_the_last_words PASSED              [ 60%]\ntests/test_storage.py::test_papers_survive_the_round_trip PASSED         [ 80%]\ntests/test_storage.py::test_a_missing_file_is_an_empty_library PASSED    [100%]\n\n============================== 5 passed in 0.09s ===============================\n",
         "exitCode": 0
       }
     ],
@@ -70,7 +70,7 @@
       {
         "kind": "shell",
         "input": "uv run pytest -q mistakes/test_lost.py",
-        "output": "\nno tests ran in 0.04s\n",
+        "output": "\nno tests ran in 0.01s\n",
         "exitCode": 5
       }
     ],
@@ -78,7 +78,7 @@
       {
         "kind": "shell",
         "input": "uv run pytest -q mistakes/test_shared.py",
-        "output": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n_________________________________ test_second __________________________________\n\n    def test_second():\n        paper.split(\"three four\", size=2)\n>       assert len(paper.chunks) == 1\nE       AssertionError: assert 2 == 1\nE        +  where 2 = len(['one two', 'three four'])\nE        +    where ['one two', 'three four'] = Paper(title='Adam', pages=15, chunks=['one two', 'three four']).chunks\n\nmistakes/test_shared.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED mistakes/test_shared.py::test_second - AssertionError: assert 2 == 1\n1 failed, 1 passed in 0.03s\n",
+        "output": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n_________________________________ test_second __________________________________\n\n    def test_second():\n        paper.split(\"three four\", size=2)\n>       assert len(paper.chunks) == 1\nE       AssertionError: assert 2 == 1\nE        +  where 2 = len(['one two', 'three four'])\nE        +    where ['one two', 'three four'] = Paper(title='Adam', pages=15, chunks=['one two', 'three four']).chunks\n\nmistakes/test_shared.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED mistakes/test_shared.py::test_second - AssertionError: assert 2 == 1\n1 failed, 1 passed in 0.04s\n",
         "exitCode": 1
       }
     ],
@@ -86,7 +86,7 @@
       {
         "kind": "shell",
         "input": "uv run pytest -q mistakes/test_never_fails.py",
-        "output": ".                                                                        [100%]\n1 passed in 0.02s\n",
+        "output": ".                                                                        [100%]\n1 passed in 0.01s\n",
         "exitCode": 0
       }
     ],
@@ -94,7 +94,7 @@
       {
         "kind": "shell",
         "input": "uv run pytest -q --tb=line tests/test_empty.py",
-        "output": ".FF                                                                      [100%]\n=================================== FAILURES ===================================\nE   Failed: DID NOT RAISE ValueError\n/home/you/assistant/tests/test_empty.py:8: Failed: DID NOT RAISE ValueError\nE   Failed: DID NOT RAISE ValueError\n/home/you/assistant/tests/test_empty.py:8: Failed: DID NOT RAISE ValueError\n=========================== short test summary info ============================\nFAILED tests/test_empty.py::test_an_empty_text_is_rejected[   ] - Failed: DID...\nFAILED tests/test_empty.py::test_an_empty_text_is_rejected[\\n] - Failed: DID ...\n2 failed, 1 passed in 0.04s\n",
+        "output": ".FF                                                                      [100%]\n=================================== FAILURES ===================================\nE   Failed: DID NOT RAISE ValueError\n/home/you/assistant/tests/test_empty.py:8: Failed: DID NOT RAISE ValueError\nE   Failed: DID NOT RAISE ValueError\n/home/you/assistant/tests/test_empty.py:8: Failed: DID NOT RAISE ValueError\n=========================== short test summary info ============================\nFAILED tests/test_empty.py::test_an_empty_text_is_rejected[   ] - Failed: DID...\nFAILED tests/test_empty.py::test_an_empty_text_is_rejected[\\n] - Failed: DID ...\n2 failed, 1 passed in 0.03s\n",
         "exitCode": 1
       }
     ],
@@ -102,7 +102,7 @@
       {
         "kind": "shell",
         "input": "uv run pytest -q tests",
-        "output": "........                                                                 [100%]\n8 passed in 0.07s\n",
+        "output": "........                                                                 [100%]\n8 passed in 0.05s\n",
         "exitCode": 0
       }
     ]

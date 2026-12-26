@@ -23,7 +23,11 @@ const columnsIn = (width: number, size: number) => Math.floor((width - 62) / (MO
 const rowsOf = (steps: TerminalStep[], columns: number) =>
   steps.reduce((rows, { run }) => {
     const printed = run.output ? run.output.replace(/\n$/, "").split("\n") : [];
-    return rows + 1 + printed.reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / columns)), 0);
+    return (
+      rows +
+      (run.kind === "log" ? 0 : 1) +
+      printed.reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / columns)), 0)
+    );
   }, 0);
 
 type Fit = { side: boolean; code: number; terminal: number; codeBox: number; score: number };
@@ -211,13 +215,15 @@ export const Cards = ({
 }: {
   cards: { at: number; name: string; example: string; meaning: string; tone: Tone }[];
 }) => (
-  <div style={{ display: "flex", flexDirection: "column", gap: cards.length > 3 ? 14 : 24 }}>
+  <div
+    style={{
+      display: "grid",
+      gridTemplateColumns: cards.length > 3 ? "1fr 1fr" : "1fr",
+      gap: 24,
+    }}
+  >
     {cards.map((card) => (
-      <InfoCard
-        key={card.name}
-        {...card}
-        style={cards.length > 3 ? { padding: "8px 34px 10px" } : { height: 194 }}
-      />
+      <InfoCard key={card.name} {...card} style={{ height: cards.length > 3 ? 260 : 194 }} />
     ))}
   </div>
 );
@@ -232,3 +238,38 @@ export const Layer = ({ at, until, children }: { at: number; until?: number; chi
     {children}
   </Reveal>
 );
+
+/** Several terminals at once, such as a client and a server, in the largest size that shows all their output. */
+export const Terminals = ({
+  panes,
+  height = H,
+}: {
+  panes: { title: string; plays: Play[]; at?: number }[];
+  height?: number;
+}) => {
+  // The number of panes of a scene never changes, so the order of these hooks is stable.
+  const steps = panes.map((pane) => usePlays(pane.plays));
+  const gaps = GAP * (panes.length - 1);
+  let size = 32;
+  const needed = (i: number, at: number) =>
+    TITLE + PADDING + rowsOf(steps[i]!, columnsIn(W, at)) * Math.round(at * 1.6);
+  const total = (at: number) => panes.reduce((sum, _, i) => sum + needed(i, at), gaps);
+  while (size > SMALLEST && (total(size) > height || inputs(steps.flat()) > columnsIn(W, size))) size--;
+  if (total(size) > height) throw new Error("The output of these terminals does not fit.");
+  const spare = Math.min(40, (height - total(size)) / panes.length);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: GAP }}>
+      {panes.map((pane, i) => (
+        <Reveal key={pane.title} at={pane.at ?? 0}>
+          <Terminal
+            title={pane.title}
+            height={needed(i, size) - TITLE + spare}
+            fontSize={size}
+            columns={columnsIn(W, size)}
+            steps={steps[i]!}
+          />
+        </Reveal>
+      ))}
+    </div>
+  );
+};
