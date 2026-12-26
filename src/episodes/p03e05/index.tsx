@@ -11,7 +11,7 @@ export const episode: EpisodeDefinition = {
   demo: demoSchema.parse(demo),
   fullBleed: ["intro"],
   scenes: {
-    title: S.Title,
+    intro: S.Intro,
     driver: S.Driver,
     orm: S.Orm,
     analogy: S.Analogy,

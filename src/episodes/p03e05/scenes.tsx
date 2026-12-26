@@ -1,5 +1,6 @@
 import { AbsoluteFill } from "remotion";
 import {
+  type FocusStep,
   Cards,
   Chain,
   Demo,
@@ -14,9 +15,8 @@ import {
   Terminals,
 } from "../../components";
 import { useCues } from "../../lib/scene";
-import { color, STAGE } from "../../theme/tokens";
-
-export const Title = () => {
+import { STAGE } from "../../theme/tokens";
+export const Intro = () => {
   const { at } = useCues();
   return (
     <AbsoluteFill>
@@ -35,7 +35,6 @@ export const Title = () => {
     </AbsoluteFill>
   );
 };
-
 export const Driver = () => {
   const { at, end } = useCues();
   const code = at("d-connect");
@@ -66,7 +65,6 @@ export const Driver = () => {
     </>
   );
 };
-
 export const Orm = () => {
   const { at } = useCues();
   const tool = at("o-orm");
@@ -117,7 +115,6 @@ export const Orm = () => {
     </>
   );
 };
-
 export const Analogy = () => {
   const { at } = useCues();
   return (
@@ -148,7 +145,6 @@ export const Analogy = () => {
     />
   );
 };
-
 export const Engine = () => {
   const { at, end } = useCues();
   const node = { y: 40, w: 330, h: 190 } as const;
@@ -195,12 +191,22 @@ export const Engine = () => {
         { from: "code", to: "sa", at: sa + 8, label: "objects", flow: [sa + 20, engine] },
         { from: "sa", to: "engine", at: engine + 8, label: "SQL", flow: [engine + 20, driver] },
         { from: "engine", to: "driver", at: driver + 8, flow: [driver + 20, end("e-driver")] },
-        { from: "driver", to: "db", at: at("e-driver", "PostgreSQL,"), shift: -40, label: "SQL" },
+        {
+          from: "driver",
+          to: "db",
+          at: at("e-driver", "PostgreSQL,"),
+          shift: -60,
+          exit: "bottom",
+          enter: "top",
+          label: "SQL",
+        },
         {
           from: "db",
           to: "driver",
           at: back,
-          shift: 40,
+          shift: 60,
+          exit: "top",
+          enter: "bottom",
           label: "rows",
           tone: "green",
           flow: [back + 10, end("e-driver")],
@@ -209,7 +215,6 @@ export const Engine = () => {
     />
   );
 };
-
 export const Code = () => {
   const { at } = useCues();
   const model = at("c-base");
@@ -244,24 +249,28 @@ export const Code = () => {
     </>
   );
 };
-
 export const Lines = () => {
   const { at } = useCues();
+  const chunk = at("l-fk");
+  const back = at("l-rel");
+  const lines = (from: number, to: number, focus: FocusStep[]) => (
+    <Demo filename="src/research_assistant/models.py" title="models.py" from={from} to={to} focus={focus} />
+  );
   return (
-    <Demo
-      filename="src/research_assistant/models.py"
-      title="models.py"
-      from={9}
-      to={25}
-      focus={[
-        { lines: [12], at: at("l-id"), tone: "blue" },
-        { lines: [13], at: at("l-title"), tone: "violet" },
-        { lines: [14], at: at("l-year"), tone: "green" },
-        { lines: [15], at: at("l-pages"), tone: "amber" },
-        { lines: [23], at: at("l-fk"), tone: "blue" },
-        { lines: [16, 25], at: at("l-rel"), tone: "violet" },
-      ]}
-    />
+    <>
+      <Layer at={4} until={chunk}>
+        {lines(9, 16, [
+          { lines: [12], at: at("l-id"), tone: "blue" },
+          { lines: [13], at: at("l-title"), tone: "violet" },
+          { lines: [14], at: at("l-year"), tone: "green" },
+          { lines: [15], at: at("l-pages"), tone: "amber" },
+        ])}
+      </Layer>
+      <Layer at={chunk} until={back}>
+        {lines(19, 25, [{ lines: [23], at: at("l-fk", "foreign"), tone: "blue" }])}
+      </Layer>
+      <Layer at={back}>{lines(9, 25, [{ lines: [16, 25], at: back + 4, tone: "violet" }])}</Layer>
+    </>
   );
 };
 
@@ -291,7 +300,6 @@ export const Sql = () => {
     </>
   );
 };
-
 export const Use = () => {
   const { at } = useCues();
   const run = at("u-run") - 10;
@@ -325,7 +333,6 @@ export const Use = () => {
     </>
   );
 };
-
 export const MistakeInject = () => {
   const { at } = useCues();
   return (
@@ -344,34 +351,43 @@ export const MistakeInject = () => {
     />
   );
 };
-
 export const MistakeColumn = () => {
   const { at } = useCues();
+  const run = at("m2-add", "call") - 14;
   return (
     <>
-      <Demo
-        filename="models_read.py"
-        title="models.py"
-        from={12}
-        to={16}
-        height={470}
-        layout="stack"
-        focus={[{ lines: [16], at: at("m2-add", "column"), tone: "amber" }]}
-        plays={[
-          { session: "column", at: at("m2-add", "call") - 10 },
-          { session: "column", step: 1, at: at("m2-error") - 20 },
-        ]}
-      />
-      <Phrases
-        lines={[
-          { at: at("m2-nothing", "only"), text: "create_all creates. It never changes", tone: "amber" },
-          { at: at("m2-error", "migrations,"), text: "Changing a table: a migration", tone: "green" },
-        ]}
-      />
+      <Layer at={4} until={run}>
+        <Demo
+          filename="models_read.py"
+          title="models.py"
+          from={9}
+          to={17}
+          focus={[{ lines: [16], at: at("m2-add", "column"), tone: "amber" }]}
+        />
+      </Layer>
+      <Layer at={run}>
+        <Terminals
+          height={470}
+          panes={[
+            {
+              title: "Terminal",
+              plays: [
+                { session: "column", at: run + 6 },
+                { session: "column", step: 1, at: at("m2-error") - 20 },
+              ],
+            },
+          ]}
+        />
+        <Phrases
+          lines={[
+            { at: at("m2-nothing", "only"), text: "create_all creates. It never changes", tone: "amber" },
+            { at: at("m2-error", "migrations,"), text: "Changing a table: a migration", tone: "green" },
+          ]}
+        />
+      </Layer>
     </>
   );
 };
-
 export const MistakeLate = () => {
   const { at } = useCues();
   return (
@@ -386,7 +402,6 @@ export const MistakeLate = () => {
     />
   );
 };
-
 export const Exercise = () => {
   const { at, end } = useCues();
   return (
@@ -410,7 +425,6 @@ export const Exercise = () => {
     />
   );
 };
-
 export const Solution = () => {
   const { at } = useCues();
   const sql = at("z-sql");
@@ -433,7 +447,6 @@ export const Solution = () => {
     </>
   );
 };
-
 export const Summary = () => {
   const { at } = useCues();
   return (
@@ -443,7 +456,7 @@ export const Summary = () => {
         { at: at("r-two"), text: <>Types become columns, relationships connect them</> },
         { at: at("r-three"), text: <>Values always travel as parameters</> },
       ]}
-      next="Next: sessions and queries"
+      next="sessions and queries"
       nextAt={at("r-next")}
     />
   );

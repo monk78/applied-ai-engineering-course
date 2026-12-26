@@ -28,8 +28,8 @@
     "sql": [
       {
         "kind": "shell",
-        "input": "uv run show_sql.py",
-        "output": "\nCREATE TABLE papers (\n\tid SERIAL NOT NULL, \n\ttitle VARCHAR NOT NULL, \n\tyear INTEGER NOT NULL, \n\tpages INTEGER, \n\tPRIMARY KEY (id), \n\tUNIQUE (title)\n)\n\n\n\nCREATE TABLE chunks (\n\tid SERIAL NOT NULL, \n\tpaper_id INTEGER NOT NULL, \n\ttext VARCHAR NOT NULL, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(paper_id) REFERENCES papers (id) ON DELETE CASCADE\n)\n\n\n",
+        "input": "uv run show_sql.py | grep .",
+        "output": "CREATE TABLE papers (\n\tid SERIAL NOT NULL, \n\ttitle VARCHAR NOT NULL, \n\tyear INTEGER NOT NULL, \n\tpages INTEGER, \n\tPRIMARY KEY (id), \n\tUNIQUE (title)\n)\nCREATE TABLE chunks (\n\tid SERIAL NOT NULL, \n\tpaper_id INTEGER NOT NULL, \n\ttext VARCHAR NOT NULL, \n\tPRIMARY KEY (id), \n\tFOREIGN KEY(paper_id) REFERENCES papers (id) ON DELETE CASCADE\n)\n",
         "exitCode": 0
       }
     ],
@@ -98,8 +98,8 @@
     "solution": [
       {
         "kind": "shell",
-        "input": "uv run solution.py",
-        "output": "\nCREATE TABLE authors (\n\tid SERIAL NOT NULL, \n\tname VARCHAR NOT NULL, \n\twebsite VARCHAR, \n\tadded_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, \n\tPRIMARY KEY (id), \n\tUNIQUE (name)\n)\n\n\n",
+        "input": "uv run solution.py | grep .",
+        "output": "CREATE TABLE authors (\n\tid SERIAL NOT NULL, \n\tname VARCHAR NOT NULL, \n\twebsite VARCHAR, \n\tadded_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, \n\tPRIMARY KEY (id), \n\tUNIQUE (name)\n)\n",
         "exitCode": 0
       }
     ]

@@ -1,0 +1,55 @@
+{
+  "_up": [
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q; uv run fill.py"
+    }
+  ],
+  "changes": [
+    {
+      "cmd": "uv run changes.py"
+    }
+  ],
+  "same": [
+    {
+      "cmd": "uv run same.py"
+    }
+  ],
+  "nplus": [
+    {
+      "cmd": "uv run n_plus_one.py"
+    }
+  ],
+  "eager": [
+    {
+      "cmd": "uv run eager.py"
+    }
+  ],
+  "repo": [
+    {
+      "cmd": "uv run use_repository.py"
+    }
+  ],
+  "forgotten": [
+    {
+      "cmd": "uv run forgotten.py"
+    },
+    {
+      "cmd": "docker compose exec db psql -U assistant -c \"SELECT * FROM papers WHERE title = 'T5'\""
+    }
+  ],
+  "detached": [
+    {
+      "cmd": "uv run detached.py 2>&1 | grep -o '^Adam\\|Detached[A-Za-z]*:\\|lazy load .*proceed'"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run try_search.py"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}

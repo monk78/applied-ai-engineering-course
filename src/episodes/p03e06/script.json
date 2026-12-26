@@ -1,0 +1,330 @@
+{
+  "id": "p03e06",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Sessions and queries",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "You change the year of a paper. Just an attribute, on an object. How does the database find out?"
+        },
+        {
+          "id": "i-plan",
+          "text": "The answer is the session. Today, we'll watch every query it sends."
+        },
+        {
+          "id": "i-end",
+          "text": "And we'll find a mistake that makes an app slower with every paper you add."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "What a session is",
+      "beats": [
+        {
+          "id": "c-session",
+          "text": "A session is a conversation with the database. It has a beginning, some work, and an end."
+        },
+        {
+          "id": "c-remember",
+          "text": "It remembers every object it has loaded, and every change you make to it."
+        },
+        {
+          "id": "c-unit",
+          "text": "When you say commit, it sends all of these changes together. This idea is called a unit of work."
+        },
+        {
+          "id": "c-select",
+          "text": "And to ask questions, you give it a select, like in the last episode."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not write immediately?",
+      "beats": [
+        {
+          "id": "w-each",
+          "text": "We could send every change right away. But then we'd make many small trips, and other people would see half of our work."
+        },
+        {
+          "id": "w-all",
+          "text": "The session waits. At the end, it needs few trips, in one transaction. So it's all, or nothing."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The shopping cart",
+      "beats": [
+        {
+          "id": "a-cart",
+          "text": "Think of an online shop. You put things into a cart, take one out again, and change a number."
+        },
+        {
+          "id": "a-warehouse",
+          "text": "So far, the warehouse knows nothing about it."
+        },
+        {
+          "id": "a-pay",
+          "text": "Only when you check out, one order goes out, with everything in it. The cart is the session, and the checkout is commit."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "The life of a session",
+      "beats": [
+        {
+          "id": "f-open",
+          "text": "So this is its life. First, the session opens. Nothing has been sent yet."
+        },
+        {
+          "id": "f-load",
+          "text": "Then we load a paper. It asks the database once, and remembers the object."
+        },
+        {
+          "id": "f-change",
+          "text": "We change it. The session takes a note, and nothing more."
+        },
+        {
+          "id": "f-flush",
+          "text": "Before the commit, it writes its notes as SQL. This step is called flush."
+        },
+        {
+          "id": "f-commit",
+          "text": "Then comes commit, and the changes are permanent."
+        },
+        {
+          "id": "f-close",
+          "text": "At the end, the session closes, and gives its connection back."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Watch it work",
+      "beats": [
+        {
+          "id": "k-tool",
+          "text": "I've added a small tool. It prints every query, right when it's sent. Now look at the order."
+        },
+        {
+          "id": "k-get",
+          "text": "Get loads the paper with ID one. That's the first query."
+        },
+        {
+          "id": "k-change",
+          "text": "We change the year, and we add a new paper. We see both messages, but no SQL."
+        },
+        {
+          "id": "k-commit",
+          "text": "Only now, at commit, two queries go out. An update, and an insert. Then, the commit."
+        },
+        {
+          "id": "k-only",
+          "text": "And look at the update. It only sets the year, because only the year has changed."
+        }
+      ]
+    },
+    {
+      "id": "same",
+      "section": "code",
+      "heading": "One row, one object",
+      "beats": [
+        {
+          "id": "s-same",
+          "text": "Here's another surprise. We ask for the same paper twice. How many queries will we see?"
+        },
+        {
+          "id": "s-one",
+          "text": "One. The second time, the session gives us the same object again. So one row is always one object."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "A repository for papers",
+      "beats": [
+        {
+          "id": "l-why",
+          "text": "Now let's build a home for our queries. A class that hides them is called a repository."
+        },
+        {
+          "id": "l-init",
+          "text": "It doesn't create a session. It receives one, in line nine."
+        },
+        {
+          "id": "l-add",
+          "text": "Add has no {await,|a wait,} because nothing is sent yet. It only goes into the cart."
+        },
+        {
+          "id": "l-get",
+          "text": "Get is different. It may ask the database, so we wait for it."
+        },
+        {
+          "id": "l-newest",
+          "text": "Newest builds a question. The highest year first, and never more than the limit."
+        },
+        {
+          "id": "l-list",
+          "text": "And {scalars|scalers} means: give me the papers themselves, and not rows with one paper in each."
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "section": "terminal",
+      "heading": "The async session",
+      "beats": [
+        {
+          "id": "u-async",
+          "text": "Our API is {async,|a-sync,} so our session should be, too. It's called {async|a-sync} session, and it needs an {async|a-sync} engine. The driver stays the same. {Psycopg|Psycho pee gee} can do both."
+        },
+        {
+          "id": "u-add",
+          "text": "We add a paper, and here we commit. The repository doesn't, because only the caller knows when the work is complete."
+        },
+        {
+          "id": "u-run",
+          "text": "Three papers, the newest first. And our code reads like a sentence."
+        }
+      ]
+    },
+    {
+      "id": "mistake-n",
+      "section": "mistakes",
+      "heading": "Mistake 1: a query in a loop",
+      "beats": [
+        {
+          "id": "m1-loop",
+          "text": "Mistake one is the slow one. This loop is harmless, isn't it? It prints each paper, and its number of chunks."
+        },
+        {
+          "id": "m1-watch",
+          "text": "But watch. One query for the papers. And then one more for every single paper."
+        },
+        {
+          "id": "m1-name",
+          "text": "It's called the N plus one problem. With five papers, nobody notices. With a thousand, it's a thousand and one queries."
+        },
+        {
+          "id": "m1-lazy",
+          "text": "The reason is lazy loading. {SQLAlchemy|sequel alchemy} loads the chunks at the moment you touch them."
+        },
+        {
+          "id": "m1-fix",
+          "text": "So say in advance what you need. {Selectinload|Select in load} fetches the chunks of all papers together. Two queries, no matter how many papers."
+        }
+      ]
+    },
+    {
+      "id": "mistake-forgot",
+      "section": "mistakes",
+      "heading": "Mistake 2: no commit",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Mistake two. We add a paper, and proudly print: saved."
+        },
+        {
+          "id": "m2-look",
+          "text": "But there was no SQL at all, and the paper isn't in the table. Without commit, the session simply throws its notes away."
+        }
+      ]
+    },
+    {
+      "id": "mistake-late",
+      "section": "mistakes",
+      "heading": "Mistake 3: too late",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Mistake three. We use the paper after its session has closed."
+        },
+        {
+          "id": "m3-title",
+          "text": "The title still works. It was already loaded. But the chunks weren't, and now there's nobody left to ask."
+        },
+        {
+          "id": "m3-async",
+          "text": "In an {async|a-sync} session, loading like this fails even earlier. So there, always load what you need in the question itself."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Exercise",
+      "beats": [
+        {
+          "id": "x-task",
+          "text": "Your turn. Give the repository a search. It gets a word, and finds all papers with this word in the title."
+        },
+        {
+          "id": "x-case",
+          "text": "Capital letters shouldn't matter. {LoRA|Lora} in small letters should find {LoRA.|Lora.}"
+        },
+        {
+          "id": "x-n",
+          "text": "And it mustn't cause an N plus one problem."
+        },
+        {
+          "id": "x-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here's one solution. {Ilike|I like} is a like that ignores capital letters. And the percent signs mean: anything before, and anything after."
+        },
+        {
+          "id": "z-load",
+          "text": "{Selectinload|Select in load} brings the chunks along. And the word travels as a parameter, so it's safe."
+        },
+        {
+          "id": "z-run",
+          "text": "We search in small letters, and we find it."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "Summary",
+      "beats": [
+        {
+          "id": "r-one",
+          "text": "A session remembers objects and changes. Commit sends them together."
+        },
+        {
+          "id": "r-two",
+          "text": "Load relationships on purpose, or you'll pay with N plus one queries."
+        },
+        {
+          "id": "r-three",
+          "text": "The repository holds the queries. The caller decides when to commit."
+        },
+        {
+          "id": "r-next",
+          "text": "Next time, our tables have to change, while there's already data in them. For that, we need migrations."
+        }
+      ]
+    }
+  ]
+}

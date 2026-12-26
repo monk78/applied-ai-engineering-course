@@ -11,7 +11,7 @@
   ],
   "sql": [
     {
-      "cmd": "uv run show_sql.py"
+      "cmd": "uv run show_sql.py | grep ."
     }
   ],
   "create": [
@@ -64,7 +64,7 @@
   ],
   "solution": [
     {
-      "cmd": "uv run solution.py"
+      "cmd": "uv run solution.py | grep ."
     }
   ],
   "_down": [

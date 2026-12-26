@@ -1,0 +1,96 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "changes.py": "from sqlalchemy.orm import Session\n\nfrom research_assistant.models import Paper\nfrom research_assistant.watch import watched_engine\n\nwith Session(watched_engine) as session:\n    paper = session.get(Paper, 1)\n    print(\"Found\", paper.title)\n\n    paper.year = 2015\n    print(\"Changed the year\")\n\n    session.add(Paper(title=\"CLIP\", year=2021))\n    print(\"Added CLIP\")\n\n    session.commit()\n    print(\"Committed\")\n",
+    "compose.yaml": "services:\n  db:\n    image: postgres:19\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    volumes:\n      - papers:/var/lib/postgresql\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\nvolumes:\n  papers:\n",
+    "create_tables.py": "from research_assistant.database import engine\nfrom research_assistant.models import Base\n\nBase.metadata.create_all(engine)\nprint(\"Tables:\", \", \".join(Base.metadata.tables))\n",
+    "detached.py": "from sqlalchemy.orm import Session\n\nfrom research_assistant.database import engine\nfrom research_assistant.models import Paper\n\nwith Session(engine) as session:\n    paper = session.get(Paper, 1)\n\nprint(paper.title)\nprint(paper.chunks)\n",
+    "eager.py": "from sqlalchemy import select\nfrom sqlalchemy.orm import Session, selectinload\n\nfrom research_assistant.models import Paper\nfrom research_assistant.watch import watched_engine\n\nwith Session(watched_engine) as session:\n    question = select(Paper).options(selectinload(Paper.chunks))\n    for paper in session.scalars(question):\n        print(paper.title, len(paper.chunks))\n",
+    "fill.py": "from sqlalchemy.orm import Session\n\nfrom research_assistant.database import engine\nfrom research_assistant.models import Base, Chunk, Paper\n\nBase.metadata.drop_all(engine)\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    for title, year in [(\"Adam\", 2014), (\"BERT\", 2018), (\"GPT-3\", 2020), (\"LoRA\", 2021)]:\n        text = f\"{title} in one sentence.\"\n        session.add(Paper(title=title, year=year, chunks=[Chunk(text=text)]))\n    session.commit()\n",
+    "forgotten.py": "from sqlalchemy.orm import Session\n\nfrom research_assistant.models import Paper\nfrom research_assistant.watch import watched_engine\n\nwith Session(watched_engine) as session:\n    session.add(Paper(title=\"T5\", year=2019))\n    print(\"Saved!\")\n",
+    "n_plus_one.py": "from sqlalchemy import select\nfrom sqlalchemy.orm import Session\n\nfrom research_assistant.models import Paper\nfrom research_assistant.watch import watched_engine\n\nwith Session(watched_engine) as session:\n    for paper in session.scalars(select(Paper)):\n        print(paper.title, len(paper.chunks))\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"psycopg[binary]>=3.3.0\", \"sqlalchemy[asyncio]>=2.1.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "same.py": "from sqlalchemy.orm import Session\n\nfrom research_assistant.models import Paper\nfrom research_assistant.watch import watched_engine\n\nwith Session(watched_engine) as session:\n    first = session.get(Paper, 1)\n    second = session.get(Paper, 1)\n    print(first is second)\n",
+    "search.py": "from sqlalchemy import select\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.orm import selectinload\n\nfrom research_assistant.models import Paper\n\n\nclass PaperRepository:\n    def __init__(self, session: AsyncSession) -> None:\n        self.session = session\n\n    def add(self, paper: Paper) -> None:\n        self.session.add(paper)\n\n    async def get(self, paper_id: int) -> Paper | None:\n        return await self.session.get(Paper, paper_id)\n\n    async def newest(self, limit: int = 10) -> list[Paper]:\n        question = (\n            select(Paper)\n            .options(selectinload(Paper.chunks))\n            .order_by(Paper.year.desc(), Paper.id)\n            .limit(limit)\n        )\n        return list(await self.session.scalars(question))\n\n    async def search(self, word: str) -> list[Paper]:\n        question = (\n            select(Paper)\n            .where(Paper.title.ilike(f\"%{word}%\"))\n            .options(selectinload(Paper.chunks))\n            .order_by(Paper.title)\n        )\n        return list(await self.session.scalars(question))\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/database.py": "from sqlalchemy import create_engine\n\nengine = create_engine(\n    \"postgresql+psycopg://assistant:only-for-development@localhost:5432/assistant\"\n)\n",
+    "src/research_assistant/models.py": "from sqlalchemy import ForeignKey\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Paper(Base):\n    __tablename__ = \"papers\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(unique=True)\n    year: Mapped[int]\n    pages: Mapped[int | None]\n    chunks: Mapped[list[\"Chunk\"]] = relationship(back_populates=\"paper\")\n\n\nclass Chunk(Base):\n    __tablename__ = \"chunks\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    paper_id: Mapped[int] = mapped_column(ForeignKey(\"papers.id\", ondelete=\"CASCADE\"))\n    text: Mapped[str]\n    paper: Mapped[Paper] = relationship(back_populates=\"chunks\")\n",
+    "src/research_assistant/py.typed": "",
+    "src/research_assistant/repository.py": "from sqlalchemy import select\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom sqlalchemy.orm import selectinload\n\nfrom research_assistant.models import Paper\n\n\nclass PaperRepository:\n    def __init__(self, session: AsyncSession) -> None:\n        self.session = session\n\n    def add(self, paper: Paper) -> None:\n        self.session.add(paper)\n\n    async def get(self, paper_id: int) -> Paper | None:\n        return await self.session.get(Paper, paper_id)\n\n    async def newest(self, limit: int = 10) -> list[Paper]:\n        question = (\n            select(Paper)\n            .options(selectinload(Paper.chunks))\n            .order_by(Paper.year.desc(), Paper.id)\n            .limit(limit)\n        )\n        return list(await self.session.scalars(question))\n",
+    "src/research_assistant/watch.py": "\"\"\"An engine that prints every query, to see what SQLAlchemy really does.\"\"\"\n\nfrom sqlalchemy import event\n\nfrom research_assistant.database import engine as watched_engine\n\n\n@event.listens_for(watched_engine, \"before_cursor_execute\")\ndef show(connection, cursor, statement, parameters, context, executemany):\n    words = \" \".join(statement.split())\n    print(\"  SQL:\", words if len(words) < 74 else words[:70] + \" ...\")\n\n\n@event.listens_for(watched_engine, \"commit\")\ndef show_commit(connection):\n    print(\"  SQL: COMMIT\")\n",
+    "try_search.py": "import asyncio\n\nfrom search import PaperRepository\nfrom sqlalchemy.ext.asyncio import AsyncSession, create_async_engine\n\nfrom research_assistant.database import engine\n\n\nasync def main() -> None:\n    async with AsyncSession(create_async_engine(engine.url)) as session:\n        for paper in await PaperRepository(session).search(\"lora\"):\n            print(paper.title, paper.year)\n\n\nasyncio.run(main())\n",
+    "use_repository.py": "import asyncio\n\nfrom sqlalchemy.ext.asyncio import AsyncSession, create_async_engine\n\nfrom research_assistant.database import engine\nfrom research_assistant.models import Paper\nfrom research_assistant.repository import PaperRepository\n\nasync_engine = create_async_engine(engine.url)\n\n\nasync def main() -> None:\n    async with AsyncSession(async_engine) as session:\n        papers = PaperRepository(session)\n        papers.add(Paper(title=\"Mamba\", year=2023))\n        await session.commit()\n\n        for paper in await papers.newest(limit=3):\n            print(paper.year, paper.title, len(paper.chunks))\n    await async_engine.dispose()\n\n\nasyncio.run(main())\n"
+  },
+  "sessions": {
+    "changes": [
+      {
+        "kind": "shell",
+        "input": "uv run changes.py",
+        "output": "  SQL: SELECT papers.id, papers.title, papers.year, papers.pages FROM papers  ...\nFound Adam\nChanged the year\nAdded CLIP\n  SQL: UPDATE papers SET year=%(year)s::INTEGER WHERE papers.id = %(papers_id ...\n  SQL: INSERT INTO papers (title, year, pages) VALUES (%(title)s::VARCHAR, %( ...\n  SQL: COMMIT\nCommitted\n",
+        "exitCode": 0
+      }
+    ],
+    "same": [
+      {
+        "kind": "shell",
+        "input": "uv run same.py",
+        "output": "  SQL: SELECT papers.id, papers.title, papers.year, papers.pages FROM papers  ...\nTrue\n",
+        "exitCode": 0
+      }
+    ],
+    "nplus": [
+      {
+        "kind": "shell",
+        "input": "uv run n_plus_one.py",
+        "output": "  SQL: SELECT papers.id, papers.title, papers.year, papers.pages FROM papers\n  SQL: SELECT chunks.id, chunks.paper_id, chunks.text FROM chunks WHERE %(par ...\nBERT 1\n  SQL: SELECT chunks.id, chunks.paper_id, chunks.text FROM chunks WHERE %(par ...\nGPT-3 1\n  SQL: SELECT chunks.id, chunks.paper_id, chunks.text FROM chunks WHERE %(par ...\nLoRA 1\n  SQL: SELECT chunks.id, chunks.paper_id, chunks.text FROM chunks WHERE %(par ...\nAdam 1\n  SQL: SELECT chunks.id, chunks.paper_id, chunks.text FROM chunks WHERE %(par ...\nCLIP 0\n",
+        "exitCode": 0
+      }
+    ],
+    "eager": [
+      {
+        "kind": "shell",
+        "input": "uv run eager.py",
+        "output": "  SQL: SELECT papers.id, papers.title, papers.year, papers.pages FROM papers\n  SQL: SELECT chunks.paper_id, chunks.id, chunks.text FROM chunks WHERE chunk ...\nBERT 1\nGPT-3 1\nLoRA 1\nAdam 1\nCLIP 0\n",
+        "exitCode": 0
+      }
+    ],
+    "repo": [
+      {
+        "kind": "shell",
+        "input": "uv run use_repository.py",
+        "output": "2023 Mamba 0\n2021 LoRA 1\n2021 CLIP 0\n",
+        "exitCode": 0
+      }
+    ],
+    "forgotten": [
+      {
+        "kind": "shell",
+        "input": "uv run forgotten.py",
+        "output": "Saved!\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose exec db psql -U assistant -c \"SELECT * FROM papers WHERE title = 'T5'\"",
+        "output": " id | title | year | pages \n----+-------+------+-------\n(0 rows)\n\n",
+        "exitCode": 0
+      }
+    ],
+    "detached": [
+      {
+        "kind": "shell",
+        "input": "uv run detached.py 2>&1 | grep -o '^Adam\\|Detached[A-Za-z]*:\\|lazy load .*proceed'",
+        "output": "Adam\nDetachedInstanceError:\nlazy load operation of attribute 'chunks' cannot proceed\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run try_search.py",
+        "output": "LoRA 2021\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

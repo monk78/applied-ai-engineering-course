@@ -246,11 +246,13 @@ export const Half = () => {
           panes={[
             {
               title: "Terminal",
-              plays: [0, 1, 2, 3, 4].map((step) => ({
-                session: "whole",
-                step,
-                at: whole + 6 + step * 26,
-              })),
+              plays: [
+                { session: "whole", at: whole + 6 },
+                { session: "whole", step: 1, at: at("h-whole", "Thirty") - 30 },
+                { session: "whole", step: 2, at: at("h-whole", "thirty") - 6 },
+                { session: "whole", step: 3, at: at("h-whole", "COMMIT.") - 6 },
+                { session: "whole", step: 4, at: at("h-whole", "again:") - 24 },
+              ],
             },
           ]}
         />
