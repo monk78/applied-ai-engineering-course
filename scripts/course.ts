@@ -85,12 +85,14 @@ const staleBeats = (script: EpisodeScript, n: Narration | null) =>
 const demoIsStale = (id: string) => {
   const demo = loadDemo(id);
   if (!demo) return true;
-  const plan = read(join(dir(id), "demo/sessions.json")) as Record<
-    string,
-    { cmd?: string; repl?: string[] }[]
-  >;
-  const inputs = (steps: { cmd?: string; repl?: string[] }[]) =>
-    steps.flatMap((s) => (s.cmd ? [s.cmd] : (s.repl ?? [])));
+  const plan = read(join(dir(id), "demo/sessions.json")) as Record<string, Step[]>;
+  const inputs = (steps: Step[]) =>
+    steps.flatMap((s) => {
+      if (s.start) return [s.start.cmd];
+      if (s.ask) return [s.ask.cmd, ...s.ask.lines];
+      if (s.log || s.stop) return [""];
+      return s.cmd ? [s.cmd] : (s.repl ?? []);
+    });
   return (
     JSON.stringify(demoFiles(id)) !== JSON.stringify(demo.files) ||
     Object.entries(plan).some(
