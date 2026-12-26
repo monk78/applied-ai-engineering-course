@@ -1,0 +1,112 @@
+{
+  "_up": [
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait"
+    }
+  ],
+  "schema": [
+    {
+      "cmd": "docker compose exec -T db psql -U assistant < schema.sql"
+    },
+    {
+      "cmd": "docker compose exec -T db psql -U assistant < data.sql"
+    }
+  ],
+  "_o": [
+    {
+      "open": {
+        "cmd": "docker compose exec db psql -U assistant"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "type": [
+        "SELECT * FROM papers;",
+        "SELECT * FROM paper_authors;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "one": [
+    {
+      "type": [
+        "SELECT title, text\nFROM chunks\nJOIN papers ON papers.id = chunks.paper_id;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "many": [
+    {
+      "type": [
+        "SELECT title, name\nFROM papers\nJOIN paper_authors ON paper_id = papers.id\nJOIN authors ON author_id = authors.id\nWHERE name = 'Noam Shazeer';"
+      ],
+      "into": "psql"
+    }
+  ],
+  "count": [
+    {
+      "type": [
+        "SELECT title, count(*)\nFROM papers\nJOIN chunks ON paper_id = papers.id\nGROUP BY papers.id;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "left": [
+    {
+      "type": [
+        "SELECT title, count(chunks.id)\nFROM papers\nLEFT JOIN chunks ON paper_id = papers.id\nGROUP BY papers.id\nORDER BY count DESC, title;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "foreign": [
+    {
+      "type": [
+        "INSERT INTO chunks (paper_id, text) VALUES (99, 'Lost');",
+        "DELETE FROM authors WHERE name = 'Jimmy Ba';"
+      ],
+      "into": "psql"
+    }
+  ],
+  "cross": [
+    {
+      "type": [
+        "SELECT count(*) FROM papers, authors;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "double": [
+    {
+      "type": [
+        "SELECT title, count(name) AS authors, count(text) AS chunks\nFROM papers\nJOIN paper_authors ON paper_authors.paper_id = papers.id\nJOIN authors ON author_id = authors.id\nJOIN chunks ON chunks.paper_id = papers.id\nWHERE title = 'Adam'\nGROUP BY papers.id;",
+        "SELECT title, count(DISTINCT name) AS authors, count(DISTINCT chunks.id) AS chunks\nFROM papers\nJOIN paper_authors ON paper_authors.paper_id = papers.id\nJOIN authors ON author_id = authors.id\nJOIN chunks ON chunks.paper_id = papers.id\nWHERE title = 'Adam'\nGROUP BY papers.id;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "solution": [
+    {
+      "type": [
+        "SELECT name, count(paper_id)\nFROM authors\nLEFT JOIN paper_authors ON author_id = authors.id\nGROUP BY authors.id\nORDER BY count DESC, name;",
+        "SELECT name, count(paper_id)\nFROM authors\nJOIN paper_authors ON author_id = authors.id\nGROUP BY authors.id\nHAVING count(paper_id) >= 2;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "cascade": [
+    {
+      "type": [
+        "DELETE FROM papers WHERE title = 'Adam';",
+        "SELECT count(*) FROM chunks;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}

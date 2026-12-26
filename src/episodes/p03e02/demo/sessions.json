@@ -1,0 +1,124 @@
+{
+  "_up": [
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait"
+    }
+  ],
+  "schema": [
+    {
+      "cmd": "docker compose exec -T db psql -U assistant < schema.sql"
+    },
+    {
+      "cmd": "docker compose exec -T db psql -U assistant < papers.sql"
+    }
+  ],
+  "_o": [
+    {
+      "open": {
+        "cmd": "docker compose exec db psql -U assistant"
+      }
+    }
+  ],
+  "describe": [
+    {
+      "type": [
+        "\\d papers"
+      ],
+      "into": "psql"
+    }
+  ],
+  "insert": [
+    {
+      "type": [
+        "INSERT INTO papers (title, year, pages)\nVALUES ('LoRA', 2021, 26)\nRETURNING *;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "all": [
+    {
+      "type": [
+        "SELECT * FROM papers;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "where": [
+    {
+      "type": [
+        "SELECT title, year\nFROM papers\nWHERE year >= 2018\nORDER BY year DESC, title\nLIMIT 3;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "update": [
+    {
+      "type": [
+        "UPDATE papers SET read = true WHERE id = 3;",
+        "SELECT id, title, read FROM papers;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "delete": [
+    {
+      "type": [
+        "DELETE FROM papers WHERE id = 1;",
+        "INSERT INTO papers (title, year) VALUES ('Adam', 2014) RETURNING id;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "refuse": [
+    {
+      "type": [
+        "INSERT INTO papers (title) VALUES ('CLIP');"
+      ],
+      "into": "psql"
+    }
+  ],
+  "nowhere": [
+    {
+      "type": [
+        "BEGIN;",
+        "DELETE FROM papers;",
+        "SELECT count(*) FROM papers;",
+        "ROLLBACK;",
+        "SELECT count(*) FROM papers;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "quotes": [
+    {
+      "type": [
+        "SELECT year FROM papers WHERE title = \"BERT\";",
+        "SELECT year FROM papers WHERE title = 'BERT';"
+      ],
+      "into": "psql"
+    }
+  ],
+  "null": [
+    {
+      "type": [
+        "SELECT title FROM papers WHERE pages = NULL;",
+        "SELECT title FROM papers WHERE pages IS NULL;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "solution": [
+    {
+      "type": [
+        "SELECT title, pages\nFROM papers\nWHERE NOT read AND year >= 2018\nORDER BY pages DESC NULLS LAST\nLIMIT 3;",
+        "UPDATE papers\nSET pages = 19\nWHERE title = 'RAG' AND pages IS NULL\nRETURNING *;"
+      ],
+      "into": "psql"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}

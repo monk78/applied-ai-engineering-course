@@ -1,0 +1,266 @@
+{
+  "id": "p03e03",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Relationships and joins",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "One paper has several authors. One author has several papers. And a paper is cut into chunks, maybe hundreds. How do you put all of that into tables, without writing anything twice?"
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today, we build the real structure of our research assistant: four tables, and the lines between them. And then we ask questions across all of them."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Keys that point somewhere",
+      "beats": [
+        {
+          "id": "c-foreign",
+          "text": "You know the primary key. A foreign key is a column that holds the primary key of another row. Chunk seven belongs to paper three. That's all."
+        },
+        {
+          "id": "c-kinds",
+          "text": "There are two common kinds. One to many: one paper has many chunks. The chunk remembers its paper. And many to many: papers and authors. For that, we need a small table in between, with pairs."
+        },
+        {
+          "id": "c-join",
+          "text": "A join brings the rows together again, when you ask."
+        },
+        {
+          "id": "c-constraint",
+          "text": "And a constraint is a rule that the database enforces, whoever writes the data. A foreign key is one of them."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Don't write it twice",
+      "beats": [
+        {
+          "id": "w-copy",
+          "text": "You could write the author's name directly into every paper. But then somebody marries, and changes their name. In how many rows? And did you find all of them?"
+        },
+        {
+          "id": "w-once",
+          "text": "So every fact lives in exactly one place, and everything else points to it. Change it there, and it's right everywhere."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The phone's contacts",
+      "beats": [
+        {
+          "id": "a-contacts",
+          "text": "Your phone does the same. In your list of calls, there are a hundred calls with your sister. But her number is saved only once, in your contacts."
+        },
+        {
+          "id": "a-join",
+          "text": "The list looks up the name when it shows you the calls. That's a join. And if she gets a new photo, all hundred calls show it."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "Our four tables",
+      "beats": [
+        {
+          "id": "f-papers",
+          "text": "Here are the papers, each with an id. And here are the chunks. Every chunk has a paper id."
+        },
+        {
+          "id": "f-authors",
+          "text": "The authors are a table of their own. And in between, paper authors. One row says: this paper, that author."
+        },
+        {
+          "id": "f-delete",
+          "text": "Now the question of what happens when a paper is deleted. Its chunks make no sense any more, so they go, too. But the author stays, because there may be other papers."
+        }
+      ]
+    },
+    {
+      "id": "schema",
+      "section": "code",
+      "heading": "The structure",
+      "beats": [
+        {
+          "id": "s-papers",
+          "text": "In the papers, there are two new rules. UNIQUE: there's no title twice. And CHECK: the year must make sense."
+        },
+        {
+          "id": "s-chunks",
+          "text": "The chunks have a paper id, and it REFERENCES papers. ON DELETE CASCADE means: if the paper goes, I go with it."
+        },
+        {
+          "id": "s-pairs",
+          "text": "And this is the table in between. Two foreign keys, and together they are the primary key. So nobody can be the author of the same paper twice."
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "section": "code",
+      "heading": "What is inside",
+      "beats": [
+        {
+          "id": "d-look",
+          "text": "This is what it looks like. Four papers. And the pairs are only numbers. For us, that's hard to read. For the database, it's perfect."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Joining, word by word",
+      "beats": [
+        {
+          "id": "l-one",
+          "text": "We want every chunk, with the title of its paper. FROM chunks, then JOIN papers. And after ON, we say what belongs together: the paper's id, and the chunk's paper id."
+        },
+        {
+          "id": "l-many",
+          "text": "With two joins, we get from the papers to the authors, across the table in between. Which papers did Noam Shazeer write? Two of them."
+        },
+        {
+          "id": "l-group",
+          "text": "And we can count. GROUP BY makes one pile for every paper, and count says how high it is. Adam has three chunks."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "The rules at work",
+      "beats": [
+        {
+          "id": "t-foreign",
+          "text": "Let's try to cheat. A chunk for paper ninety-nine, which doesn't exist. Refused. And deleting an author who still has a paper? Refused, as well."
+        },
+        {
+          "id": "t-cascade",
+          "text": "We delete Adam. That works, and its three chunks are gone with it. Two are left."
+        }
+      ]
+    },
+    {
+      "id": "mistake-left",
+      "section": "mistakes",
+      "heading": "Mistake 1: the missing paper",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "The first mistake. Look at our count again. There were only three papers. Where is RAG?"
+        },
+        {
+          "id": "m1-error",
+          "text": "A normal join keeps only rows with a partner. RAG has no chunks, so it disappears. With LEFT JOIN, every row on the left stays, and the count is zero."
+        }
+      ]
+    },
+    {
+      "id": "mistake-cross",
+      "section": "mistakes",
+      "heading": "Mistake 2: everybody with everybody",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "The second one: two tables, and nobody says how they belong together. Then the database combines every paper with every author. Four times five is twenty."
+        },
+        {
+          "id": "m2-error",
+          "text": "With real tables, that quickly becomes billions. If a query never ends, look for a missing ON."
+        }
+      ]
+    },
+    {
+      "id": "mistake-double",
+      "section": "mistakes",
+      "heading": "Mistake 3: counting twice",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And the third is really mean, because it looks right. We want the number of authors and the number of chunks. Adam has two authors and three chunks, but we get six and six."
+        },
+        {
+          "id": "m3-error",
+          "text": "Two joins multiply. Each author meets each chunk, and two times three is six. DISTINCT counts everything only once. When a number is too high, think of this."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. How many papers does each author have? The highest number first."
+        },
+        {
+          "id": "e-second",
+          "text": "Patrick Lewis has none yet. He should be in the list anyway."
+        },
+        {
+          "id": "e-third",
+          "text": "And then only the authors with at least two. For that, look up the word HAVING."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-left",
+          "text": "A LEFT JOIN from the authors, so nobody gets lost. And we count the paper id, not the star. The star would count the empty row, and Patrick would have one."
+        },
+        {
+          "id": "z-having",
+          "text": "WHERE looks at single rows, before the piles are made. HAVING looks at the finished piles. Only one author is left."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's collect it. Every fact lives in one place, and foreign keys point to it."
+        },
+        {
+          "id": "sum-2",
+          "text": "One to many is a column. Many to many is a table."
+        },
+        {
+          "id": "sum-3",
+          "text": "JOIN needs a partner. LEFT JOIN doesn't."
+        },
+        {
+          "id": "sum-4",
+          "text": "Two joins multiply, so count carefully."
+        },
+        {
+          "id": "sum-next",
+          "text": "What happens if the power fails between two of these changes? And why is one search slow, and another one fast? Transactions and indexes are next."
+        }
+      ]
+    }
+  ]
+}

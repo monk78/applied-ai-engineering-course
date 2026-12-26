@@ -1,0 +1,271 @@
+{
+  "id": "p03e02",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "SQL from scratch",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Which papers are newer than {2017,|twenty seventeen,} newest first, and only three of them? In Python, that's a loop, a condition, a sort, and a slice. In SQL, it's one sentence."
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today you'll learn that language. Four verbs are enough to create, read, change, and delete. And you'll see how one missing word can delete everything."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Tables and four verbs",
+      "beats": [
+        {
+          "id": "c-sql",
+          "text": "SQL is the language of databases. It's fifty years old, and nearly every database understands it. The special thing: you don't say how. You only say what you want."
+        },
+        {
+          "id": "c-table",
+          "text": "A table has columns, each with a name and a type. Every paper is one row."
+        },
+        {
+          "id": "c-key",
+          "text": "One column is the primary key. It's a number that belongs to one row, and never to another one. Titles can change. The key doesn't."
+        },
+        {
+          "id": "c-crud",
+          "text": "And the four verbs are INSERT, SELECT, UPDATE, and DELETE. People call them CRUD: create, read, update, delete."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not simply Python?",
+      "beats": [
+        {
+          "id": "w-python",
+          "text": "You could load all the papers into Python, and search there. With six papers, nobody notices."
+        },
+        {
+          "id": "w-million",
+          "text": "But with a million, you would send all of them over the network, just to throw nearly all of them away. With SQL, the question goes to the data, and only the answer comes back."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Ordering in a restaurant",
+      "beats": [
+        {
+          "id": "a-order",
+          "text": "It's like ordering in a restaurant. You say: the fish, without onions, please. You don't go into the kitchen, and you don't explain how to hold the knife."
+        },
+        {
+          "id": "a-kitchen",
+          "text": "The kitchen decides how it's done. If they find a faster way next year, you get your fish faster, and your order stays the same."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "How a question is read",
+      "beats": [
+        {
+          "id": "f-from",
+          "text": "You write SELECT first, but the database reads in another order. It begins with FROM: which table?"
+        },
+        {
+          "id": "f-where",
+          "text": "Then WHERE. It looks at the rows, and keeps only those that fit."
+        },
+        {
+          "id": "f-order",
+          "text": "Then it sorts, with ORDER BY. And LIMIT cuts off the rest."
+        },
+        {
+          "id": "f-select",
+          "text": "And SELECT says which columns you get to see. If you remember this order, you'll understand many error messages."
+        }
+      ]
+    },
+    {
+      "id": "schema",
+      "section": "code",
+      "heading": "Create the table",
+      "beats": [
+        {
+          "id": "s-id",
+          "text": "This is our real table. Every line is a column. The first is the key. Generated always as identity means: the database counts for us."
+        },
+        {
+          "id": "s-notnull",
+          "text": "Title and year must be there. That's what NOT NULL says. NULL is the word for: we don't know."
+        },
+        {
+          "id": "s-pages",
+          "text": "The number of pages may be missing. And read, a yes or no, starts with false."
+        },
+        {
+          "id": "s-run",
+          "text": "We save it in a file, and send it to {psql.|P S Q L.} In the same way, we put in five papers."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "One question, word by word",
+      "beats": [
+        {
+          "id": "l-insert",
+          "text": "Now by hand. INSERT INTO, then the table and its columns. VALUES, and then the values, in the same order. Texts are in single quotes. And RETURNING shows us the finished row, with its number."
+        },
+        {
+          "id": "l-select",
+          "text": "SELECT with a star means: all columns."
+        },
+        {
+          "id": "l-where",
+          "text": "And here is our question from the beginning. Title and year, from papers, where the year is at least {2018.|twenty eighteen.} Sorted by year, descending, so newest first. If two are equal, by title. And only three."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Change and delete",
+      "beats": [
+        {
+          "id": "t-update",
+          "text": "We've read BERT, so we change that row. UPDATE names the table, SET says what is new, and WHERE says for which rows. Here, we use the key."
+        },
+        {
+          "id": "t-order",
+          "text": "Look at the list now. BERT has moved to the end! Without ORDER BY, the database promises no order at all. If the order matters, ask for it."
+        },
+        {
+          "id": "t-delete",
+          "text": "DELETE removes a row. And if we add Adam again, it doesn't get number one, but seven. A key is never used twice."
+        },
+        {
+          "id": "t-refuse",
+          "text": "And a paper without a year? Refused. We said so in our table."
+        }
+      ]
+    },
+    {
+      "id": "mistake-where",
+      "section": "mistakes",
+      "heading": "Mistake 1: DELETE without WHERE",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "The first mistake has ruined many weekends. DELETE FROM papers, and no WHERE. That means: all of them. Six rows, gone, and nobody asks if you're sure."
+        },
+        {
+          "id": "m1-error",
+          "text": "Here, we were lucky, because of the word BEGIN before it. With that, we can take it back. More about this soon. Until then, write a SELECT with the same WHERE first, and look at what it finds."
+        }
+      ]
+    },
+    {
+      "id": "mistake-quotes",
+      "section": "mistakes",
+      "heading": "Mistake 2: the wrong quotes",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "The second one: double quotes. In Python, that's the same thing. In SQL, it isn't. Column BERT does not exist, it says."
+        },
+        {
+          "id": "m2-error",
+          "text": "Double quotes are for the names of tables and columns. Texts always get single quotes."
+        }
+      ]
+    },
+    {
+      "id": "mistake-null",
+      "section": "mistakes",
+      "heading": "Mistake 3: comparing with nothing",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And the third: which papers have no number of pages? This looks right, but the answer is empty."
+        },
+        {
+          "id": "m3-error",
+          "text": "NULL means unknown. And is one unknown thing equal to another one? Nobody knows, so the answer is never yes. Write IS NULL, and you'll find them."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Find three papers that you haven't read, from {2018|twenty eighteen} or later, and the longest first."
+        },
+        {
+          "id": "e-second",
+          "text": "RAG has no number of pages. It should come last, and not first."
+        },
+        {
+          "id": "e-third",
+          "text": "Then repair that. RAG has nineteen pages."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-select",
+          "text": "NOT read, and the year. Sorted by pages, descending. And nulls last puts the unknown ones at the end. Otherwise, they would be on top."
+        },
+        {
+          "id": "z-update",
+          "text": "The repair is an UPDATE, with a careful WHERE. Update one, it says. If that number surprises you, stop and look."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's collect it. With SQL, you say what you want, and not how."
+        },
+        {
+          "id": "sum-2",
+          "text": "Every row needs a primary key, and it never changes."
+        },
+        {
+          "id": "sum-3",
+          "text": "No ORDER BY, no promise. No WHERE, no mercy."
+        },
+        {
+          "id": "sum-4",
+          "text": "And NULL means unknown, so ask with IS NULL."
+        },
+        {
+          "id": "sum-next",
+          "text": "One table is a start. But a paper has authors, and an author has papers. How do you connect them? That's next."
+        }
+      ]
+    }
+  ]
+}

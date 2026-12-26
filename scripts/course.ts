@@ -286,7 +286,14 @@ const capture = (id: string) => {
     } catch {
       return;
     }
-    for (let i = 0; i < 50 && spawnSync("kill", ["-0", String(-server.pid)]).status === 0; i++) pause(0.1);
+    const alive = () => {
+      try {
+        return process.kill(-server.pid, 0);
+      } catch {
+        return false;
+      }
+    };
+    for (let i = 0; i < 50 && alive(); i++) pause(0.1);
   };
   const consoles = new Map<string, { pid: number; keys: string; path: string; seen: number }>();
   /** Waits until the program shows its prompt again, and returns what it printed before that. */
@@ -456,7 +463,14 @@ const capture = (id: string) => {
     });
   }
   for (const name of servers.keys()) stopServer(name);
-  for (const { pid } of consoles.values()) spawnSync("kill", ["-TERM", String(-pid)]);
+  for (const { pid } of consoles.values()) {
+    try {
+      // Not with the `kill` command, which can misread a negative number and stop every process there is.
+      process.kill(-pid, "SIGTERM");
+    } catch {
+      // It has already ended.
+    }
+  }
   rmSync(scratch, { recursive: true, force: true });
   const python = spawnSync(join(bin, "python"), ["--version"], { encoding: "utf8" }).stdout.trim();
   write(demoPath(id), { python, files: demoFiles(id), sessions } satisfies Demo);

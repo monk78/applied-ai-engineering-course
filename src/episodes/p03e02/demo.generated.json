@@ -1,0 +1,187 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "compose.yaml": "services:\n  db:\n    image: postgres:19\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    volumes:\n      - papers:/var/lib/postgresql\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\nvolumes:\n  papers:\n",
+    "papers.sql": "INSERT INTO papers (title, year, pages) VALUES\n    ('Adam', 2014, 15),\n    ('Attention Is All You Need', 2017, 15),\n    ('BERT', 2018, 16),\n    ('GPT-3', 2020, 75),\n    ('RAG', 2020, NULL);\n",
+    "schema.sql": "CREATE TABLE papers (\n    id     integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title  text NOT NULL,\n    year   integer NOT NULL,\n    pages  integer,\n    read   boolean NOT NULL DEFAULT false\n);\n",
+    "solution.sql": "SELECT title, pages\nFROM papers\nWHERE NOT read AND year >= 2018\nORDER BY pages DESC NULLS LAST\nLIMIT 3;\n\nUPDATE papers\nSET pages = 19\nWHERE title = 'RAG' AND pages IS NULL\nRETURNING *;\n"
+  },
+  "sessions": {
+    "schema": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -U assistant < schema.sql",
+        "output": "CREATE TABLE\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -U assistant < papers.sql",
+        "output": "INSERT 0 5\n",
+        "exitCode": 0
+      }
+    ],
+    "describe": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "\\d papers",
+        "output": "                         Table \"public.papers\"\n Column |  Type   | Collation | Nullable |           Default            \n--------+---------+-----------+----------+------------------------------\n id     | integer |           | not null | generated always as identity\n title  | text    |           | not null | \n year   | integer |           | not null | \n pages  | integer |           |          | \n read   | boolean |           | not null | false\nIndexes:\n    \"papers_pkey\" PRIMARY KEY, btree (id)",
+        "exitCode": 0
+      }
+    ],
+    "insert": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "INSERT INTO papers (title, year, pages)\nVALUES ('LoRA', 2021, 26)\nRETURNING *;",
+        "output": " id | title | year | pages | read \n----+-------+------+-------+------\n  6 | LoRA  | 2021 |    26 | f\n(1 row)\n\nINSERT 0 1",
+        "exitCode": 0
+      }
+    ],
+    "all": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM papers;",
+        "output": " id |           title           | year | pages | read \n----+---------------------------+------+-------+------\n  1 | Adam                      | 2014 |    15 | f\n  2 | Attention Is All You Need | 2017 |    15 | f\n  3 | BERT                      | 2018 |    16 | f\n  4 | GPT-3                     | 2020 |    75 | f\n  5 | RAG                       | 2020 |       | f\n  6 | LoRA                      | 2021 |    26 | f\n(6 rows)",
+        "exitCode": 0
+      }
+    ],
+    "where": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title, year\nFROM papers\nWHERE year >= 2018\nORDER BY year DESC, title\nLIMIT 3;",
+        "output": " title | year \n-------+------\n LoRA  | 2021\n GPT-3 | 2020\n RAG   | 2020\n(3 rows)",
+        "exitCode": 0
+      }
+    ],
+    "update": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "UPDATE papers SET read = true WHERE id = 3;",
+        "output": "UPDATE 1",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT id, title, read FROM papers;",
+        "output": " id |           title           | read \n----+---------------------------+------\n  1 | Adam                      | f\n  2 | Attention Is All You Need | f\n  4 | GPT-3                     | f\n  5 | RAG                       | f\n  6 | LoRA                      | f\n  3 | BERT                      | t\n(6 rows)",
+        "exitCode": 0
+      }
+    ],
+    "delete": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "DELETE FROM papers WHERE id = 1;",
+        "output": "DELETE 1",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "INSERT INTO papers (title, year) VALUES ('Adam', 2014) RETURNING id;",
+        "output": " id \n----\n  7\n(1 row)\n\nINSERT 0 1",
+        "exitCode": 0
+      }
+    ],
+    "refuse": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "INSERT INTO papers (title) VALUES ('CLIP');",
+        "output": "ERROR:  null value in column \"year\" of relation \"papers\" violates not-null constraint\nDETAIL:  Failing row contains (8, CLIP, null, null, f).",
+        "exitCode": 1
+      }
+    ],
+    "nowhere": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "BEGIN;",
+        "output": "BEGIN",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "DELETE FROM papers;",
+        "output": "DELETE 6",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "SELECT count(*) FROM papers;",
+        "output": " count \n-------\n     0\n(1 row)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=*# ",
+        "input": "ROLLBACK;",
+        "output": "ROLLBACK",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT count(*) FROM papers;",
+        "output": " count \n-------\n     6\n(1 row)",
+        "exitCode": 0
+      }
+    ],
+    "quotes": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT year FROM papers WHERE title = \"BERT\";",
+        "output": "ERROR:  column \"BERT\" does not exist\nLINE 1: SELECT year FROM papers WHERE title = \"BERT\";\n                                              ^",
+        "exitCode": 1
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT year FROM papers WHERE title = 'BERT';",
+        "output": " year \n------\n 2018\n(1 row)",
+        "exitCode": 0
+      }
+    ],
+    "null": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title FROM papers WHERE pages = NULL;",
+        "output": " title \n-------\n(0 rows)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title FROM papers WHERE pages IS NULL;",
+        "output": " title \n-------\n RAG\n Adam\n(2 rows)",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title, pages\nFROM papers\nWHERE NOT read AND year >= 2018\nORDER BY pages DESC NULLS LAST\nLIMIT 3;",
+        "output": " title | pages \n-------+-------\n GPT-3 |    75\n LoRA  |    26\n RAG   |      \n(3 rows)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "UPDATE papers\nSET pages = 19\nWHERE title = 'RAG' AND pages IS NULL\nRETURNING *;",
+        "output": " id | title | year | pages | read \n----+-------+------+-------+------\n  5 | RAG   | 2020 |    19 | f\n(1 row)\n\nUPDATE 1",
+        "exitCode": 0
+      }
+    ]
+  }
+}

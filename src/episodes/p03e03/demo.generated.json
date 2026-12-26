@@ -1,0 +1,149 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "compose.yaml": "services:\n  db:\n    image: postgres:19\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    volumes:\n      - papers:/var/lib/postgresql\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\nvolumes:\n  papers:\n",
+    "data.sql": "INSERT INTO papers (title, year) VALUES\n    ('Adam', 2014), ('Attention Is All You Need', 2017), ('T5', 2019), ('RAG', 2020);\nINSERT INTO authors (name) VALUES\n    ('Diederik Kingma'), ('Jimmy Ba'), ('Noam Shazeer'), ('Colin Raffel'), ('Patrick Lewis');\nINSERT INTO paper_authors VALUES (1, 1), (1, 2), (2, 3), (3, 3), (3, 4);\nINSERT INTO chunks (paper_id, text) VALUES\n    (1, 'Adam adapts the step size.'), (1, 'It needs little memory.'), (1, 'It works well in practice.'),\n    (2, 'The Transformer uses only attention.'), (3, 'Every task becomes text to text.');\n",
+    "schema.sql": "CREATE TABLE papers (\n    id     integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title  text NOT NULL UNIQUE,\n    year   integer NOT NULL CHECK (year > 1900)\n);\n\nCREATE TABLE chunks (\n    id        integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    paper_id  integer NOT NULL REFERENCES papers ON DELETE CASCADE,\n    text      text NOT NULL\n);\n\nCREATE TABLE authors (\n    id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    name  text NOT NULL UNIQUE\n);\n\nCREATE TABLE paper_authors (\n    paper_id   integer NOT NULL REFERENCES papers ON DELETE CASCADE,\n    author_id  integer NOT NULL REFERENCES authors,\n    PRIMARY KEY (paper_id, author_id)\n);\n"
+  },
+  "sessions": {
+    "schema": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -U assistant < schema.sql",
+        "output": "CREATE TABLE\nCREATE TABLE\nCREATE TABLE\nCREATE TABLE\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -U assistant < data.sql",
+        "output": "INSERT 0 4\nINSERT 0 5\nINSERT 0 5\nINSERT 0 5\n",
+        "exitCode": 0
+      }
+    ],
+    "tables": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM papers;",
+        "output": " id |           title           | year \n----+---------------------------+------\n  1 | Adam                      | 2014\n  2 | Attention Is All You Need | 2017\n  3 | T5                        | 2019\n  4 | RAG                       | 2020\n(4 rows)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT * FROM paper_authors;",
+        "output": " paper_id | author_id \n----------+-----------\n        1 |         1\n        1 |         2\n        2 |         3\n        3 |         3\n        3 |         4\n(5 rows)",
+        "exitCode": 0
+      }
+    ],
+    "one": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title, text\nFROM chunks\nJOIN papers ON papers.id = chunks.paper_id;",
+        "output": "           title           |                 text                 \n---------------------------+--------------------------------------\n Adam                      | Adam adapts the step size.\n Adam                      | It needs little memory.\n Adam                      | It works well in practice.\n Attention Is All You Need | The Transformer uses only attention.\n T5                        | Every task becomes text to text.\n(5 rows)",
+        "exitCode": 0
+      }
+    ],
+    "many": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title, name\nFROM papers\nJOIN paper_authors ON paper_id = papers.id\nJOIN authors ON author_id = authors.id\nWHERE name = 'Noam Shazeer';",
+        "output": "           title           |     name     \n---------------------------+--------------\n Attention Is All You Need | Noam Shazeer\n T5                        | Noam Shazeer\n(2 rows)",
+        "exitCode": 0
+      }
+    ],
+    "count": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title, count(*)\nFROM papers\nJOIN chunks ON paper_id = papers.id\nGROUP BY papers.id;",
+        "output": "           title           | count \n---------------------------+-------\n Attention Is All You Need |     1\n T5                        |     1\n Adam                      |     3\n(3 rows)",
+        "exitCode": 0
+      }
+    ],
+    "left": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title, count(chunks.id)\nFROM papers\nLEFT JOIN chunks ON paper_id = papers.id\nGROUP BY papers.id\nORDER BY count DESC, title;",
+        "output": "           title           | count \n---------------------------+-------\n Adam                      |     3\n Attention Is All You Need |     1\n T5                        |     1\n RAG                       |     0\n(4 rows)",
+        "exitCode": 0
+      }
+    ],
+    "foreign": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "INSERT INTO chunks (paper_id, text) VALUES (99, 'Lost');",
+        "output": "ERROR:  insert or update on table \"chunks\" violates foreign key constraint \"chunks_paper_id_fkey\"\nDETAIL:  Key (paper_id)=(99) is not present in table \"papers\".",
+        "exitCode": 1
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "DELETE FROM authors WHERE name = 'Jimmy Ba';",
+        "output": "ERROR:  update or delete on table \"authors\" violates foreign key constraint \"paper_authors_author_id_fkey\" on table \"paper_authors\"\nDETAIL:  Key (id)=(2) is still referenced from table \"paper_authors\".",
+        "exitCode": 1
+      }
+    ],
+    "cross": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT count(*) FROM papers, authors;",
+        "output": " count \n-------\n    20\n(1 row)",
+        "exitCode": 0
+      }
+    ],
+    "double": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title, count(name) AS authors, count(text) AS chunks\nFROM papers\nJOIN paper_authors ON paper_authors.paper_id = papers.id\nJOIN authors ON author_id = authors.id\nJOIN chunks ON chunks.paper_id = papers.id\nWHERE title = 'Adam'\nGROUP BY papers.id;",
+        "output": " title | authors | chunks \n-------+---------+--------\n Adam  |       6 |      6\n(1 row)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT title, count(DISTINCT name) AS authors, count(DISTINCT chunks.id) AS chunks\nFROM papers\nJOIN paper_authors ON paper_authors.paper_id = papers.id\nJOIN authors ON author_id = authors.id\nJOIN chunks ON chunks.paper_id = papers.id\nWHERE title = 'Adam'\nGROUP BY papers.id;",
+        "output": " title | authors | chunks \n-------+---------+--------\n Adam  |       2 |      3\n(1 row)",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT name, count(paper_id)\nFROM authors\nLEFT JOIN paper_authors ON author_id = authors.id\nGROUP BY authors.id\nORDER BY count DESC, name;",
+        "output": "      name       | count \n-----------------+-------\n Noam Shazeer    |     2\n Colin Raffel    |     1\n Diederik Kingma |     1\n Jimmy Ba        |     1\n Patrick Lewis   |     0\n(5 rows)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT name, count(paper_id)\nFROM authors\nJOIN paper_authors ON author_id = authors.id\nGROUP BY authors.id\nHAVING count(paper_id) >= 2;",
+        "output": "     name     | count \n--------------+-------\n Noam Shazeer |     2\n(1 row)",
+        "exitCode": 0
+      }
+    ],
+    "cascade": [
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "DELETE FROM papers WHERE title = 'Adam';",
+        "output": "DELETE 1",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "prompt": "assistant=# ",
+        "input": "SELECT count(*) FROM chunks;",
+        "output": " count \n-------\n     2\n(1 row)",
+        "exitCode": 0
+      }
+    ]
+  }
+}
