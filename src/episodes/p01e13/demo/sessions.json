@@ -1,0 +1,17 @@
+{
+  "_setup": [{ "cmd": "uv sync -q" }],
+  "install": [{ "cmd": "uv add --dev -q pytest" }],
+  "split": [{ "cmd": "uv run pytest -q tests/test_split.py" }],
+  "_fix": [{ "cmd": "python3 fix_split.py" }],
+  "fixed": [{ "cmd": "uv run pytest -q tests/test_split.py" }],
+  "storage": [{ "cmd": "uv run pytest -q tests/test_storage.py" }],
+  "importing": [{ "cmd": "uv run pytest -q tests/test_importing.py" }],
+  "all": [{ "cmd": "uv run pytest -v tests" }],
+  "lost": [{ "cmd": "uv run pytest -q mistakes/test_lost.py" }],
+  "shared": [{ "cmd": "uv run pytest -q mistakes/test_shared.py" }],
+  "never-fails": [{ "cmd": "uv run pytest -q mistakes/test_never_fails.py" }],
+  "_add": [{ "cmd": "cp later/test_empty.py tests/" }],
+  "solution": [{ "cmd": "uv run pytest -q --tb=line tests/test_empty.py" }],
+  "_fix-empty": [{ "cmd": "python3 fix_empty.py" }],
+  "solution-fixed": [{ "cmd": "uv run pytest -q tests" }]
+}

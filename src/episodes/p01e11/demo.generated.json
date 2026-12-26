@@ -78,7 +78,7 @@
       {
         "kind": "shell",
         "input": "uv run by_hand.py",
-        "output": "download took 0.50 s\n15 pages\n",
+        "output": "download took 0.51 s\n15 pages\n",
         "exitCode": 0
       }
     ],

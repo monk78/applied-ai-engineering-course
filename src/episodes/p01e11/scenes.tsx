@@ -366,35 +366,49 @@ export const Closure = () => {
 
 export const Hand = () => {
   const { at, file } = useCues();
+  const replace = at("h-replace");
   const swap = at("h-at");
   return (
     <>
-      <Layer at={4} until={swap}>
+      <Layer at={4} until={replace}>
         <Demo
           filename="by_hand.py"
           from={4}
+          to={11}
           focus={[
             { lines: [4], at: at("h-timed", "takes") },
-            { lines: [5, 6, 7, 8, 9], at: at("h-timed", "wrapper"), tone: "violet" },
-            { lines: [11], at: at("h-timed", "returns") + 24, tone: "violet" },
-            { lines: [19], at: at("h-replace"), tone: "green" },
+            { lines: [5], at: at("h-timed", "wrapper"), tone: "violet" },
+            { lines: [6], at: at("h-timed", "clock"), tone: "violet" },
+            { lines: [7], at: at("h-timed", "original"), tone: "green" },
+            { lines: [8], at: at("h-timed", "prints"), tone: "violet" },
+            { lines: [9], at: at("h-timed", "returns"), tone: "violet" },
+          ]}
+        />
+      </Layer>
+      <Layer at={replace} until={swap}>
+        <Demo
+          filename="by_hand.py"
+          from={14}
+          focus={[
+            { lines: [19], at: replace, tone: "violet" },
+            { lines: [], at: at("h-run") },
             { lines: [14, 15, 16], at: at("h-run", "itself") },
           ]}
-          plays={[{ session: "by-hand", at: at("h-run") }]}
+          plays={[{ session: "by-hand", at: at("h-run") - 30 }]}
         />
       </Layer>
       <Layer at={swap}>
         <CodeBlock
           code={part(file("by_hand.py"), 14, 19)}
           filename="By hand"
-          fontSize={32}
+          fontSize={29}
           focus={[{ lines: [6], at: 0, tone: "violet" }]}
         />
-        <div style={{ marginTop: 26 }}>
+        <div style={{ marginTop: 24 }}>
           <CodeBlock
             code={"@timed\n" + part(file("by_hand.py"), 14, 16)}
             filename="With the at sign"
-            fontSize={32}
+            fontSize={29}
             focus={[{ lines: [1], at: 0, tone: "violet" }]}
           />
         </div>
@@ -460,20 +474,42 @@ export const Terminal = () => {
 
 export const Argument = () => {
   const { at } = useCues();
-  return (
+  const layer = at("g-layer");
+  const run = at("g-run");
+  const use = (plays: boolean) => (
     <Demo
       filename="slow.py"
-      from={5}
+      from={21}
       focus={[
-        { lines: [22], at: at("g-need", "parentheses"), tone: "violet" },
-        { lines: [5], at: at("g-layer", "Slower"), tone: "violet" },
-        { lines: [6], at: at("g-layer", "decorator", 1), tone: "green" },
-        { lines: [8], at: at("g-layer", "Read"), tone: "blue" },
-        { lines: [12, 13], at: at("g-run") },
+        { lines: [21], at: at("g-need", "parentheses"), tone: "violet" },
+        { lines: [26, 27], at: run },
         { lines: [], at: at("g-run", "write") },
       ]}
-      plays={[{ session: "slow", at: at("g-run") - 60, outputAt: at("g-run", "second") }]}
+      plays={plays ? [{ session: "slow", at: run + 16, outputAt: at("g-run", "second") }] : []}
     />
+  );
+  return (
+    <>
+      <Layer at={4} until={layer}>
+        {use(false)}
+      </Layer>
+      <Layer at={layer} until={run}>
+        <Demo
+          filename="slow.py"
+          from={5}
+          to={18}
+          focus={[
+            { lines: [5], at: at("g-layer", "Slower"), tone: "violet" },
+            { lines: [6, 18], at: at("g-layer", "returns"), tone: "green" },
+            { lines: [6], at: at("g-layer", "decorator", 2), tone: "green" },
+            { lines: [5], at: at("g-layer", "setting"), tone: "violet" },
+            { lines: [6], at: at("g-layer", "setting") + 24, tone: "green" },
+            { lines: [8], at: at("g-layer", "setting") + 50 },
+          ]}
+        />
+      </Layer>
+      <Layer at={run - 4}>{use(true)}</Layer>
+    </>
   );
 };
 
@@ -547,20 +583,34 @@ export const Exercise = () => {
 
 export const Solution = () => {
   const { at } = useCues();
+  const run = at("z-run");
   return (
-    <Demo
-      filename="retry.py"
-      from={4}
-      focus={[
-        { lines: [7], at: at("z-code", "loop") },
-        { lines: [8, 9], at: at("z-code", "works"), tone: "green" },
-        { lines: [10, 11], at: at("z-code", "fails"), tone: "amber" },
-        { lines: [12], at: at("z-code", "after"), tone: "red" },
-        { lines: [17], at: at("z-run", "prepared") },
-        { lines: [], at: at("z-run", "Two") },
-      ]}
-      plays={[{ session: "solution", at: at("z-run"), outputAt: at("z-run", "Two") }]}
-    />
+    <>
+      <Layer at={4} until={run}>
+        <Demo
+          filename="retry.py"
+          from={4}
+          to={14}
+          focus={[
+            { lines: [7], at: at("z-code", "loop") },
+            { lines: [8, 9], at: at("z-code", "works"), tone: "green" },
+            { lines: [10, 11], at: at("z-code", "fails"), tone: "amber" },
+            { lines: [12], at: at("z-code", "after"), tone: "red" },
+          ]}
+        />
+      </Layer>
+      <Layer at={run}>
+        <Demo
+          filename="retry.py"
+          from={17}
+          focus={[
+            { lines: [17], at: at("z-run", "prepared") },
+            { lines: [], at: at("z-run", "Two") },
+          ]}
+          plays={[{ session: "solution", at: run + 20, outputAt: at("z-run", "Two") }]}
+        />
+      </Layer>
+    </>
   );
 };
 

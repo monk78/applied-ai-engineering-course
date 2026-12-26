@@ -13,6 +13,8 @@ const MONO = 0.6;
 const TITLE = 54;
 const PADDING = 48;
 const GUTTER = 96;
+/** Below this, nobody can read it on a phone. Show the file in parts instead. */
+const SMALLEST = 19;
 
 const codeHeight = (lines: number, size: number) => TITLE + PADDING + lines * Math.round(size * 1.62);
 const codeWidth = (chars: number, size: number) => GUTTER + 30 + chars * MONO * size;
@@ -52,8 +54,8 @@ const fit = (code: string[], steps: TerminalStep[], height: number, layout?: "st
       Math.min(broken * 1.5, 7);
     if (score > best.score) best = { ...candidate, score };
   };
-  for (let size = 38; size >= 16; size--) {
-    for (let small = Math.min(32, size); small >= 16; small--) {
+  for (let size = 38; size >= SMALLEST; size--) {
+    for (let small = Math.min(32, size); small >= SMALLEST; small--) {
       const needed = (width: number) =>
         TITLE + PADDING + rowsOf(steps, columnsIn(width, small)) * Math.round(small * 1.6);
       if (
@@ -71,6 +73,8 @@ const fit = (code: string[], steps: TerminalStep[], height: number, layout?: "st
       }
     }
   }
+  if (best.score === -Infinity)
+    throw new Error(`${code.length} lines of code and their output do not fit. Show them in parts.`);
   return best;
 };
 
