@@ -7,118 +7,283 @@
       "heading": "Routers and application structure",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "intro-one",
+          "text": "Our main file was small and friendly once. Now it holds the endpoints, the rules, the settings, and the errors. Every new feature makes it longer, and every change becomes a little more dangerous."
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today, we tidy up. Every part gets its own place. And at the end, we have the layout that our assistant will keep for the rest of this course."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Four places",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-router",
+          "text": "A router is a small collection of endpoints that belong together. All addresses about papers, for example. The app is then put together from several routers."
+        },
+        {
+          "id": "c-service",
+          "text": "A service is the part that knows your rules. The same paper must not exist twice. That is a rule. It has nothing to do with the web."
+        },
+        {
+          "id": "c-settings",
+          "text": "Settings are values that differ from one computer to another. The place of a file. A page size. A secret key."
+        },
+        {
+          "id": "c-env",
+          "text": "And they come from environment variables. Those are small named values that the operating system hands to a program when it starts. So you can change them without touching the code."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "What happens without structure",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-reuse",
+          "text": "Imagine a job that imports a hundred papers every night. It needs the same rule: no paper twice. But the rule lives inside a web endpoint. So somebody copies it. Now there are two rules, and soon they are different."
+        },
+        {
+          "id": "w-secret",
+          "text": "And the key for the language model is written in the code. Now it's in your repository, on every laptop, and in every backup. Forever. This happens to real companies, every week."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "A restaurant, once more",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-waiter",
+          "text": "Let's visit our restaurant again. The waiters talk to the guests. They know tables and orders, but not recipes. Those are the routers."
+        },
+        {
+          "id": "a-kitchen",
+          "text": "The kitchen knows the recipes. It doesn't care whether an order comes from a table, or by phone. That's the service."
+        },
+        {
+          "id": "a-manager",
+          "text": "And the opening hours are on a note at the door. When they change, nobody has to build a new kitchen. Those are the settings."
         }
       ]
     },
     {
-      "id": "architecture",
+      "id": "flow",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Who may talk to whom",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "f-router",
+          "text": "A request arrives at the router. The router understands HTTP. Paths, status codes, and models."
+        },
+        {
+          "id": "f-service",
+          "text": "It calls the service. The service gets normal Python values, and gives back normal Python values. It has never heard of a status code."
+        },
+        {
+          "id": "f-store",
+          "text": "Below it is the place where the papers are stored. Today, that's a file. In the next phase, a real database."
+        },
+        {
+          "id": "f-job",
+          "text": "And here comes the reward. A nightly job can use the same service, without any web server. The arrows always point downwards. The service never imports the router."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "split",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Routers and a service",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "s-tree",
+          "text": "This is our new layout. Main at the top. Routers in one folder, services in another. Settings and dependencies in their own files."
+        },
+        {
+          "id": "s-service",
+          "text": "Here is the service. Look at the errors. It raises its own exception, called duplicate paper. There isn't a single import from FastAPI in this file."
+        },
+        {
+          "id": "s-main",
+          "text": "And this is all that is left in main. We create the app, and include two routers. You can read the whole application in five lines."
+        },
+        {
+          "id": "s-settings",
+          "text": "Now the settings. They look like a Pydantic model, because they are one. Each field is filled from an environment variable. Our prefix makes sure that we don't collide with other programs."
+        },
+        {
+          "id": "s-secret",
+          "text": "The key has no default value, so the program refuses to start without it. And its type is secret string. You'll see in a moment why that is useful."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "A router, line by line",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l07",
+          "text": "Now the router itself. Line seven creates it. The prefix is put in front of every path in this file. And the tag groups them in the documentation."
+        },
+        {
+          "id": "l10",
+          "text": "So line ten has an empty path. Together with the prefix, it becomes slash papers."
+        },
+        {
+          "id": "l11",
+          "text": "The library and the settings come from our dependencies. You know that from the last episode."
+        },
+        {
+          "id": "l18",
+          "text": "Line eighteen calls the service. The router itself doesn't know the rule."
+        },
+        {
+          "id": "l20",
+          "text": "But it does know HTTP. So here, it translates. A duplicate paper becomes a {409.|four oh nine.} That is the whole job of a router. Translate, call, and translate back."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Settings and the final test",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-missing",
+          "text": "Let's start without a key. It stops immediately. API key, field required. That is much better than an error at three in the morning."
+        },
+        {
+          "id": "t-env",
+          "text": "For our own computer, we put the values into a file called dot env. And now it works. Do you see the stars? A secret string never shows its value by accident, not even in a log."
+        },
+        {
+          "id": "t-override",
+          "text": "A real environment variable is stronger than the file. So on the server, we can change the page size without changing a single line."
+        },
+        {
+          "id": "t-api",
+          "text": "And the API works as before. The list, and a health check, which other programs use to see if we are alive. And BERT can't be added twice."
+        },
+        {
+          "id": "t-job",
+          "text": "And this is our nightly job. No server, no HTTP. But the same rule."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-git",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: the secret in the repository",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "m1-code",
+          "text": "Three common mistakes. The dot env file must never be committed. Write it into git ignore, before you create it."
+        },
+        {
+          "id": "m1-error",
+          "text": "Instead, commit an example file with fake values, so that everybody knows what they need. And if a real key was ever pushed, deleting it is not enough. Create a new key, and disable the old one."
+        }
+      ]
+    },
+    {
+      "id": "mistake-twice",
+      "section": "mistakes",
+      "heading": "Mistake 2: the prefix, twice",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, the prefix says papers, and the path says papers again."
+        },
+        {
+          "id": "m2-error",
+          "text": "So the address is slash papers, slash papers. If you suddenly get a {404,|four oh four,} look at the documentation. It shows the real addresses."
+        }
+      ]
+    },
+    {
+      "id": "mistake-forgot",
+      "section": "mistakes",
+      "heading": "Mistake 3: the forgotten router",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, you write a beautiful new router. And every address says, not found."
+        },
+        {
+          "id": "m3-error",
+          "text": "Nobody has included it. There is no warning, because FastAPI can't know that this file exists. Include router is the last step, every time."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-start",
+          "text": "Your turn. Add a new router with the address slash stats."
+        },
+        {
+          "id": "e-second",
+          "text": "It should tell us how many papers there are, and how many of them are recent."
+        },
+        {
+          "id": "e-third",
+          "text": "And what is recent? That is a setting. With a default, and with a way to change it from outside."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here. You will touch two files, and create one."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. A small router, with the library and the settings as dependencies. And the year comes from a new setting called recent since."
+        },
+        {
+          "id": "z-run",
+          "text": "Since two thousand fifteen, only one paper is recent. We start the server again, with the year two thousand. And now it's two. We didn't change any code."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What to remember",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "sum-1",
+          "text": "Let's recap. Routers speak HTTP. They translate, and nothing more."
+        },
+        {
+          "id": "sum-2",
+          "text": "Services know the rules, and don't know the web."
+        },
+        {
+          "id": "sum-3",
+          "text": "Settings come from the environment, and are checked at the start."
+        },
+        {
+          "id": "sum-4",
+          "text": "Secrets never go into the repository."
+        },
+        {
+          "id": "sum-next",
+          "text": "Now we know where everything lives. But what exactly happens to a request on its way through all these layers? And where can we step in? That's the next episode. See you there."
         }
       ]
     }

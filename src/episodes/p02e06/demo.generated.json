@@ -30,7 +30,7 @@
       {
         "kind": "shell",
         "input": "uv run fastapi dev src/research_assistant/main.py",
-        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: research_assistant.main:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [12128] using WatchFiles\nINFO:     Started server process [12197]\nINFO:     Waiting for application startup.\nThe library is open\nINFO:     Application startup complete.",
+        "output": "\n ⚡️ Starting FastAPI in development mode\n \n 🐍 Using import string: research_assistant.main:app\n \n 🌐 Server started at http://127.0.0.1:8000\n    Documentation at http://127.0.0.1:8000/docs\n \n  Logs:\n \nINFO:     Will watch for changes in these directories: ['/home/you/assistant']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [18718] using WatchFiles\nINFO:     Started server process [18770]\nINFO:     Waiting for application startup.\nThe library is open\nINFO:     Application startup complete.",
         "exitCode": 0
       }
     ],
@@ -52,7 +52,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "INFO:     127.0.0.1:49004 - \"GET /papers HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:53568 - \"GET /papers/count HTTP/1.1\" 200 OK",
+        "output": "INFO:     127.0.0.1:43510 - \"GET /papers HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:43524 - \"GET /papers/count HTTP/1.1\" 200 OK",
         "exitCode": 0
       }
     ],
@@ -60,7 +60,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "INFO:     Shutting down\nINFO:     Waiting for application shutdown.\nThe library is closed\nINFO:     Application shutdown complete.\nINFO:     Finished server process [12197]\nINFO:     Stopping reloader process [12128]",
+        "output": "INFO:     Shutting down\nINFO:     Waiting for application shutdown.\nThe library is closed\nINFO:     Application shutdown complete.\nINFO:     Finished server process [18770]\nINFO:     Stopping reloader process [18718]",
         "exitCode": 0
       }
     ],
@@ -76,7 +76,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "opened\nworking\nINFO:     127.0.0.1:53570 - \"GET / HTTP/1.1\" 200 OK\nclosed",
+        "output": "opened\nworking\nINFO:     127.0.0.1:39754 - \"GET / HTTP/1.1\" 200 OK\nclosed",
         "exitCode": 0
       }
     ],
@@ -92,7 +92,7 @@
       {
         "kind": "shell",
         "input": "uv run python called.py 2>&1 | tail -1",
-        "output": "TypeError: <research_assistant.library.Library object at 0x7fce32c4dd30> is not a callable object\n",
+        "output": "TypeError: <research_assistant.library.Library object at 0x7f801c155d30> is not a callable object\n",
         "exitCode": 0
       }
     ],
@@ -100,13 +100,13 @@
       {
         "kind": "shell",
         "input": "curl -w '\\n%{time_total} s\\n' http://localhost:8000/model",
-        "output": "{\"name\":\"summary model\"}\n2.107789 s\n",
+        "output": "{\"name\":\"summary model\"}\n2.156900 s\n",
         "exitCode": 0
       },
       {
         "kind": "shell",
         "input": "curl -w '\\n%{time_total} s\\n' http://localhost:8000/model",
-        "output": "{\"name\":\"summary model\"}\n2.011333 s\n",
+        "output": "{\"name\":\"summary model\"}\n2.002484 s\n",
         "exitCode": 0
       }
     ],
@@ -122,7 +122,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "connected\nINFO:     127.0.0.1:57966 - \"GET /papers HTTP/1.1\" 500 Internal Server Error\nZeroDivisionError: division by zero",
+        "output": "connected\nINFO:     127.0.0.1:43598 - \"GET /papers HTTP/1.1\" 500 Internal Server Error\nZeroDivisionError: division by zero",
         "exitCode": 0
       }
     ],

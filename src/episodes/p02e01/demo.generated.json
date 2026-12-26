@@ -22,7 +22,7 @@
       {
         "kind": "shell",
         "input": "curl -m 1 'http://localhost:8000/papers?year=2017'",
-        "output": "curl: (28) Operation timed out after 1003 milliseconds with 0 bytes received\n",
+        "output": "curl: (28) Operation timed out after 1002 milliseconds with 0 bytes received\n",
         "exitCode": 28
       }
     ],
@@ -30,7 +30,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "Connection received on localhost 36874\nGET /papers?year=2017 HTTP/1.1\r\nHost: localhost:8000\r\nUser-Agent: curl/8.5.0\r\nAccept: */*",
+        "output": "Connection received on localhost 39072\nGET /papers?year=2017 HTTP/1.1\r\nHost: localhost:8000\r\nUser-Agent: curl/8.5.0\r\nAccept: */*",
         "exitCode": 0
       }
     ],
@@ -46,7 +46,7 @@
       {
         "kind": "shell",
         "input": "curl -i http://localhost:8000/adam.json",
-        "output": "HTTP/1.1 200 OK\r\nServer: SimpleHTTP/0.6 Python/3.14.6\r\nDate: Sat, 26 Dec 2026 14:32:59 GMT\r\nContent-type: application/json\r\nContent-Length: 33\r\nLast-Modified: Sat, 26 Dec 2026 14:32:49 GMT\r\n\r\n{ \"title\": \"Adam\", \"pages\": 15 }\n",
+        "output": "HTTP/1.1 200 OK\r\nServer: SimpleHTTP/0.6 Python/3.14.6\r\nDate: Sat, 26 Dec 2026 15:01:56 GMT\r\nContent-type: application/json\r\nContent-Length: 33\r\nLast-Modified: Sat, 26 Dec 2026 15:01:52 GMT\r\n\r\n{ \"title\": \"Adam\", \"pages\": 15 }\n",
         "exitCode": 0
       }
     ],
@@ -54,7 +54,7 @@
       {
         "kind": "shell",
         "input": "curl -i http://localhost:8000/bert.json | head -4",
-        "output": "HTTP/1.1 404 File not found\r\nServer: SimpleHTTP/0.6 Python/3.14.6\r\nDate: Sat, 26 Dec 2026 14:32:59 GMT\r\nConnection: close\r\n",
+        "output": "HTTP/1.1 404 File not found\r\nServer: SimpleHTTP/0.6 Python/3.14.6\r\nDate: Sat, 26 Dec 2026 15:01:56 GMT\r\nConnection: close\r\n",
         "exitCode": 0
       }
     ],
@@ -62,7 +62,7 @@
       {
         "kind": "shell",
         "input": "curl -i -X POST http://localhost:8000/adam.json | head -4",
-        "output": "HTTP/1.1 501 Unsupported method ('POST')\r\nServer: SimpleHTTP/0.6 Python/3.14.6\r\nDate: Sat, 26 Dec 2026 14:32:59 GMT\r\nConnection: close\r\n",
+        "output": "HTTP/1.1 501 Unsupported method ('POST')\r\nServer: SimpleHTTP/0.6 Python/3.14.6\r\nDate: Sat, 26 Dec 2026 15:01:56 GMT\r\nConnection: close\r\n",
         "exitCode": 0
       }
     ],
@@ -70,7 +70,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "127.0.0.1 - - [26/Dec/2026 14:32:59] \"GET /adam.json HTTP/1.1\" 200 -\n127.0.0.1 - - [26/Dec/2026 14:32:59] code 404, message File not found\n127.0.0.1 - - [26/Dec/2026 14:32:59] \"GET /bert.json HTTP/1.1\" 404 -\n127.0.0.1 - - [26/Dec/2026 14:32:59] code 501, message Unsupported method ('POST')\n127.0.0.1 - - [26/Dec/2026 14:32:59] \"POST /adam.json HTTP/1.1\" 501 -",
+        "output": "127.0.0.1 - - [26/Dec/2026 15:01:56] \"GET /adam.json HTTP/1.1\" 200 -\n127.0.0.1 - - [26/Dec/2026 15:01:56] code 404, message File not found\n127.0.0.1 - - [26/Dec/2026 15:01:56] \"GET /bert.json HTTP/1.1\" 404 -\n127.0.0.1 - - [26/Dec/2026 15:01:56] code 501, message Unsupported method ('POST')\n127.0.0.1 - - [26/Dec/2026 15:01:56] \"POST /adam.json HTTP/1.1\" 501 -",
         "exitCode": 0
       }
     ],
@@ -84,7 +84,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "127.0.0.1 - - [26/Dec/2026 14:32:59] code 404, message File not found\n127.0.0.1 - - [26/Dec/2026 14:32:59] \"GET /papers?year=2017 HTTP/1.1\" 404 -",
+        "output": "127.0.0.1 - - [26/Dec/2026 15:01:56] code 404, message File not found\n127.0.0.1 - - [26/Dec/2026 15:01:56] \"GET /papers?year=2017 HTTP/1.1\" 404 -",
         "exitCode": 0
       },
       {
@@ -96,7 +96,7 @@
       {
         "kind": "log",
         "input": "",
-        "output": "127.0.0.1 - - [26/Dec/2026 14:33:00] code 404, message File not found\n127.0.0.1 - - [26/Dec/2026 14:33:00] \"GET /papers?year=2017&topic=ai HTTP/1.1\" 404 -",
+        "output": "127.0.0.1 - - [26/Dec/2026 15:01:57] code 404, message File not found\n127.0.0.1 - - [26/Dec/2026 15:01:57] \"GET /papers?year=2017&topic=ai HTTP/1.1\" 404 -",
         "exitCode": 0
       }
     ],

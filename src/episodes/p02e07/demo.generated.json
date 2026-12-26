@@ -6,6 +6,7 @@
     "import_job.py": "from research_assistant.dependencies import get_library\nfrom research_assistant.schemas import NewPaper\n\nlibrary = get_library()\nlibrary.add(NewPaper(title=\"LoRA\", year=2021))\nprint(len(library.all()), \"papers\")\n",
     "library.json": "[\n  { \"id\": 1, \"title\": \"Adam\", \"year\": 2014 },\n  { \"id\": 2, \"title\": \"BERT\", \"year\": 2018 }\n]\n",
     "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\", \"pydantic-settings>=2.14.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "show_settings.py": "from research_assistant.settings import Settings\n\nprint(Settings().model_dump())\n",
     "solution.py": "from research_assistant.main import app\nfrom solution_router import router\n\napp.include_router(router)\n",
     "solution_router.py": "from fastapi import APIRouter\n\nfrom research_assistant.dependencies import LibraryDep, SettingsDep\n\nrouter = APIRouter(prefix=\"/stats\", tags=[\"stats\"])\n\n\n@router.get(\"\")\ndef read_stats(library: LibraryDep, settings: SettingsDep):\n    papers = library.all()\n    return {\n        \"papers\": len(papers),\n        \"recent\": sum(paper[\"year\"] >= settings.recent_since for paper in papers),\n    }\n",
     "src/research_assistant/__init__.py": "",
@@ -22,18 +23,10 @@
     "twice.py": "from fastapi import APIRouter, FastAPI\n\nrouter = APIRouter(prefix=\"/papers\")\n\n\n@router.get(\"/papers\")\ndef list_papers():\n    return [\"Adam\", \"BERT\"]\n\n\napp = FastAPI()\napp.include_router(router)\n"
   },
   "sessions": {
-    "tree": [
-      {
-        "kind": "shell",
-        "input": "tree -P '*.py' --noreport -I __pycache__ src",
-        "output": "bash: line 1: tree: command not found\n",
-        "exitCode": 127
-      }
-    ],
     "missing": [
       {
         "kind": "shell",
-        "input": "uv run python -c 'from research_assistant.settings import Settings; Settings()' 2>&1 | tail -4",
+        "input": "uv run show_settings.py 2>&1 | tail -4",
         "output": "pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings\napi_key\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\n",
         "exitCode": 0
       }
@@ -73,15 +66,15 @@
     "override": [
       {
         "kind": "shell",
-        "input": "ASSISTANT_PAGE_SIZE=1 uv run python -c 'from research_assistant.settings import Settings; print(Settings().page_size)'",
-        "output": "1\n",
+        "input": "ASSISTANT_PAGE_SIZE=1 uv run show_settings.py",
+        "output": "{'library_file': 'library.json', 'page_size': 1, 'api_key': SecretStr('**********')}\n",
         "exitCode": 0
       }
     ],
     "typo": [
       {
         "kind": "shell",
-        "input": "ASSISTANT_PAGE_SIZE=many uv run python -c 'from research_assistant.settings import Settings; Settings()' 2>&1 | tail -4",
+        "input": "ASSISTANT_PAGE_SIZE=many uv run show_settings.py 2>&1 | tail -4",
         "output": "pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings\npage_size\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='many', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\n",
         "exitCode": 0
       }

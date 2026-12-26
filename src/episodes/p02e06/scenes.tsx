@@ -57,9 +57,33 @@ export const Intro = () => {
             },
           ]}
           edges={[
-            { from: "lib", to: "f", tone: "green", at: turn, flow: [turn, end("intro-goal")] },
-            { from: "f", to: "a", tone: "green", at: turn + 8, flow: [turn, end("intro-goal")] },
-            { from: "f", to: "b", tone: "green", at: turn + 8, flow: [turn, end("intro-goal")] },
+            {
+              exit: "left",
+              enter: "right",
+              from: "lib",
+              to: "f",
+              tone: "green",
+              at: turn,
+              flow: [turn, end("intro-goal")],
+            },
+            {
+              exit: "left",
+              enter: "right",
+              from: "f",
+              to: "a",
+              tone: "green",
+              at: turn + 8,
+              flow: [turn, end("intro-goal")],
+            },
+            {
+              exit: "left",
+              enter: "right",
+              from: "f",
+              to: "b",
+              tone: "green",
+              at: turn + 8,
+              flow: [turn, end("intro-goal")],
+            },
           ]}
         />
       </div>
@@ -223,40 +247,57 @@ export const First = () => {
   );
 };
 
-export const Lines = () => (
-  <Walkthrough
-    filename={MAIN}
-    from={9}
-    to={29}
-    notes={[
-      {
-        beat: "l10",
-        lines: [9, 10],
-        title: "The lifespan",
-        body: "Surrounds the life of the app.",
-        tone: "violet",
-      },
-      {
-        beat: "l12",
-        lines: [11, 12],
-        title: "At the start",
-        body: "Once, before the first request.",
-        tone: "green",
-      },
-      { beat: "l14", lines: [13], title: "Running", body: "The requests arrive here." },
-      { beat: "l15", lines: [14], title: "At the end", body: "Close things here.", tone: "amber" },
-      {
-        beat: "l18",
-        lines: [17],
-        title: "Hand it over",
-        body: "The app knows its lifespan.",
-        tone: "violet",
-      },
-      { beat: "l22", lines: [20, 21], title: "Take it", body: "It is already open.", tone: "green" },
-      { beat: "l25", lines: [24], title: "A short name", body: "For long types." },
-    ]}
-  />
-);
+export const Lines = () => {
+  const { at } = useCues();
+  const second = at("l22");
+  return (
+    <>
+      <Layer at={4} until={second}>
+        <Walkthrough
+          filename={MAIN}
+          from={9}
+          to={17}
+          notes={[
+            {
+              beat: "l10",
+              lines: [9, 10],
+              title: "The lifespan",
+              body: "Surrounds the life of the app.",
+              tone: "violet",
+            },
+            {
+              beat: "l12",
+              lines: [11, 12],
+              title: "At the start",
+              body: "Once, before the first request.",
+              tone: "green",
+            },
+            { beat: "l14", lines: [13], title: "Running", body: "The requests arrive here." },
+            { beat: "l15", lines: [14], title: "At the end", body: "Close things here.", tone: "amber" },
+            {
+              beat: "l18",
+              lines: [17],
+              title: "Hand it over",
+              body: "The app knows its lifespan.",
+              tone: "violet",
+            },
+          ]}
+        />
+      </Layer>
+      <Layer at={second}>
+        <Walkthrough
+          filename={MAIN}
+          from={20}
+          to={29}
+          notes={[
+            { beat: "l22", lines: [20, 21], title: "Take it", body: "It is already open.", tone: "green" },
+            { beat: "l25", lines: [24], title: "A short name", body: "For long types." },
+          ]}
+        />
+      </Layer>
+    </>
+  );
+};
 
 export const Terminal = () => {
   const { at } = useCues();
@@ -275,8 +316,8 @@ export const Terminal = () => {
             {
               title: "Terminal 2: the client",
               plays: [
-                { session: "use", at: use + 4 },
-                { session: "use", step: 1, at: use + 40 },
+                { session: "use", at: use - 20 },
+                { session: "use", step: 1, at: use + 30 },
               ],
             },
             { title: "Terminal 1: the server", plays: [{ session: "close-log", at: at("t-use", "stop") }] },
@@ -371,8 +412,8 @@ export const MistakeLeak = () => {
             { title: "Terminal 1: the server", plays: [{ session: "leak-log", at: log + 14 }] },
           ]}
         />
-        <Reveal at={fix} style={{ marginTop: 30, fontFamily: font.mono, fontSize: 36, color: color.green }}>
-          try: yield connection finally: connection.close()
+        <Reveal at={fix} style={{ marginTop: 30, fontFamily: font.sans, fontSize: 38, color: color.green }}>
+          The yield goes into try, and the clean-up into finally
         </Reveal>
       </Layer>
     </>
@@ -430,8 +471,8 @@ export const Solution = () => {
               title: "Terminal",
               plays: [
                 { session: "solution", at: run - 30 },
-                { session: "solution", step: 1, at: at("z-run", "404,") - 10 },
-                { session: "solution", step: 2, at: at("z-run", "both") },
+                { session: "solution", step: 1, at: run + 40 },
+                { session: "solution", step: 2, at: at("z-run", "404,") - 10 },
               ],
             },
           ]}

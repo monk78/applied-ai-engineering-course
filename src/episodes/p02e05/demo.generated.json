@@ -28,7 +28,7 @@
       {
         "kind": "shell",
         "input": "curl -i http://localhost:8000/papers/99",
-        "output": "HTTP/1.1 500 Internal Server Error\r\ndate: Sat, 26 Dec 2026 14:58:12 GMT\r\nserver: uvicorn\r\ncontent-length: 21\r\ncontent-type: text/plain; charset=utf-8\r\n\r\nInternal Server Error",
+        "output": "HTTP/1.1 500 Internal Server Error\r\ndate: Sat, 26 Dec 2026 15:02:54 GMT\r\nserver: uvicorn\r\ncontent-length: 21\r\ncontent-type: text/plain; charset=utf-8\r\n\r\nInternal Server Error",
         "exitCode": 0
       }
     ],
@@ -44,7 +44,7 @@
       {
         "kind": "shell",
         "input": "curl -i http://localhost:8000/papers/99",
-        "output": "HTTP/1.1 404 Not Found\r\ndate: Sat, 26 Dec 2026 14:58:19 GMT\r\nserver: uvicorn\r\ncontent-length: 33\r\ncontent-type: application/json\r\n\r\n{\"detail\":\"There is no paper 99\"}",
+        "output": "HTTP/1.1 404 Not Found\r\ndate: Sat, 26 Dec 2026 15:03:02 GMT\r\nserver: uvicorn\r\ncontent-length: 33\r\ncontent-type: application/json\r\n\r\n{\"detail\":\"There is no paper 99\"}",
         "exitCode": 0
       }
     ],
@@ -52,7 +52,7 @@
       {
         "kind": "shell",
         "input": "curl -i --json '{\"title\": \"LoRA\", \"year\": 2021}' http://localhost:8000/papers",
-        "output": "HTTP/1.1 201 Created\r\ndate: Sat, 26 Dec 2026 14:58:19 GMT\r\nserver: uvicorn\r\ncontent-length: 35\r\ncontent-type: application/json\r\n\r\n{\"title\":\"LoRA\",\"year\":2021,\"id\":3}",
+        "output": "HTTP/1.1 201 Created\r\ndate: Sat, 26 Dec 2026 15:03:02 GMT\r\nserver: uvicorn\r\ncontent-length: 35\r\ncontent-type: application/json\r\n\r\n{\"title\":\"LoRA\",\"year\":2021,\"id\":3}",
         "exitCode": 0
       }
     ],
@@ -60,7 +60,7 @@
       {
         "kind": "shell",
         "input": "curl -i -X DELETE http://localhost:8000/papers/3",
-        "output": "HTTP/1.1 204 No Content\r\ndate: Sat, 26 Dec 2026 14:58:19 GMT\r\nserver: uvicorn\r\ncontent-type: application/json\r\n\r\n",
+        "output": "HTTP/1.1 204 No Content\r\ndate: Sat, 26 Dec 2026 15:03:02 GMT\r\nserver: uvicorn\r\ncontent-type: application/json\r\n\r\n",
         "exitCode": 0
       }
     ],
@@ -68,7 +68,7 @@
       {
         "kind": "shell",
         "input": "curl -i -X DELETE http://localhost:8000/papers/3",
-        "output": "HTTP/1.1 404 Not Found\r\ndate: Sat, 26 Dec 2026 14:58:19 GMT\r\nserver: uvicorn\r\ncontent-length: 32\r\ncontent-type: application/json\r\n\r\n{\"detail\":\"There is no paper 3\"}",
+        "output": "HTTP/1.1 404 Not Found\r\ndate: Sat, 26 Dec 2026 15:03:02 GMT\r\nserver: uvicorn\r\ncontent-length: 32\r\ncontent-type: application/json\r\n\r\n{\"detail\":\"There is no paper 3\"}",
         "exitCode": 0
       }
     ],
@@ -90,7 +90,7 @@
       {
         "kind": "shell",
         "input": "curl -i http://localhost:8000/papers/99",
-        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 14:58:31 GMT\r\nserver: uvicorn\r\ncontent-length: 21\r\ncontent-type: application/json\r\n\r\n{\"error\":\"not found\"}",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 15:03:12 GMT\r\nserver: uvicorn\r\ncontent-length: 21\r\ncontent-type: application/json\r\n\r\n{\"error\":\"not found\"}",
         "exitCode": 0
       }
     ],

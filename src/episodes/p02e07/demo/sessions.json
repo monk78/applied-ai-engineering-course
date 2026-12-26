@@ -4,14 +4,9 @@
       "cmd": "uv sync -q"
     }
   ],
-  "tree": [
-    {
-      "cmd": "tree -P '*.py' --noreport -I __pycache__ src"
-    }
-  ],
   "missing": [
     {
-      "cmd": "uv run python -c 'from research_assistant.settings import Settings; Settings()' 2>&1 | tail -4"
+      "cmd": "uv run show_settings.py 2>&1 | tail -4"
     }
   ],
   "_env": [
@@ -32,12 +27,12 @@
   ],
   "override": [
     {
-      "cmd": "ASSISTANT_PAGE_SIZE=1 uv run python -c 'from research_assistant.settings import Settings; print(Settings().page_size)'"
+      "cmd": "ASSISTANT_PAGE_SIZE=1 uv run show_settings.py"
     }
   ],
   "typo": [
     {
-      "cmd": "ASSISTANT_PAGE_SIZE=many uv run python -c 'from research_assistant.settings import Settings; Settings()' 2>&1 | tail -4"
+      "cmd": "ASSISTANT_PAGE_SIZE=many uv run show_settings.py 2>&1 | tail -4"
     }
   ],
   "_m": [

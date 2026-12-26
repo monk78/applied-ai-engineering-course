@@ -1,0 +1,3 @@
+src/episodes/*/demo/
+src/episodes/*/*.generated.json
+public/

@@ -77,13 +77,13 @@
       {
         "kind": "shell",
         "input": "uv run jobs/add_paper.py",
-        "output": "2026-12-26 14:24:42,125 INFO Writing to /home/you/assistant/library.txt\n",
+        "output": "2026-12-26 15:01:43,460 INFO Writing to /home/you/assistant/library.txt\n",
         "exitCode": 0
       },
       {
         "kind": "shell",
         "input": "cd jobs && uv run report.py",
-        "output": "2026-12-26 14:24:42,235 INFO Reading from /home/you/assistant/jobs/library.txt\n2026-12-26 14:24:42,235 WARNING No library yet, starting empty\nPapers: 0\n",
+        "output": "2026-12-26 15:01:43,581 INFO Reading from /home/you/assistant/jobs/library.txt\n2026-12-26 15:01:43,581 WARNING No library yet, starting empty\nPapers: 0\n",
         "exitCode": 0
       }
     ],
@@ -137,7 +137,7 @@
       {
         "kind": "shell",
         "input": "uv run pytest -q --tb=no tests",
-        "output": "FFF                                                                      [100%]\n=========================== short test summary info ============================\nFAILED tests/test_bugs.py::test_punctuation_does_not_hide_a_word - AssertionE...\nFAILED tests/test_bugs.py::test_the_library_does_not_depend_on_the_folder - A...\nFAILED tests/test_bugs.py::test_no_pages_are_lost - assert 12 == 43\n3 failed in 0.12s\n",
+        "output": "FFF                                                                      [100%]\n=========================== short test summary info ============================\nFAILED tests/test_bugs.py::test_punctuation_does_not_hide_a_word - AssertionE...\nFAILED tests/test_bugs.py::test_the_library_does_not_depend_on_the_folder - A...\nFAILED tests/test_bugs.py::test_no_pages_are_lost - assert 12 == 43\n3 failed in 0.13s\n",
         "exitCode": 1
       }
     ],
@@ -145,7 +145,7 @@
       {
         "kind": "shell",
         "input": "uv run pytest -q --tb=no tests",
-        "output": "...                                                                      [100%]\n3 passed in 0.32s\n",
+        "output": "...                                                                      [100%]\n3 passed in 0.34s\n",
         "exitCode": 0
       }
     ],
