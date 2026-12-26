@@ -1,0 +1,135 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "names.py": "from fastapi import FastAPI\n\nfrom research_assistant.papers import papers\n\napp = FastAPI()\n\n\n@app.get(\"/papers/{id}\")\ndef get_paper(paper_id: int):\n    return papers[paper_id]\n",
+    "order.py": "from fastapi import FastAPI\n\nfrom research_assistant.papers import papers\n\napp = FastAPI()\n\n\n@app.get(\"/papers/{paper_id}\")\ndef get_paper(paper_id: int):\n    return papers[paper_id]\n\n\n@app.get(\"/papers/latest\")\ndef latest_paper():\n    return papers[max(papers)]\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "solution.py": "from typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\nfrom research_assistant.papers import papers\n\napp = FastAPI()\n\n\n@app.get(\"/papers\")\ndef list_papers(title: Annotated[str | None, Query(min_length=2)] = None):\n    found = list(papers.values())\n    if title is not None:\n        found = [p for p in found if title.lower() in p[\"title\"].lower()]\n    return found\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/main.py": "from fastapi import FastAPI\n\nfrom research_assistant.papers import papers\n\napp = FastAPI(title=\"Research Assistant\")\n\n\n@app.get(\"/papers/{paper_id}\")\ndef get_paper(paper_id: int):\n    return papers[paper_id]\n",
+    "src/research_assistant/papers.py": "papers = {\n    1: {\"title\": \"Adam\", \"year\": 2014, \"pages\": 15},\n    2: {\"title\": \"BERT\", \"year\": 2018, \"pages\": 16},\n    3: {\"title\": \"LoRA\", \"year\": 2021, \"pages\": 12},\n}\n",
+    "src/research_assistant/py.typed": "",
+    "src/research_assistant/second.py": "from fastapi import FastAPI\n\nfrom research_assistant.papers import papers\n\napp = FastAPI(title=\"Research Assistant\")\n\n\n@app.get(\"/papers/{paper_id}\")\ndef get_paper(paper_id: int):\n    return papers[paper_id]\n\n\n@app.get(\"/papers\")\ndef list_papers(since: int | None = None, limit: int = 10):\n    found = list(papers.values())\n    if since is not None:\n        found = [paper for paper in found if paper[\"year\"] >= since]\n    return found[:limit]\n",
+    "src/research_assistant/third.py": "from typing import Annotated\n\nfrom fastapi import FastAPI, Query\n\nfrom research_assistant.papers import papers\n\napp = FastAPI(title=\"Research Assistant\")\n\n\n@app.get(\"/papers/{paper_id}\")\ndef get_paper(paper_id: int):\n    return papers[paper_id]\n\n\n@app.get(\"/papers\")\ndef list_papers(\n    since: int | None = None,\n    limit: Annotated[int, Query(ge=1, le=100)] = 10,\n):\n    found = list(papers.values())\n    if since is not None:\n        found = [paper for paper in found if paper[\"year\"] >= since]\n    return found[:limit]\n"
+  },
+  "sessions": {
+    "one": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/1",
+        "output": "{\"title\":\"Adam\",\"year\":2014,\"pages\":15}",
+        "exitCode": 0
+      }
+    ],
+    "three": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/3",
+        "output": "{\"title\":\"LoRA\",\"year\":2021,\"pages\":12}",
+        "exitCode": 0
+      }
+    ],
+    "word": [
+      {
+        "kind": "shell",
+        "input": "curl -s http://localhost:8000/papers/adam | jq",
+        "output": "{\n  \"detail\": [\n    {\n      \"type\": \"int_parsing\",\n      \"loc\": [\n        \"path\",\n        \"paper_id\"\n      ],\n      \"msg\": \"Input should be a valid integer, unable to parse string as an integer\",\n      \"input\": \"adam\"\n    }\n  ]\n}\n",
+        "exitCode": 0
+      }
+    ],
+    "all": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "[{\"title\":\"Adam\",\"year\":2014,\"pages\":15},{\"title\":\"BERT\",\"year\":2018,\"pages\":16},{\"title\":\"LoRA\",\"year\":2021,\"pages\":12}]",
+        "exitCode": 0
+      }
+    ],
+    "since": [
+      {
+        "kind": "shell",
+        "input": "curl 'http://localhost:8000/papers?since=2018'",
+        "output": "[{\"title\":\"BERT\",\"year\":2018,\"pages\":16},{\"title\":\"LoRA\",\"year\":2021,\"pages\":12}]",
+        "exitCode": 0
+      }
+    ],
+    "both": [
+      {
+        "kind": "shell",
+        "input": "curl 'http://localhost:8000/papers?since=2018&limit=1'",
+        "output": "[{\"title\":\"BERT\",\"year\":2018,\"pages\":16}]",
+        "exitCode": 0
+      }
+    ],
+    "minus": [
+      {
+        "kind": "shell",
+        "input": "curl 'http://localhost:8000/papers?limit=-1'",
+        "output": "[{\"title\":\"Adam\",\"year\":2014,\"pages\":15},{\"title\":\"BERT\",\"year\":2018,\"pages\":16}]",
+        "exitCode": 0
+      }
+    ],
+    "limits": [
+      {
+        "kind": "shell",
+        "input": "curl -s 'http://localhost:8000/papers?limit=-1' | jq",
+        "output": "{\n  \"detail\": [\n    {\n      \"type\": \"greater_than_equal\",\n      \"loc\": [\n        \"query\",\n        \"limit\"\n      ],\n      \"msg\": \"Input should be greater than or equal to 1\",\n      \"input\": \"-1\",\n      \"ctx\": {\n        \"ge\": 1\n      }\n    }\n  ]\n}\n",
+        "exitCode": 0
+      }
+    ],
+    "status": [
+      {
+        "kind": "shell",
+        "input": "curl -i 'http://localhost:8000/papers?limit=1000' | head -1",
+        "output": "HTTP/1.1 422 Unprocessable Content\r\n",
+        "exitCode": 0
+      }
+    ],
+    "typo": [
+      {
+        "kind": "shell",
+        "input": "curl 'http://localhost:8000/papers?limt=1'",
+        "output": "[{\"title\":\"Adam\",\"year\":2014,\"pages\":15},{\"title\":\"BERT\",\"year\":2018,\"pages\":16},{\"title\":\"LoRA\",\"year\":2021,\"pages\":12}]",
+        "exitCode": 0
+      }
+    ],
+    "missing": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers/99",
+        "output": "Internal Server Error",
+        "exitCode": 0
+      }
+    ],
+    "order": [
+      {
+        "kind": "shell",
+        "input": "curl -s http://localhost:8000/papers/latest | jq '.detail[0].msg'",
+        "output": "\"Input should be a valid integer, unable to parse string as an integer\"\n",
+        "exitCode": 0
+      }
+    ],
+    "names": [
+      {
+        "kind": "shell",
+        "input": "curl -s http://localhost:8000/papers/1 | jq '.detail[0] | {loc, msg}'",
+        "output": "{\n  \"loc\": [\n    \"query\",\n    \"paper_id\"\n  ],\n  \"msg\": \"Field required\"\n}\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "curl 'http://localhost:8000/papers?title=ber'",
+        "output": "[{\"title\":\"BERT\",\"year\":2018,\"pages\":16}]",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s 'http://localhost:8000/papers?title=b' | jq '.detail[0].msg'",
+        "output": "\"String should have at least 2 characters\"\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

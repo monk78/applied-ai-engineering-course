@@ -228,7 +228,7 @@ export const Url = () => {
       text: "https",
       at: at("u-scheme", "scheme"),
       name: "Scheme",
-      note: "HTTP, but encrypted",
+      note: "Encrypted",
       tone: "blue",
     },
     { text: "://", at: 0, tone: "blue" },
@@ -637,6 +637,7 @@ export const Solution = () => {
   return (
     <Demo
       filename="solution.py"
+      from={4}
       layout="stack"
       focus={[
         { lines: [5], at: at("z-code", "address"), tone: "blue" },

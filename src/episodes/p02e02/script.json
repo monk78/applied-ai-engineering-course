@@ -35,7 +35,7 @@
         },
         {
           "id": "c-asgi",
-          "text": "And ASGI is the plug between the two. It is a small agreement, so that any such server can work with any such framework."
+          "text": "And {ASGI|eigh S G I} is the plug between the two. It is a small agreement, so that any such server can work with any such framework."
         }
       ]
     },
@@ -84,7 +84,7 @@
         },
         {
           "id": "f-server",
-          "text": "Uvicorn receives the text, and turns it into Python data. It hands that over, through the ASGI plug."
+          "text": "Uvicorn receives the text, and turns it into Python data. It hands that over, through the {ASGI|eigh S G I} plug."
         },
         {
           "id": "f-route",
@@ -287,7 +287,7 @@
         },
         {
           "id": "sum-2",
-          "text": "Uvicorn speaks HTTP. ASGI is the plug between them."
+          "text": "Uvicorn speaks HTTP. {ASGI|eigh S G I} is the plug between them."
         },
         {
           "id": "sum-3",

@@ -1,0 +1,132 @@
+{
+  "_up": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "one": [
+    {
+      "cmd": "curl http://localhost:8000/papers/1"
+    }
+  ],
+  "three": [
+    {
+      "cmd": "curl http://localhost:8000/papers/3"
+    }
+  ],
+  "word": [
+    {
+      "cmd": "curl -s http://localhost:8000/papers/adam | jq"
+    }
+  ],
+  "_second": [
+    {
+      "cmd": "cp src/research_assistant/second.py src/research_assistant/main.py; sleep 3"
+    }
+  ],
+  "all": [
+    {
+      "cmd": "curl http://localhost:8000/papers"
+    }
+  ],
+  "since": [
+    {
+      "cmd": "curl 'http://localhost:8000/papers?since=2018'"
+    }
+  ],
+  "both": [
+    {
+      "cmd": "curl 'http://localhost:8000/papers?since=2018&limit=1'"
+    }
+  ],
+  "minus": [
+    {
+      "cmd": "curl 'http://localhost:8000/papers?limit=-1'"
+    }
+  ],
+  "_third": [
+    {
+      "cmd": "cp src/research_assistant/third.py src/research_assistant/main.py; sleep 3"
+    }
+  ],
+  "limits": [
+    {
+      "cmd": "curl -s 'http://localhost:8000/papers?limit=-1' | jq"
+    }
+  ],
+  "status": [
+    {
+      "cmd": "curl -i 'http://localhost:8000/papers?limit=1000' | head -1"
+    }
+  ],
+  "typo": [
+    {
+      "cmd": "curl 'http://localhost:8000/papers?limt=1'"
+    }
+  ],
+  "missing": [
+    {
+      "cmd": "curl http://localhost:8000/papers/99"
+    }
+  ],
+  "_s1": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_order": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev order.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "order": [
+    {
+      "cmd": "curl -s http://localhost:8000/papers/latest | jq '.detail[0].msg'"
+    }
+  ],
+  "_s2": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_names": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev names.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "names": [
+    {
+      "cmd": "curl -s http://localhost:8000/papers/1 | jq '.detail[0] | {loc, msg}'"
+    }
+  ],
+  "_s3": [
+    {
+      "stop": "server"
+    }
+  ],
+  "_sol": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev solution.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl 'http://localhost:8000/papers?title=ber'"
+    },
+    {
+      "cmd": "curl -s 'http://localhost:8000/papers?title=b' | jq '.detail[0].msg'"
+    }
+  ]
+}

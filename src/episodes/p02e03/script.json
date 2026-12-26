@@ -1,0 +1,302 @@
+{
+  "id": "p02e03",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Path and query parameters",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Our assistant is on the web. But every visitor gets exactly the same answer. That's a poster, not a conversation."
+        },
+        {
+          "id": "intro-goal",
+          "text": "Today, the client learns to ask for something. Give me paper number three. Or, show me the newest papers, but only five of them. And we learn to say no, politely, when the question makes no sense."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Two places for a wish",
+      "beats": [
+        {
+          "id": "c-url",
+          "text": "Both wishes are part of the address. You know the parts of a URL from two episodes ago. Today, we fill two of them with values."
+        },
+        {
+          "id": "c-path",
+          "text": "A path parameter is a value inside the path. It says which thing you mean. Paper number three."
+        },
+        {
+          "id": "c-query",
+          "text": "A query parameter comes after the question mark. It has a name and a value. It says how you want the answer. Filtered, sorted, or only the first five."
+        },
+        {
+          "id": "c-rule",
+          "text": "The rule is easy. If the address makes no sense without it, it belongs in the path. If it is optional, it belongs in the query."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Everything in an address is text",
+      "beats": [
+        {
+          "id": "w-text",
+          "text": "Here is the problem behind it. An address is only text. This three is not a number. It is a character."
+        },
+        {
+          "id": "w-check",
+          "text": "So somebody has to take it out of the text, turn it into a number, and check it. And what if there is a word? Or minus one? Written by hand, that is more code than the answer itself."
+        },
+        {
+          "id": "w-hint",
+          "text": "But we have already said what we expect. In our type hints! So far, they were only notes for readers and for tools. FastAPI reads them while the program runs, and acts on them."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The library desk",
+      "beats": [
+        {
+          "id": "a-path",
+          "text": "Imagine the desk in a library. You say: I'd like the book with the number three. That is the path. It means exactly one thing."
+        },
+        {
+          "id": "a-query",
+          "text": "Or you say: show me your books, but only new ones, and not more than ten. The shelf stays the same. You only added wishes. That is the query."
+        },
+        {
+          "id": "a-check",
+          "text": "And if you ask for book number banana, the librarian doesn't walk into the cellar and get lost. They tell you right at the desk that this can't be a number."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "What happens before your function",
+      "beats": [
+        {
+          "id": "f-match",
+          "text": "A request arrives, for paper three. FastAPI compares the path with its patterns, and one of them has a gap. The three falls into the gap."
+        },
+        {
+          "id": "f-convert",
+          "text": "Next, it looks at the type hint of your function. A whole number. So it converts the text three into the number three."
+        },
+        {
+          "id": "f-call",
+          "text": "Only then, your function is called. It gets a clean value, and doesn't have to check anything."
+        },
+        {
+          "id": "f-reject",
+          "text": "But if the conversion fails, your function is never called. The client immediately gets a {422,|four twenty-two,} with an explanation."
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "section": "code",
+      "heading": "One paper, please",
+      "beats": [
+        {
+          "id": "p-code",
+          "text": "Our papers are in a dictionary now, with numbers as keys. In the path, we write a name in curly brackets. That is the gap. And the function has a parameter with exactly the same name."
+        },
+        {
+          "id": "p-run",
+          "text": "We ask for paper one, and get Adam. We ask for paper three, and get {LoRA.|Lora.} One function for all papers."
+        },
+        {
+          "id": "p-word",
+          "text": "And what about a word? This is the answer. It looks long, but read it slowly. Where is the problem? In the path, at paper id. What is wrong? It should be an integer. And this was the input. We wrote none of this."
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "section": "code",
+      "heading": "Filters and limits",
+      "beats": [
+        {
+          "id": "q-code",
+          "text": "Now the list. This function has two parameters, but there are no curly brackets in the path. So FastAPI knows that they must be query parameters."
+        },
+        {
+          "id": "q-default",
+          "text": "And both have a default value. That makes them optional. No limit? Then it's ten. No since? Then it's None, and we don't filter."
+        },
+        {
+          "id": "q-all",
+          "text": "Without wishes, we get everything. With since, two thousand eighteen, we get two papers."
+        },
+        {
+          "id": "q-both",
+          "text": "And with an ampersand, we connect two wishes. New papers, but only one."
+        },
+        {
+          "id": "q-minus",
+          "text": "And now, let's be mean. Limit, minus one. We get two papers. That is not an error, but it is nonsense. Python counts a negative number from the end. The type is right, but the value isn't."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "A rule for the value",
+      "beats": [
+        {
+          "id": "l01",
+          "text": "To forbid that, we need a new tool. Annotated comes from Python itself. It means: a type, plus an extra note."
+        },
+        {
+          "id": "l18",
+          "text": "Here it is, on line eighteen. First the type, a whole number. Then the note, which is a query with two rules. G E means greater or equal. L E means less or equal. So, from one to one hundred. And ten, if nobody says anything."
+        },
+        {
+          "id": "l17",
+          "text": "Since has no note. A type and a default are enough here."
+        },
+        {
+          "id": "l23",
+          "text": "And line twenty-three takes the first papers, up to the limit. Now we can be sure that it is a sensible number."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Say no at the door",
+      "beats": [
+        {
+          "id": "t-limits",
+          "text": "Let's try minus one again. This time, we get a clear answer. It should be greater than or equal to one. The word query tells the client where to look."
+        },
+        {
+          "id": "t-status",
+          "text": "A thousand is refused, too. {422|four twenty-two} means: I understood your request, but the content is wrong. An upper limit is important. Without one, a single request could ask for a million papers."
+        },
+        {
+          "id": "t-docs",
+          "text": "And the documentation has learned it, too. The rules appear right next to the field. The type hint, the check and the documentation all come from the same line. So they can never disagree."
+        }
+      ]
+    },
+    {
+      "id": "mistake-typo",
+      "section": "mistakes",
+      "heading": "Mistake 1: a typo that nobody reports",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. Here, we ask for one paper, but we get three. The limit is ignored! Look closely at the name. The second i is missing."
+        },
+        {
+          "id": "m1-error",
+          "text": "FastAPI ignores names that it doesn't know. No error, no warning. So if a filter seems to do nothing, first compare the name with the documentation."
+        }
+      ]
+    },
+    {
+      "id": "mistake-order",
+      "section": "mistakes",
+      "heading": "Mistake 2: the wrong order",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, we add an address for the latest paper. But it says that it needs an integer. Why?"
+        },
+        {
+          "id": "m2-error",
+          "text": "FastAPI checks from top to bottom. The first pattern fits, because latest could be a value for the gap. So put the fixed path above the one with the gap."
+        }
+      ]
+    },
+    {
+      "id": "mistake-names",
+      "section": "mistakes",
+      "heading": "Mistake 3: two different names",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, the gap is called id, but the parameter is called paper id."
+        },
+        {
+          "id": "m3-error",
+          "text": "Now FastAPI finds no gap with that name, and believes that it is a query parameter. The message says so. Query, paper id, field required. Use the same name in both places."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Let the client search for a title."
+        },
+        {
+          "id": "e-second",
+          "text": "The parameter is optional, and capital letters should not matter."
+        },
+        {
+          "id": "e-third",
+          "text": "And a single letter is not enough. For text, the rule is called min length."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it with good and with bad questions."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. The parameter is text or None, with a minimum length of two, and None as the default. If there is a title, we compare both sides in small letters."
+        },
+        {
+          "id": "z-run",
+          "text": "We find BERT, even though we wrote it in small letters. And a single letter is refused at the door."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. The path says which thing. The query says how."
+        },
+        {
+          "id": "sum-2",
+          "text": "Names in curly brackets come from the path. All other simple parameters come from the query."
+        },
+        {
+          "id": "sum-3",
+          "text": "The type hint converts and checks the text."
+        },
+        {
+          "id": "sum-4",
+          "text": "And with Annotated, you add rules for the value."
+        },
+        {
+          "id": "sum-next",
+          "text": "One thing is still ugly. If you ask for paper ninety-nine, the server crashes. We will fix that soon. But first, we want to add new papers. And they don't fit into an address. See you in the next episode."
+        }
+      ]
+    }
+  ]
+}
