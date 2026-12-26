@@ -1,0 +1,318 @@
+{
+  "id": "p01e09",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Classes and dataclasses",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Until now, a paper was a dictionary. That works, until somebody writes page instead of pages, or forgets the title. A dictionary accepts anything."
+        },
+        {
+          "id": "intro-goal",
+          "text": "In this episode, we give our papers a proper form. You will learn what classes and objects are, how to give them abilities, and how dataclasses take away most of the typing."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Classes and objects",
+      "beats": [
+        {
+          "id": "c-class",
+          "text": "A class describes a kind of thing. For example, what a paper is: it has a title, and a number of pages."
+        },
+        {
+          "id": "c-object",
+          "text": "An object is one concrete thing of that kind. This paper, called Adam, with fifteen pages. From one class, you can make as many objects as you like."
+        },
+        {
+          "id": "c-method",
+          "text": "And a method is a function that belongs to a class. It works with the data of one object. You have used methods all along. Append is a method of lists."
+        },
+        {
+          "id": "c-known",
+          "text": "In fact, everything in Python is an object of some class. A string, a number, even a function. Now you will make your own."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "When a dictionary is not enough",
+      "beats": [
+        {
+          "id": "w-typo",
+          "text": "Look at these two dictionaries. The second one has a typing error in its key. Python doesn't complain. The error appears later, somewhere else, when another function looks for pages."
+        },
+        {
+          "id": "w-class",
+          "text": "A class puts the shape of a paper in one place. You can't create a paper without a title. Your editor knows which fields exist, and suggests them. And the functions that belong to a paper live right next to its data."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The blank form",
+      "beats": [
+        {
+          "id": "a-form",
+          "text": "Think of a printed form. It has empty fields: title, and pages. The form itself is not a paper. It only says what we need to know about one."
+        },
+        {
+          "id": "a-filled",
+          "text": "Every time you fill in a copy, you get an object. Each copy has its own values. If you change one, the others stay as they are."
+        },
+        {
+          "id": "a-method",
+          "text": "And on the back, there are instructions. Reading time: take the pages, and double them. The instructions are printed once, but they always refer to the values on this copy."
+        },
+        {
+          "id": "a-limit",
+          "text": "The picture ends here: a form just lies there. An object can act. You ask it for its reading time, and it answers."
+        }
+      ]
+    },
+    {
+      "id": "self",
+      "section": "architecture",
+      "heading": "What self means",
+      "beats": [
+        {
+          "id": "s-call",
+          "text": "The word that confuses everybody at first is self. We have two papers, and one method. When we write {adam.reading_time(),|adam dot reading time,} how does the method know which paper to use?"
+        },
+        {
+          "id": "s-pass",
+          "text": "Python looks at what stands before the dot, and passes it in as the first argument. That is all. Self is the object before the dot."
+        },
+        {
+          "id": "s-values",
+          "text": "So {self.pages|self dot pages} is fifteen for one, and sixteen for the other. Same code, different object."
+        }
+      ]
+    },
+    {
+      "id": "plain",
+      "section": "code",
+      "heading": "A class by hand",
+      "beats": [
+        {
+          "id": "p-init",
+          "text": "Here is a class, written by hand. The method with the double underscores is called {__init__.|init.} Python calls it when you create an object. It takes the values, and stores them on self."
+        },
+        {
+          "id": "p-use",
+          "text": "To create an object, we call the class, as if it were a function. Then we read its title with a dot, and ask for its reading time."
+        },
+        {
+          "id": "p-ugly",
+          "text": "But two things are disappointing. If we look at the object, Python shows us only a strange address. And if we compare it with another paper that has the same content, it says False. By default, two objects are equal only if they are the very same object."
+        }
+      ]
+    },
+    {
+      "id": "dataclass",
+      "section": "code",
+      "heading": "Let Python write it",
+      "beats": [
+        {
+          "id": "d-at",
+          "text": "You could write more methods with double underscores to fix that. But since it is always the same, Python can write them for you. The line with the at sign is called a decorator. We will build our own in episode eleven. For now, read it as an instruction: turn this into a dataclass."
+        },
+        {
+          "id": "d-fields",
+          "text": "Below it, we only list the fields, each with a name, and the type we expect. Python writes the init method from that."
+        },
+        {
+          "id": "d-better",
+          "text": "Now the object prints itself in a readable way, and two papers with the same content are equal."
+        }
+      ]
+    },
+    {
+      "id": "inheritance",
+      "section": "code",
+      "heading": "Building on another class",
+      "beats": [
+        {
+          "id": "i-is",
+          "text": "A class can build on another one. That is called inheritance. A survey is a paper that summarizes many others, so it takes longer to read. It has everything a paper has, and only replaces one method."
+        },
+        {
+          "id": "i-super",
+          "text": "Super means: ask the class above me. So we take the normal reading time, and add half an hour. The loop doesn't care which kind it gets. It just asks for the reading time."
+        },
+        {
+          "id": "i-care",
+          "text": "Use this sparingly. Ask yourself: is a survey a paper? Yes, so inheritance fits. Is an author a paper? No. A paper has an author, so it gets a field. Most of the time, a field is the better answer."
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "section": "code",
+      "heading": "The models of our assistant",
+      "beats": [
+        {
+          "id": "m-chunk",
+          "text": "Our assistant needs two of these. A chunk is a small piece of text, with its position. Later, we will search through chunks, not through whole papers."
+        },
+        {
+          "id": "m-paper",
+          "text": "And a paper has a title, its pages, and a list of chunks. Remember the trap from episode four, the shared default list? Dataclasses protect you from it. With a default factory, you say: call list, and make a new one for every paper."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l14",
+          "text": "Line fourteen is the field with the factory. A new paper starts without chunks."
+        },
+        {
+          "id": "l16",
+          "text": "Line sixteen defines a method. It takes self, and nothing else."
+        },
+        {
+          "id": "l20",
+          "text": "Line twenty is a method that changes the object. It cuts a text into pieces, like our generator in episode five."
+        },
+        {
+          "id": "l25",
+          "text": "And line twenty-five creates a chunk, and adds it to this paper. Its position is the number of chunks that we already have, so the first one gets zero."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "Let's use our models. We create a paper, and cut a sentence into chunks of four words."
+        },
+        {
+          "id": "t-out",
+          "text": "Thirty minutes, and two chunks, each one with its text and its position. We never wrote any code to print them."
+        }
+      ]
+    },
+    {
+      "id": "mistake-self",
+      "section": "mistakes",
+      "heading": "Mistake 1: forgetting self",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, a method without self. The parentheses are empty, because we don't need anything."
+        },
+        {
+          "id": "m1-error",
+          "text": "The message is confusing: zero arguments expected, but one was given. We didn't give any. But now you know who did. Python always passes the object."
+        }
+      ]
+    },
+    {
+      "id": "mistake-shared",
+      "section": "mistakes",
+      "heading": "Mistake 2: a list on the class",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, a list that is created directly in an ordinary class. We make two papers, and tag only one of them."
+        },
+        {
+          "id": "m2-error",
+          "text": "But the other one has the tag as well. There is only one list, and it belongs to the class, not to the objects. In a dataclass, use a field with a factory."
+        }
+      ]
+    },
+    {
+      "id": "mistake-typo",
+      "section": "mistakes",
+      "heading": "Mistake 3: a typo creates a new attribute",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, a typing error when you change a value. We want to correct the number of pages, but we write page."
+        },
+        {
+          "id": "m3-error",
+          "text": "There is no error, and the pages are still fifteen. Python has simply added a new attribute. You can forbid that with one word, slots. Then only the fields you listed are allowed, and the typo fails at once."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Write a dataclass called author. An author has a name, and a list of papers."
+        },
+        {
+          "id": "e-second",
+          "text": "Give it a method called total pages, which adds up the pages of all papers."
+        },
+        {
+          "id": "e-pause",
+          "text": "Create an author, add two papers, and print the total. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. The list needs a factory, just like the chunks. And the method is a single line, a generator expression inside sum."
+        },
+        {
+          "id": "z-run",
+          "text": "Eighteen pages. Look at how the last lines read. Ada, papers, append, paper. When the names are right, code almost explains itself."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. A class describes a kind of thing. An object is one of them."
+        },
+        {
+          "id": "sum-2",
+          "text": "Self is the object before the dot."
+        },
+        {
+          "id": "sum-3",
+          "text": "If a class mostly holds data, make it a dataclass."
+        },
+        {
+          "id": "sum-4",
+          "text": "And prefer a field to inheritance, unless one thing really is the other."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we take those types seriously, and let a tool find our mistakes before we run anything. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

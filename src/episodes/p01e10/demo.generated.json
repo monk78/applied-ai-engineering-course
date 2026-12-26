@@ -1,0 +1,165 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "double.py": "def reading_time(pages: int) -> int:\n    return pages * 2\n\n\nprint(reading_time(\"15\"))\n",
+    "longest.py": "from research_assistant.models import Paper\n\n\ndef longest(papers: list[Paper]) -> Paper | None:\n    if not papers:\n        return None\n    return max(papers, key=lambda paper: paper.pages)\n\n\nwinner = longest([Paper(\"Adam\", 15), Paper(\"BERT\", 16)])\nif winner is not None:\n    print(winner.title)\n",
+    "lookup.py": "from research_assistant.models import Paper, find\n\npapers = [Paper(\"Adam\", 15)]\npaper = find(papers, \"BERT\")\nprint(paper.pages)\n",
+    "lookup_safe.py": "from research_assistant.models import Paper, find\n\npapers = [Paper(\"Adam\", 15)]\npaper = find(papers, \"BERT\")\nif paper is None:\n    print(\"Not in the library\")\nelse:\n    print(paper.pages)\n",
+    "messy.py": "import json\n\ndef add_tag(tag, tags=[]):\n  tags.append( tag )\n  return tags\n",
+    "outside.py": "import json\n\ntext = '{\"title\": \"Adam\", \"pages\": \"15\"}'\npages: int = json.loads(text)[\"pages\"]\nprint(pages * 2)\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"rich>=15.0.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "readable.py": "from dataclasses import dataclass\nfrom typing import Protocol\n\nfrom research_assistant.models import Paper\n\n\nclass Readable(Protocol):\n    def reading_time(self) -> int: ...\n\n\n@dataclass\nclass BlogPost:\n    words: int\n\n    def reading_time(self) -> int:\n        return self.words // 200\n\n\ndef total(items: list[Readable]) -> int:\n    return sum(item.reading_time() for item in items)\n\n\nprint(total([Paper(\"Adam\", 15), BlogPost(1000)]))\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/models.py": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Chunk:\n    text: str\n    position: int\n\n\n@dataclass\nclass Paper:\n    title: str\n    pages: int\n    chunks: list[Chunk] = field(default_factory=list)\n\n    def reading_time(self) -> int:\n        \"\"\"Return a rough reading time in minutes.\"\"\"\n        return self.pages * 2\n\n\ndef find(papers: list[Paper], title: str) -> Paper | None:\n    \"\"\"Return the paper with this title, or None.\"\"\"\n    for paper in papers:\n        if paper.title == title:\n            return paper\n    return None\n",
+    "src/research_assistant/py.typed": "",
+    "unchecked.py": "def label(pages):\n    return \"Pages: \" + 15\n"
+  },
+  "sessions": {
+    "double": [
+      {
+        "kind": "shell",
+        "input": "uv run double.py",
+        "output": "1515\n",
+        "exitCode": 0
+      }
+    ],
+    "install": [
+      {
+        "kind": "shell",
+        "input": "uv add --dev -q mypy ruff",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run mypy double.py",
+        "output": "double.py:5: error: Argument 1 to \"reading_time\" has incompatible type \"str\"; expected \"int\"  [arg-type]\nFound 1 error in 1 file (checked 1 source file)\n",
+        "exitCode": 1
+      }
+    ],
+    "lookup": [
+      {
+        "kind": "shell",
+        "input": "uv run mypy lookup.py",
+        "output": "lookup.py:5: error: Item \"None\" of \"Paper | None\" has no attribute \"pages\"  [union-attr]\nFound 1 error in 1 file (checked 1 source file)\n",
+        "exitCode": 1
+      },
+      {
+        "kind": "shell",
+        "input": "uv run lookup.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/lookup.py\", line 5, in <module>\n    print(paper.pages)\n          ^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'pages'\n",
+        "exitCode": 1
+      }
+    ],
+    "safe": [
+      {
+        "kind": "shell",
+        "input": "uv run mypy lookup_safe.py",
+        "output": "Success: no issues found in 1 source file\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run lookup_safe.py",
+        "output": "Not in the library\n",
+        "exitCode": 0
+      }
+    ],
+    "readable": [
+      {
+        "kind": "shell",
+        "input": "uv run mypy readable.py",
+        "output": "Success: no issues found in 1 source file\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run readable.py",
+        "output": "35\n",
+        "exitCode": 0
+      }
+    ],
+    "ruff": [
+      {
+        "kind": "shell",
+        "input": "uv run ruff check --output-format concise messy.py",
+        "output": "messy.py:1:1: I001 [*] Import block is un-sorted or un-formatted\nmessy.py:1:8: F401 [*] `json` imported but unused\nmessy.py:3:23: B006 Do not use mutable data structures for parameter defaults\nFound 3 errors.\n[*] 2 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).\n",
+        "exitCode": 1
+      },
+      {
+        "kind": "shell",
+        "input": "uv run ruff format messy.py",
+        "output": "1 file reformatted\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "cat messy.py",
+        "output": "import json\n\n\ndef add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n",
+        "exitCode": 0
+      }
+    ],
+    "package": [
+      {
+        "kind": "shell",
+        "input": "uv run mypy --strict src",
+        "output": "Success: no issues found in 2 source files\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run ruff check src",
+        "output": "All checks passed!\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run ruff format --check src",
+        "output": "2 files already formatted\n",
+        "exitCode": 0
+      }
+    ],
+    "unchecked": [
+      {
+        "kind": "shell",
+        "input": "uv run mypy unchecked.py",
+        "output": "Success: no issues found in 1 source file\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run mypy --strict unchecked.py",
+        "output": "unchecked.py:1: error: Function is missing a type annotation  [no-untyped-def]\nunchecked.py:2: error: Unsupported operand types for + (\"str\" and \"int\")  [operator]\nFound 2 errors in 1 file (checked 1 source file)\n",
+        "exitCode": 1
+      }
+    ],
+    "outside": [
+      {
+        "kind": "shell",
+        "input": "uv run mypy outside.py",
+        "output": "Success: no issues found in 1 source file\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run outside.py",
+        "output": "1515\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run mypy --strict longest.py",
+        "output": "Success: no issues found in 1 source file\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run longest.py",
+        "output": "BERT\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

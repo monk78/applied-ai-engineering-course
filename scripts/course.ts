@@ -212,9 +212,15 @@ const capture = (id: string) => {
     HOME: process.env.HOME,
     // For demos that download something on a network with a proxy.
     ...Object.fromEntries(
-      ["HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "SSL_CERT_FILE"].flatMap(
-        (name) => (process.env[name] ? [[name, process.env[name]]] : []),
-      ),
+      [
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "NO_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "no_proxy",
+        "SSL_CERT_FILE",
+      ].flatMap((name) => (process.env[name] ? [[name, process.env[name]]] : [])),
     ),
     NO_COLOR: "1",
     PYTHONDONTWRITEBYTECODE: "1",
@@ -242,7 +248,12 @@ const capture = (id: string) => {
       }
       // One interpreter runs all the lines. Its prompts separate the answers.
       const lines = step.repl ?? [];
-      const r = spawnSync("bash", ["-c", "python3 -i -q 2>&1"], {
+      // A demo with a project file is started in its own environment, as a viewer would.
+      const repl =
+        existsSync(join(demoDir, "pyproject.toml")) && existsSync(join(demoDir, ".venv"))
+          ? "uv run python"
+          : "python3";
+      const r = spawnSync("bash", ["-c", `${repl} -i -q 2>&1`], {
         cwd: demoDir,
         env: { ...env, PYTHON_BASIC_REPL: "1" },
         encoding: "utf8",

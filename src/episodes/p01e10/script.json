@@ -1,0 +1,319 @@
+{
+  "id": "p01e10",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Type hints and static checking",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "What is fifteen times two? If the fifteen came from a form, Python says fifteen fifteen. Because it is a text, and a text times two is the text twice. No error, no warning, just a wrong number in front of a customer."
+        },
+        {
+          "id": "intro-goal",
+          "text": "In this episode, you will write down which types you expect, and let a tool find mistakes like this one before the program even runs."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Two moments, two checks",
+      "beats": [
+        {
+          "id": "c-hint",
+          "text": "A type hint is a note in your code. Pages is a whole number. This function returns a text. You have already seen them in our dataclasses."
+        },
+        {
+          "id": "c-runtime",
+          "text": "Now the important part. When your program runs, Python doesn't check these notes. You can hand over a text where the note says number, and it will simply try."
+        },
+        {
+          "id": "c-static",
+          "text": "That is the job of a separate program, a static checker. Static means: it reads your code without running it. We will use one called mypy."
+        },
+        {
+          "id": "c-ruff",
+          "text": "And a second tool, called Ruff, looks for suspicious habits, and keeps the layout tidy. Such a tool is called a linter."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Where a mistake gets expensive",
+      "beats": [
+        {
+          "id": "w-cost",
+          "text": "Think about where a mistake is found. In your editor, it costs seconds. In a test, minutes. In production, it costs an evening, and somebody's trust. Hints move mistakes to the left."
+        },
+        {
+          "id": "w-read",
+          "text": "And they help the reader. This function takes a dictionary, and returns something. This one takes a list of papers, and returns a paper, or nothing. You know how to use it, without reading its body."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The plug and the socket",
+      "beats": [
+        {
+          "id": "a-plug",
+          "text": "Think of the plug on a cable, and the socket in a wall. The shape tells you what fits. You see that before any electricity flows."
+        },
+        {
+          "id": "a-check",
+          "text": "A static checker walks through the whole house, and looks at every plug and every socket. It doesn't switch anything on. It only tells you: this one won't fit."
+        },
+        {
+          "id": "a-limit",
+          "text": "But a real socket stops you. A hint doesn't. If you ignore the checker, you can still push the wrong plug in, and see what happens."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "Where the tools sit",
+      "beats": [
+        {
+          "id": "f-write",
+          "text": "So this is our new routine. We write code, with hints."
+        },
+        {
+          "id": "f-check",
+          "text": "Then mypy checks whether the types fit together, and Ruff checks the style. Both only read the files. They take a second or two."
+        },
+        {
+          "id": "f-fix",
+          "text": "If they complain, we go back and fix it. Nothing has happened yet."
+        },
+        {
+          "id": "f-run",
+          "text": "Only when both are happy, we run the program. Later, in the phase on deployment, a server will do these checks for every change."
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "section": "code",
+      "heading": "The bug from the beginning",
+      "beats": [
+        {
+          "id": "d-code",
+          "text": "Let's catch the bug from the beginning. A colon after the parameter, and then its type. An arrow after the parentheses, and the type of the result. That is all the syntax you need for most functions."
+        },
+        {
+          "id": "d-run",
+          "text": "We run it with a text, and get fifteen fifteen. Python doesn't mind."
+        },
+        {
+          "id": "d-install",
+          "text": "Now we add our two tools. Dash dash dev means: we need them while developing, but not on the server."
+        },
+        {
+          "id": "d-mypy",
+          "text": "And mypy finds it. Line five. The argument is a string, but the function expects a whole number. We never had to run the program."
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "section": "code",
+      "heading": "A paper, or nothing",
+      "beats": [
+        {
+          "id": "n-find",
+          "text": "The most useful check of all is about None. This function looks for a paper. The upright line means or. It returns a paper, or None, if there isn't one."
+        },
+        {
+          "id": "n-use",
+          "text": "Here, we use it carelessly. We take the result, and ask for its pages. That works in every test where the paper exists."
+        },
+        {
+          "id": "n-mypy",
+          "text": "But mypy says: this might be None, and None has no pages. It has read the promise of the function, and noticed that we forgot half of it."
+        },
+        {
+          "id": "n-fix",
+          "text": "So we ask first. If the paper is None, we print a message. In the else branch, mypy understands that it can only be a paper. The complaint disappears."
+        }
+      ]
+    },
+    {
+      "id": "protocol",
+      "section": "code",
+      "heading": "Anything that can do this",
+      "beats": [
+        {
+          "id": "p-need",
+          "text": "Sometimes, you don't care what an object is, only what it can do. Our total should add up reading times. For papers, but also for blog posts."
+        },
+        {
+          "id": "p-proto",
+          "text": "For this, there is the Protocol. It describes an ability. Readable is anything with a method called reading time that returns a whole number. The three dots mean: there is no code here, only the shape."
+        },
+        {
+          "id": "p-fit",
+          "text": "The blog post never mentions Readable. It simply has the right method, so it fits. Like the plug that fits, no matter who built it."
+        },
+        {
+          "id": "p-run",
+          "text": "Mypy agrees, and the total is thirty-five minutes. Later, we will use this to swap one language model for another."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l13",
+          "text": "Line thirteen reads: a list of chunks. The square brackets say what is inside the list. This is called a generic type. List works for anything, and here you say for what."
+        },
+        {
+          "id": "l15",
+          "text": "Line fifteen is a method. Self needs no hint. The type of self is always the class."
+        },
+        {
+          "id": "l20",
+          "text": "Line twenty has everything together. A list of papers, a text, and as a result, a paper or None."
+        },
+        {
+          "id": "l25",
+          "text": "And line twenty-five gives back None, openly. Without it, the function would return None as well, but silently. Now everybody can see that it is on purpose."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Check the whole package",
+      "beats": [
+        {
+          "id": "t-ruff",
+          "text": "Let's give Ruff something untidy. It finds an import that nobody uses, and our old friend, the default list that is shared between calls."
+        },
+        {
+          "id": "t-format",
+          "text": "With ruff format, it also repairs the layout. Spaces, indentation, and empty lines. You will never have to discuss those with a colleague again."
+        },
+        {
+          "id": "t-package",
+          "text": "Then we check our package. Strict means that every function must have hints. No issues found, and all checks passed. From now on, we keep it that way."
+        }
+      ]
+    },
+    {
+      "id": "mistake-unchecked",
+      "section": "mistakes",
+      "heading": "Mistake 1: no hints, no check",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, feeling safe without hints. This function can never work. It adds a text and a number."
+        },
+        {
+          "id": "m1-error",
+          "text": "But mypy reports success. A function without hints isn't checked by default. With strict, it tells you both things. The hints are missing, and the addition is wrong."
+        }
+      ]
+    },
+    {
+      "id": "mistake-none",
+      "section": "mistakes",
+      "heading": "Mistake 2: hiding None",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, silencing the checker. You can write a comment that says, type, ignore. It takes two seconds, and the warning is gone."
+        },
+        {
+          "id": "m2-error",
+          "text": "But the bug is still there. This is what happens on the day when the paper really is missing. None has no attribute pages. When the checker complains about None, it is usually right."
+        }
+      ]
+    },
+    {
+      "id": "mistake-outside",
+      "section": "mistakes",
+      "heading": "Mistake 3: trusting data from outside",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And third, hints on data from outside. We read JSON, and claim that pages is a whole number. The checker believes us. It can't look into a file."
+        },
+        {
+          "id": "m3-error",
+          "text": "But the JSON contains a text, and we are back at fifteen fifteen. A hint is a promise, not a check. In phase two, we will meet Pydantic, which really checks data when it arrives."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Write a function called longest. It takes a list of papers, and returns the one with the most pages."
+        },
+        {
+          "id": "e-second",
+          "text": "But think about the empty list. What should it return then? Write that into the hint."
+        },
+        {
+          "id": "e-pause",
+          "text": "Then use it, and run mypy with strict, until it is happy. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one solution. If the list is empty, we return None. Not papers is true for an empty list. Otherwise, max finds the biggest one, and the key says: compare by pages."
+        },
+        {
+          "id": "z-run",
+          "text": "And before we print, we check for None. The checker is happy, and the longest paper is BERT."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. Hints describe what you expect. Python doesn't enforce them."
+        },
+        {
+          "id": "sum-2",
+          "text": "Mypy reads your code, and finds what doesn't fit, before it runs."
+        },
+        {
+          "id": "sum-3",
+          "text": "A type or None forces you to think about the missing case."
+        },
+        {
+          "id": "sum-4",
+          "text": "And a Protocol describes what an object can do, not what it is."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we look at that at sign above our classes. We will write our own decorators. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

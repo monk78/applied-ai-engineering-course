@@ -1,0 +1,130 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "author.py": "from dataclasses import dataclass, field\n\nfrom research_assistant.models import Paper\n\n\n@dataclass\nclass Author:\n    name: str\n    papers: list[Paper] = field(default_factory=list)\n\n    def total_pages(self):\n        return sum(paper.pages for paper in self.papers)\n\n\nada = Author(\"Ada\")\nada.papers.append(Paper(\"First paper\", 10))\nada.papers.append(Paper(\"Second paper\", 8))\nprint(ada.total_pages())\n",
+    "no_self.py": "class Paper:\n    pages = 15\n\n    def reading_time():\n        return 30\n\nprint(Paper().reading_time())\n",
+    "paper.py": "from dataclasses import dataclass\n\n\n@dataclass\nclass Paper:\n    title: str\n    pages: int\n",
+    "plain.py": "class Paper:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\n    def reading_time(self):\n        return self.pages * 2\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"rich>=15.0.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "read_paper.py": "from research_assistant.models import Paper\n\nadam = Paper(\"Adam\", 15)\nadam.split(\"Adam adapts the step size of every weight\", 4)\n\nprint(adam.reading_time(), \"minutes\")\nfor chunk in adam.chunks:\n    print(chunk)\n",
+    "shared_tags.py": "class Paper:\n    tags = []\n\nadam, bert = Paper(), Paper()\nadam.tags.append(\"optimizer\")\nprint(bert.tags)\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/models.py": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Chunk:\n    text: str\n    position: int\n\n\n@dataclass\nclass Paper:\n    title: str\n    pages: int\n    chunks: list[Chunk] = field(default_factory=list)\n\n    def reading_time(self):\n        \"\"\"Return a rough reading time in minutes.\"\"\"\n        return self.pages * 2\n\n    def split(self, text, size):\n        \"\"\"Cut a text into chunks of a few words.\"\"\"\n        words = text.split()\n        for start in range(0, len(words), size):\n            piece = \" \".join(words[start:start + size])\n            self.chunks.append(Chunk(piece, len(self.chunks)))\n",
+    "survey.py": "from research_assistant.models import Paper\n\n\nclass Survey(Paper):\n    def reading_time(self):\n        return super().reading_time() + 30\n\n\nfor paper in [Paper(\"Adam\", 15), Survey(\"Optimizers, a survey\", 15)]:\n    print(paper.title, paper.reading_time())\n",
+    "typo.py": "from research_assistant.models import Paper\n\nadam = Paper(\"Adam\", 15)\nadam.page = 20\nprint(adam.pages)\n"
+  },
+  "sessions": {
+    "plain": [
+      {
+        "kind": "repl",
+        "input": "from plain import Paper",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "adam = Paper(\"Adam\", 15)",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "adam.title",
+        "output": "'Adam'",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "adam.reading_time()",
+        "output": "30",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "adam",
+        "output": "<plain.Paper object at 0x7f888b40f380>",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "adam == Paper(\"Adam\", 15)",
+        "output": "False",
+        "exitCode": 0
+      }
+    ],
+    "dataclass": [
+      {
+        "kind": "repl",
+        "input": "from paper import Paper",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "adam = Paper(\"Adam\", 15)",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "adam",
+        "output": "Paper(title='Adam', pages=15)",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "adam == Paper(\"Adam\", 15)",
+        "output": "True",
+        "exitCode": 0
+      }
+    ],
+    "survey": [
+      {
+        "kind": "shell",
+        "input": "uv run survey.py",
+        "output": "Adam 30\nOptimizers, a survey 60\n",
+        "exitCode": 0
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "uv run read_paper.py",
+        "output": "30 minutes\nChunk(text='Adam adapts the step', position=0)\nChunk(text='size of every weight', position=1)\n",
+        "exitCode": 0
+      }
+    ],
+    "no-self": [
+      {
+        "kind": "shell",
+        "input": "uv run no_self.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/no_self.py\", line 7, in <module>\n    print(Paper().reading_time())\n          ~~~~~~~~~~~~~~~~~~~~^^\nTypeError: Paper.reading_time() takes 0 positional arguments but 1 was given\n",
+        "exitCode": 1
+      }
+    ],
+    "shared-tags": [
+      {
+        "kind": "shell",
+        "input": "uv run shared_tags.py",
+        "output": "['optimizer']\n",
+        "exitCode": 0
+      }
+    ],
+    "typo": [
+      {
+        "kind": "shell",
+        "input": "uv run typo.py",
+        "output": "15\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run author.py",
+        "output": "18\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_setup": [{ "cmd": "uv sync -q" }],
+  "plain": [
+    {
+      "repl": [
+        "from plain import Paper",
+        "adam = Paper(\"Adam\", 15)",
+        "adam.title",
+        "adam.reading_time()",
+        "adam",
+        "adam == Paper(\"Adam\", 15)"
+      ]
+    }
+  ],
+  "dataclass": [
+    {
+      "repl": [
+        "from paper import Paper",
+        "adam = Paper(\"Adam\", 15)",
+        "adam",
+        "adam == Paper(\"Adam\", 15)"
+      ]
+    }
+  ],
+  "survey": [{ "cmd": "uv run survey.py" }],
+  "run": [{ "cmd": "uv run read_paper.py" }],
+  "no-self": [{ "cmd": "uv run no_self.py" }],
+  "shared-tags": [{ "cmd": "uv run shared_tags.py" }],
+  "typo": [{ "cmd": "uv run typo.py" }],
+  "solution": [{ "cmd": "uv run author.py" }]
+}

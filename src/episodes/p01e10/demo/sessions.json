@@ -1,0 +1,22 @@
+{
+  "_setup": [{ "cmd": "uv sync -q" }],
+  "double": [{ "cmd": "uv run double.py" }],
+  "install": [{ "cmd": "uv add --dev -q mypy ruff" }, { "cmd": "uv run mypy double.py" }],
+  "lookup": [{ "cmd": "uv run mypy lookup.py" }, { "cmd": "uv run lookup.py" }],
+  "safe": [{ "cmd": "uv run mypy lookup_safe.py" }, { "cmd": "uv run lookup_safe.py" }],
+  "readable": [{ "cmd": "uv run mypy readable.py" }, { "cmd": "uv run readable.py" }],
+  "ruff": [
+    { "cmd": "uv run ruff check --output-format concise messy.py" },
+    { "cmd": "uv run ruff format messy.py" },
+    { "cmd": "cat messy.py" }
+  ],
+  "package": [
+    { "cmd": "uv run mypy --strict src" },
+    { "cmd": "uv run ruff check src" },
+    { "cmd": "uv run ruff format --check src" }
+  ],
+  "unchecked": [{ "cmd": "uv run mypy unchecked.py" }, { "cmd": "uv run mypy --strict unchecked.py" }],
+  "outside": [{ "cmd": "uv run mypy outside.py" }, { "cmd": "uv run outside.py" }],
+  "solution": [{ "cmd": "uv run mypy --strict longest.py" }, { "cmd": "uv run longest.py" }],
+  "_versions": [{ "cmd": "uv run mypy --version" }, { "cmd": "uv run ruff --version" }]
+}

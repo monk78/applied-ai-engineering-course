@@ -258,7 +258,10 @@ export const SolutionRun = ({
   fontSize = 27,
   codeWidth = 1000,
   terminalFontSize = 24,
+  moreRunsAt = [],
 }: {
+  /** When the second and later commands of the session are typed. */
+  moreRunsAt?: number[];
   filename: string;
   /** Lit lines, by line number of the file. */
   focus: FocusStep[];
@@ -293,6 +296,7 @@ export const SolutionRun = ({
             outputAt:
               outputAt === undefined ? undefined : Math.max(outputAt, typedBy({ run, typeAt: runAt })),
           },
+          ...moreRunsAt.map((typeAt, i) => ({ run: session(sessionName)[i + 1]!, typeAt })),
         ]}
       />
     </div>
