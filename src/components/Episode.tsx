@@ -41,6 +41,8 @@ const SceneFrame = ({
     <SceneProvider scene={scene} demo={episode.demo}>
       <AbsoluteFill
         style={{
+          // Code would otherwise show ">=" and "->" as single signs that nobody can type.
+          fontVariantLigatures: "none",
           opacity: enter * (1 - exit),
           transform: `translateX(${(1 - enter) * 36 - exit * 36}px)`,
         }}

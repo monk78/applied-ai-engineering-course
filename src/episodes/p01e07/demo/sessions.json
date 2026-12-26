@@ -1,0 +1,16 @@
+{
+  "init": [{ "cmd": "uv --version" }, { "cmd": "uv init --package --name research-assistant" }],
+  "project": [{ "cmd": "cat pyproject.toml" }],
+  "add": [{ "cmd": "uv add rich" }],
+  "depends": [
+    { "cmd": "grep -A 2 dependencies pyproject.toml" },
+    { "cmd": "grep -A 1 \"^name\" uv.lock" },
+    { "cmd": "uv tree" }
+  ],
+  "run": [{ "cmd": "uv run research-assistant" }],
+  "rebuild": [{ "cmd": "rm -rf .venv" }, { "cmd": "uv sync" }],
+  "wrong-python": [{ "cmd": "python3 src/research_assistant/__init__.py" }],
+  "wrong-name": [{ "cmd": "uv add pillow" }, { "cmd": "uv run picture.py" }],
+  "conflict": [{ "cmd": "uv add \"rich>=99\"" }],
+  "solution": [{ "cmd": "uv add humanize" }, { "cmd": "uv run words.py" }]
+}

@@ -32,8 +32,11 @@ export const Walkthrough = ({
   fontSize = 29,
   from = 1,
   to,
+  code,
 }: {
   filename: string;
+  /** Shown instead of the demo file, for example a file that a recorded command printed. */
+  code?: string;
   /** Line numbers are those of the file, also when only a part of it is shown. */
   notes: LineNote[];
   fontSize?: number;
@@ -44,7 +47,7 @@ export const Walkthrough = ({
   return (
     <div style={{ display: "flex", gap: 60 }}>
       <CodeBlock
-        code={part(file(filename), from, to)}
+        code={part(code ?? file(filename), from, to)}
         firstLine={from}
         filename={filename}
         fontSize={fontSize}
@@ -92,6 +95,7 @@ export const Mistake = ({
   fix,
   fontSize = 28,
   terminalFontSize = 26,
+  step = 0,
 }: {
   file: string;
   from: number;
@@ -104,9 +108,11 @@ export const Mistake = ({
   fix?: { at: number; code: string; label?: string };
   fontSize?: number;
   terminalFontSize?: number;
+  /** Which command of the session is played, counted from 0. */
+  step?: number;
 }) => {
   const { file, session } = useCues();
-  const run = session(sessionName)[0]!;
+  const run = session(sessionName)[step]!;
   const codeHeight = 54 + 48 + (to - from + 1) * Math.round(fontSize * 1.62);
   const gap = 22;
   const code = part(file(name), from, to);

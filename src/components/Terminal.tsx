@@ -82,7 +82,7 @@ export const Terminal = ({
       }),
     );
   });
-  used = rows.length * lineHeight;
+  used = rows.filter((row) => row.opacity > 0).length * lineHeight;
   const scroll = Math.max(0, used - (height - 48));
 
   return (

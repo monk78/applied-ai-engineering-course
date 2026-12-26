@@ -1,0 +1,127 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "picture.py": "import pillow\n\nprint(\"Pillow is ready\")\n",
+    "src/research_assistant/__init__.py": "from rich.console import Console\nfrom rich.table import Table\n\nfrom research_assistant.library import papers\n\n\ndef main():\n    table = Table(\"Paper\", \"Pages\")\n    for paper in papers:\n        table.add_row(paper[\"title\"], str(paper[\"pages\"]))\n    Console().print(table)\n",
+    "src/research_assistant/library.py": "papers = [\n    {\"title\": \"Adam\", \"pages\": 15},\n    {\"title\": \"Deep Residual Learning\", \"pages\": 12},\n]\n",
+    "words.py": "import humanize\n\nwords = 1234567\nprint(humanize.intcomma(words))\n"
+  },
+  "sessions": {
+    "init": [
+      {
+        "kind": "shell",
+        "input": "uv --version",
+        "output": "uv 0.14.0 (x86_64-unknown-linux-gnu)\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv init --package --name research-assistant",
+        "output": "Initialized project `research-assistant`\n",
+        "exitCode": 0
+      }
+    ],
+    "project": [
+      {
+        "kind": "shell",
+        "input": "cat pyproject.toml",
+        "output": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Add your description here\"\nreadme = \"README.md\"\nrequires-python = \">=3.14\"\ndependencies = []\n\n[project.scripts]\nresearch-assistant = \"research_assistant:main\"\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+        "exitCode": 0
+      }
+    ],
+    "add": [
+      {
+        "kind": "shell",
+        "input": "uv add rich",
+        "output": "Using CPython 3.14.6\nCreating virtual environment at: .venv\nResolved 5 packages in 202ms\n   Building research-assistant @ file:///home/you/assistant\n      Built research-assistant @ file:///home/you/assistant\nPrepared 1 package in 18ms\nInstalled 5 packages in 12ms\n + markdown-it-py==4.4.0\n + mdurl==0.1.2\n + pygments==2.21.1\n + research-assistant==0.1.0 (from file:///home/you/assistant)\n + rich==15.0.0\n",
+        "exitCode": 0
+      }
+    ],
+    "depends": [
+      {
+        "kind": "shell",
+        "input": "grep -A 2 dependencies pyproject.toml",
+        "output": "dependencies = [\n    \"rich>=15.0.0\",\n]\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "grep -A 1 \"^name\" uv.lock",
+        "output": "name = \"markdown-it-py\"\nversion = \"4.4.0\"\n--\nname = \"mdurl\"\nversion = \"0.1.2\"\n--\nname = \"pygments\"\nversion = \"2.21.1\"\n--\nname = \"research-assistant\"\nversion = \"0.1.0\"\n--\nname = \"rich\"\nversion = \"15.0.0\"\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv tree",
+        "output": "Resolved 5 packages in 2ms\nresearch-assistant v0.1.0\n└── rich v15.0.0\n    ├── markdown-it-py v4.4.0\n    │   └── mdurl v0.1.2\n    └── pygments v2.21.1\n",
+        "exitCode": 0
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "uv run research-assistant",
+        "output": "┏━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┓\n┃ Paper                  ┃ Pages ┃\n┡━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━┩\n│ Adam                   │ 15    │\n│ Deep Residual Learning │ 12    │\n└────────────────────────┴───────┘\n",
+        "exitCode": 0
+      }
+    ],
+    "rebuild": [
+      {
+        "kind": "shell",
+        "input": "rm -rf .venv",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv sync",
+        "output": "Using CPython 3.14.6\nCreating virtual environment at: .venv\nResolved 5 packages in 1ms\nInstalled 5 packages in 13ms\n + markdown-it-py==4.4.0\n + mdurl==0.1.2\n + pygments==2.21.1\n + research-assistant==0.1.0 (from file:///home/you/assistant)\n + rich==15.0.0\n",
+        "exitCode": 0
+      }
+    ],
+    "wrong-python": [
+      {
+        "kind": "shell",
+        "input": "python3 src/research_assistant/__init__.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/src/research_assistant/__init__.py\", line 1, in <module>\n    from rich.console import Console\nModuleNotFoundError: No module named 'rich'\n",
+        "exitCode": 1
+      }
+    ],
+    "wrong-name": [
+      {
+        "kind": "shell",
+        "input": "uv add pillow",
+        "output": "Resolved 6 packages in 126ms\n   Building research-assistant @ file:///home/you/assistant\n      Built research-assistant @ file:///home/you/assistant\nPrepared 1 package in 12ms\nUninstalled 1 package in 5ms\nInstalled 2 packages in 7ms\n + pillow==13.0.0\n ~ research-assistant==0.1.0 (from file:///home/you/assistant)\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run picture.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/picture.py\", line 1, in <module>\n    import pillow\nModuleNotFoundError: No module named 'pillow'\n",
+        "exitCode": 1
+      }
+    ],
+    "conflict": [
+      {
+        "kind": "shell",
+        "input": "uv add \"rich>=99\"",
+        "output": "error: Failed to add dependencies\n  cause: No solution found when resolving dependencies\n  cause: Because only rich<=15.0.0 is available and your project depends on rich>=99, we can conclude that your project's requirements are unsatisfiable.\n\nhint: If you want to add the package regardless of the failed resolution, provide the `--frozen` flag to skip locking and syncing\n",
+        "exitCode": 1
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv add humanize",
+        "output": "Resolved 7 packages in 98ms\n   Building research-assistant @ file:///home/you/assistant\n      Built research-assistant @ file:///home/you/assistant\nPrepared 1 package in 11ms\nUninstalled 1 package in 1ms\nInstalled 2 packages in 18ms\n + humanize==4.17.0\n ~ research-assistant==0.1.0 (from file:///home/you/assistant)\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run words.py",
+        "output": "1,234,567\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

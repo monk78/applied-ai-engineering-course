@@ -209,8 +209,16 @@ const capture = (id: string) => {
   const env = {
     PATH: `${bin}:${process.env.PATH}`,
     HOME: process.env.HOME,
+    // For demos that download something on a network with a proxy.
+    ...Object.fromEntries(
+      ["HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "SSL_CERT_FILE"].flatMap(
+        (name) => (process.env[name] ? [[name, process.env[name]]] : []),
+      ),
+    ),
     NO_COLOR: "1",
     PYTHONDONTWRITEBYTECODE: "1",
+    // Tools such as uv would otherwise write the name of whoever records the demo into its files.
+    GIT_CONFIG_GLOBAL: "/dev/null",
   };
   const clean = (s: string) => s.replaceAll(demoDir, SHOWN_DIR);
   const plan = read(join(demoDir, "sessions.json")) as Record<string, { cmd?: string; repl?: string[] }[]>;

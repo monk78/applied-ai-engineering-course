@@ -1,0 +1,343 @@
+{
+  "id": "p01e07",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Environments and dependencies with uv",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "Python comes with a lot, but nobody builds a real product with the standard library alone. Web servers, database drivers, language model clients: other people have already written them, and you can use their work for free."
+        },
+        {
+          "id": "intro-goal",
+          "text": "In this episode, you will install such a package, without breaking anything else on your computer. And you will create the project that we will use for the rest of this course."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Five words you will meet everywhere",
+      "beats": [
+        {
+          "id": "c-third",
+          "text": "A third-party package is code that is neither yours, nor part of Python. Somebody else wrote it, and shared it."
+        },
+        {
+          "id": "c-pypi",
+          "text": "Most of them are published on {PyPI,|pie pee eye,} the Python Package Index. It is a public website with hundreds of thousands of packages."
+        },
+        {
+          "id": "c-env",
+          "text": "A virtual environment is a private folder of installed packages, for one single project. What you install there does not affect any other project."
+        },
+        {
+          "id": "c-project",
+          "text": "The file {pyproject.toml|pie project dot tommel} describes your project, and lists the packages it needs. These are its dependencies."
+        },
+        {
+          "id": "c-lock",
+          "text": "And a lock file records exactly which versions were installed, so that everybody gets the same ones."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "The conflict that started all this",
+      "beats": [
+        {
+          "id": "w-shared",
+          "text": "Suppose you install packages for your whole computer. Your first project needs version one of some library. It works."
+        },
+        {
+          "id": "w-clash",
+          "text": "A year later, your second project needs version two. You upgrade, and the new project is happy. But the first one breaks, although nobody touched its code."
+        },
+        {
+          "id": "w-own",
+          "text": "With one environment per project, both versions exist side by side. And if something goes wrong, you delete the folder, and build it again in seconds."
+        },
+        {
+          "id": "w-uv",
+          "text": "For all of this, we use a tool called {uv.|you vee.} It creates environments, installs packages, writes the lock file, and it can even install Python itself. You will also meet older tools, such as {pip|pip} and {venv.|vee env.} The ideas are the same."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A kitchen of your own",
+      "beats": [
+        {
+          "id": "a-shared",
+          "text": "Think of a shared kitchen. Everybody uses the same spices. Somebody replaces the mild chili with a hot one, and suddenly your recipe tastes different."
+        },
+        {
+          "id": "a-own",
+          "text": "A virtual environment is a kitchen of your own, one for every recipe. Nobody else touches the shelf."
+        },
+        {
+          "id": "a-list",
+          "text": "The project file is the shopping list. It says: some flour, not too old. The lock file is the receipt. It says exactly which flour, from which brand, with the date on it."
+        },
+        {
+          "id": "a-limit",
+          "text": "The picture breaks in one place. Giving every recipe its own kitchen would be absurdly expensive. An environment costs almost nothing, so you should never share one."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "From a wish to an installed package",
+      "beats": [
+        {
+          "id": "f-want",
+          "text": "Here is what happens when you add a package. Your wish is written into the project file. For example: rich, version fifteen or newer."
+        },
+        {
+          "id": "f-resolve",
+          "text": "Then {uv|you vee} asks {PyPI|pie pee eye} what exists. Packages have dependencies of their own, so it looks for one combination of versions in which everybody is satisfied. That is called resolving."
+        },
+        {
+          "id": "f-lock",
+          "text": "The answer goes into the lock file, with exact numbers."
+        },
+        {
+          "id": "f-install",
+          "text": "And finally, exactly those versions are placed in the environment of your project. It is a folder called {.venv.|dot vee env.}"
+        }
+      ]
+    },
+    {
+      "id": "init",
+      "section": "code",
+      "heading": "Creating the project",
+      "beats": [
+        {
+          "id": "i-install",
+          "text": "First, you need {uv|you vee} itself. On a Mac or on Linux, this line installs it. For Windows, there is a similar one on their website. Then open a new terminal, and ask for its version."
+        },
+        {
+          "id": "i-init",
+          "text": "We are in an empty folder. {uv|you vee} init creates a project in it. The option package means that our code will be a proper package, like the one from the last episode. And with name, we choose what it is called."
+        },
+        {
+          "id": "i-tree",
+          "text": "Now we have a project file, and a folder called {src,|source,} which is short for source. Our package lives inside. We also move our list of papers there."
+        }
+      ]
+    },
+    {
+      "id": "add",
+      "section": "code",
+      "heading": "Adding a package",
+      "beats": [
+        {
+          "id": "d-add",
+          "text": "Now, our first dependency. Rich is a popular package that prints beautiful output in the terminal. {uv|you vee} add, rich."
+        },
+        {
+          "id": "d-env",
+          "text": "Read the output from the top. It found Python, and it created the virtual environment, without being asked."
+        },
+        {
+          "id": "d-more",
+          "text": "At the bottom, there are more names than we expected. We asked for rich, but rich needs other packages, and one of those needs another. They all came along."
+        },
+        {
+          "id": "d-tree",
+          "text": "{uv|you vee} tree shows who needs whom. When you install one package, always remember that you also trust everything below it."
+        }
+      ]
+    },
+    {
+      "id": "lines-project",
+      "section": "line-by-line",
+      "heading": "The project file",
+      "beats": [
+        {
+          "id": "l2",
+          "text": "Let's read the project file. Line two is the name, and line three is the version of our own project. We start small."
+        },
+        {
+          "id": "l6",
+          "text": "Line six says which versions of Python are allowed. Three point fourteen, or newer."
+        },
+        {
+          "id": "l7",
+          "text": "Line seven lists the dependencies. When we added rich, {uv|you vee} wrote it here. The sign means: this version or newer."
+        },
+        {
+          "id": "l10",
+          "text": "Line ten creates a command. If you run research assistant, Python calls the function main in our package."
+        },
+        {
+          "id": "l12",
+          "text": "And the last block says which tool turns the project into an installable package. We leave it alone."
+        }
+      ]
+    },
+    {
+      "id": "lines-code",
+      "section": "line-by-line",
+      "heading": "A table of papers",
+      "beats": [
+        {
+          "id": "k1",
+          "text": "Now we use it. Lines one and two import from rich, exactly like from any other package."
+        },
+        {
+          "id": "k4",
+          "text": "Line four imports our own papers. The convention is: packages from outside first, then an empty line, then your own."
+        },
+        {
+          "id": "k8",
+          "text": "Line eight creates a table with two columns."
+        },
+        {
+          "id": "k10",
+          "text": "Line ten adds one row per paper. The table only accepts text, so we convert the page count with {str.|stir.}"
+        },
+        {
+          "id": "k11",
+          "text": "And line eleven prints the finished table."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "To run it, we write {uv|you vee} run, and the name of our command. It uses the environment of this project, and makes sure that everything is up to date first."
+        },
+        {
+          "id": "t-out",
+          "text": "There is our library, as a proper table, in five lines of code. We didn't write a single line that calculates a column width."
+        },
+        {
+          "id": "t-remove",
+          "text": "Now watch this. We delete the whole environment."
+        },
+        {
+          "id": "t-sync",
+          "text": "{uv|you vee} sync reads the lock file, and brings back exactly the same versions, in moments. That is what a colleague will do on the first day, and what a server will do in production."
+        }
+      ]
+    },
+    {
+      "id": "mistake-python",
+      "section": "mistakes",
+      "heading": "Mistake 1: the wrong Python",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, starting a file with plain python three, as we did in earlier episodes. The file imports rich, and we just installed it."
+        },
+        {
+          "id": "m1-error",
+          "text": "But Python says that there is no module called rich. We asked a different Python, one that knows nothing about our environment. If a package is missing although you installed it, check this first. From now on, we start everything with {uv|you vee} run."
+        }
+      ]
+    },
+    {
+      "id": "mistake-name",
+      "section": "mistakes",
+      "heading": "Mistake 2: two different names",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, assuming that a package is imported by the name you installed it with. Pillow is a package for images. We added it, and this file imports it."
+        },
+        {
+          "id": "m2-error",
+          "text": "It fails, because the module inside is called {PIL,|pill,} in capital letters. Usually, both names are the same, but not always. The first page of the documentation tells you. And look closely at the name before you install. Some packages have almost the right name, and are there to trick you."
+        }
+      ]
+    },
+    {
+      "id": "mistake-conflict",
+      "section": "mistakes",
+      "heading": "Mistake 3: not reading the message",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, panicking when the resolver says no. We ask for a version of rich that does not exist."
+        },
+        {
+          "id": "m3-error",
+          "text": "The message is long, but it is a chain of reasons. Only versions up to fifteen are available. You asked for ninety-nine. So there is no solution. Read it from because to we can conclude, and you will know which wish to change. Nothing was installed, and nothing was broken."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Create the project on your own machine, and add rich, as we did."
+        },
+        {
+          "id": "e-second",
+          "text": "Then add a second package, called humanize. It makes numbers readable for people. Write a small script that prints a large number with its function {intcomma.|int comma.}"
+        },
+        {
+          "id": "e-pause",
+          "text": "Finally, delete the folder {.venv,|dot vee env,} bring it back, and run the script again. Pause here, and come back when it works.",
+          "holdSec": 2.0
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here is one solution. {uv|you vee} add installs the package, and a script of four lines uses it."
+        },
+        {
+          "id": "s-run",
+          "text": "We get commas after every third digit. And notice that you never activated anything, and never told Python where to look. {uv|you vee} run took care of it."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. Every project gets its own virtual environment."
+        },
+        {
+          "id": "sum-2",
+          "text": "The project file says what you want. The lock file says exactly what you got. Keep both, together with your code."
+        },
+        {
+          "id": "sum-3",
+          "text": "The environment itself is disposable. Never share it, and never edit it."
+        },
+        {
+          "id": "sum-4",
+          "text": "And start your programs with {uv|you vee} run."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, things go wrong, on purpose. We learn to handle errors, and to save our library in a file. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}
