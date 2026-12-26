@@ -79,8 +79,8 @@ Three rules hold the system together:
 
 | Asset | Where it comes from | Status |
 | --- | --- | --- |
-| Narration | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), voice `af_heart`, run locally | Generated for p01e01 to p02e09 |
-| Subtitles | Word times reported by the voice model | Generated for p01e01 to p02e09 |
+| Narration | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), voice `af_heart`, run locally | Generated for p01e01 to p02e10 |
+| Subtitles | Word times reported by the voice model | Generated for p01e01 to p02e10 |
 | Geist and JetBrains Mono fonts | Included in `public/fonts` (SIL Open Font License) | Included |
 | Background music and sound effects | None used | Not needed |
 

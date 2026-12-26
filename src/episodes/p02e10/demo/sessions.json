@@ -56,7 +56,7 @@
   ],
   "preflight": [
     {
-      "cmd": "curl -i -X OPTIONS -H 'Origin: http://localhost:5173' -H 'Access-Control-Request-Method: POST' http://localhost:8000/papers"
+      "cmd": "curl -i -X OPTIONS http://localhost:8000/papers \\\n    -H 'Origin: http://localhost:5173' \\\n    -H 'Access-Control-Request-Method: POST' | grep ^access"
     }
   ],
   "_s1": [

@@ -1,0 +1,321 @@
+{
+  "id": "p02e11",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Connecting React to FastAPI",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "This is the first web page of our assistant. It loads the papers. It adds one. And if you type nonsense, it tells you what's wrong."
+        },
+        {
+          "id": "intro-goal",
+          "text": "The page is written in React, the most common tool for this. If you've never used it, no problem. We'll start from zero, and connect it to our API."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "A page made of functions",
+      "beats": [
+        {
+          "id": "c-component",
+          "text": "React is a library for building pages. You write functions, and every function returns a piece of the page. Such a function is called a component."
+        },
+        {
+          "id": "c-state",
+          "text": "A component can remember things. That's its state. And here is the whole idea: when the state changes, React calls the function again, and updates the page."
+        },
+        {
+          "id": "c-fetch",
+          "text": "And fetch is the browser's own function for requests. It does what {httpx|H T T P X} does in Python."
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "section": "concept",
+      "heading": "Your first component",
+      "beats": [
+        {
+          "id": "v-code",
+          "text": "Here is the smallest useful one. It looks like HTML inside of JavaScript. Everything in curly braces is code."
+        },
+        {
+          "id": "v-state",
+          "text": "{useState|Yooz state} gives us two things: the current value, and a function that changes it. We start with zero."
+        },
+        {
+          "id": "v-click",
+          "text": "Each click calls that function. The state is now one, so React calls our component again, and the button shows a new number. We never touch the page ourselves."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Without state",
+      "beats": [
+        {
+          "id": "w-old",
+          "text": "Why not simply change the page by hand? With one button, you can. But a real page is always in one of several situations. It's loading. It has the papers. It has an error. Or somebody is adding one."
+        },
+        {
+          "id": "w-new",
+          "text": "If you change the page by hand, you must think of every step from one situation to another. With React, you describe each situation once. The rest follows from the state."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A departure board",
+      "beats": [
+        {
+          "id": "a-board",
+          "text": "Think of the big board at a train station. Nobody climbs up with a ladder to change a letter. Somebody updates the timetable, and the board shows it."
+        },
+        {
+          "id": "a-map",
+          "text": "The timetable is the state. The board is the page. And the component is the rule for how one becomes the other."
+        }
+      ]
+    },
+    {
+      "id": "flow",
+      "section": "architecture",
+      "heading": "From click to page",
+      "beats": [
+        {
+          "id": "f-dev",
+          "text": "There are two servers now. {Vite|Veet} is a small tool that serves the page while you develop, on port {5173.|fifty-one seventy-three.} FastAPI serves the data, on port {8000.|eight thousand.}"
+        },
+        {
+          "id": "f-load",
+          "text": "The page starts with no papers at all, so it shows: loading. Then it asks the API."
+        },
+        {
+          "id": "f-state",
+          "text": "The answer comes, and we put it into the state. React calls the component again. Now there are papers."
+        },
+        {
+          "id": "f-error",
+          "text": "And if something goes wrong, we put the message into the state. The same way, the same circle."
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "section": "code",
+      "heading": "Create the project",
+      "beats": [
+        {
+          "id": "s-create",
+          "text": "You need Node.js for this. Then one command creates a complete project, with React and TypeScript. TypeScript is JavaScript with types, a bit like type hints in Python."
+        },
+        {
+          "id": "s-install",
+          "text": "Install the packages, and start it. Now the page is there, and it reloads itself whenever you save a file."
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "section": "line-by-line",
+      "heading": "One file that knows the API",
+      "beats": [
+        {
+          "id": "k-type",
+          "text": "Before the page, a small file that talks to the API. Line one describes a paper: a number and a title, just like our Pydantic model."
+        },
+        {
+          "id": "k-read",
+          "text": "The important part is this function. Is the response okay? Then give me the data."
+        },
+        {
+          "id": "k-invalid",
+          "text": "If it's a {422,|four twenty-two,} FastAPI tells us what was wrong. You know that answer: a list called detail, and in it, a message. We turn it into an error."
+        },
+        {
+          "id": "k-other",
+          "text": "Anything else becomes an error as well, with its number."
+        },
+        {
+          "id": "k-calls",
+          "text": "And here are the two calls. One loads the papers, one sends a title as JSON. The rest of the page never sees an address or a status code."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "The component",
+      "beats": [
+        {
+          "id": "l-state",
+          "text": "Now the component. Lines five and six are its memory. The papers, which don't exist yet. And an error, which is empty."
+        },
+        {
+          "id": "l-effect",
+          "text": "Loading the papers isn't part of drawing the page, so it goes into an effect. React runs it after the page is on the screen. If it works, the papers go into the state. If not, the message does."
+        },
+        {
+          "id": "l-once",
+          "text": "Line twelve is small and important. The empty list means: only at the start."
+        },
+        {
+          "id": "l-save",
+          "text": "Save is called by the form. It sends the title. And line seventeen makes a new list, with all the old papers and the new one at the end."
+        },
+        {
+          "id": "l-catch",
+          "text": "Did the API refuse? Then its message goes into the state."
+        },
+        {
+          "id": "l-view",
+          "text": "And here is the page itself. No papers and no error? Then we're loading. Otherwise, one line for every paper. The key tells React which is which."
+        },
+        {
+          "id": "l-form",
+          "text": "The form calls our function, and below it is the error, if there is one."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Try it",
+      "beats": [
+        {
+          "id": "t-load",
+          "text": "Let's look. For a moment, loading. And then the papers."
+        },
+        {
+          "id": "t-add",
+          "text": "We type a title, press the button, and it's in the list."
+        },
+        {
+          "id": "t-invalid",
+          "text": "Now only one letter. The message comes straight from our Pydantic model. We wrote that rule once, in Python, and the page shows it."
+        },
+        {
+          "id": "t-tools",
+          "text": "The developer tools have a tab called network, and it shows every request. Two times GET? That's on purpose. While you develop, React runs every effect twice, so that you find mistakes early. Then the paper, and then the refusal."
+        }
+      ]
+    },
+    {
+      "id": "mistake-ok",
+      "section": "mistakes",
+      "heading": "Mistake 1: fetch doesn't complain",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "The first mistake: we don't check the response. Then fetch is happy with every answer, even a {422|four twenty-two} or a {500.|five hundred.}"
+        },
+        {
+          "id": "m1-error",
+          "text": "So the page takes the error for a paper, and we get an empty line in the list. Always ask if the response is okay."
+        }
+      ]
+    },
+    {
+      "id": "mistake-loop",
+      "section": "mistakes",
+      "heading": "Mistake 2: the endless circle",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "The second one: somebody forgets the empty list. Now the effect runs after every change. It loads the papers, which changes the state, which runs the effect."
+        },
+        {
+          "id": "m2-error",
+          "text": "In three seconds, this page sent more than {400|four hundred} requests. If your server's log suddenly runs like a waterfall, look for this."
+        }
+      ]
+    },
+    {
+      "id": "mistake-push",
+      "section": "mistakes",
+      "heading": "Mistake 3: changing the old list",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "And the third: we add the paper to the old list. It's the same list as before, so React sees no change, and the page stays as it is. The paper was saved, but nobody can see it."
+        },
+        {
+          "id": "m3-error",
+          "text": "Don't change what is in the state. Give React a new list."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. What does the page show when there are no papers? Nothing at all. Make it say: no papers yet."
+        },
+        {
+          "id": "e-second",
+          "text": "And what if the server is off? Show a friendly message, and a button to try again."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here. Then stop your API, and see what happens."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Loading is now a function with a name. So the effect can call it at the start, and the button can call it again."
+        },
+        {
+          "id": "z-view",
+          "text": "The message has a button next to it. And an empty list gets its own sentence."
+        },
+        {
+          "id": "z-run",
+          "text": "The server is off, and the page says so. We start it, press the button, and there they are."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's collect it. A component is a function that returns a piece of the page."
+        },
+        {
+          "id": "sum-2",
+          "text": "When the state changes, React draws it again. So change the state, not the page."
+        },
+        {
+          "id": "sum-3",
+          "text": "Every page that loads data has at least three situations: loading, data, and error."
+        },
+        {
+          "id": "sum-4",
+          "text": "Fetch doesn't complain about a bad status. You have to ask."
+        },
+        {
+          "id": "sum-next",
+          "text": "We now have a server, and a page that depends on it. If something breaks, we want to know before our users do. So next, we test the API."
+        }
+      ]
+    }
+  ]
+}

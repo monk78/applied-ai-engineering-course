@@ -97,7 +97,7 @@ export const Diagram = ({ width, height, nodes, edges, children }: Props) => {
           const drawn = ramp(frame, edge.at, 22);
           if (drawn === 0) return null;
           const stroke = toneColor[edge.tone ?? "blue"];
-          const id = `${edge.from}-${edge.to}`;
+          const id = `${edge.from}-${edge.to}-${shift}`;
           const angle = { left: 0, right: 180, top: 90, bottom: 270 }[enter];
           const middle = cubic(a, b, c, d, 0.5);
           const [flowFrom, flowTo] = edge.flow ?? [Infinity, Infinity];

@@ -241,6 +241,7 @@ const capture = (id: string) => {
         "https_proxy",
         "no_proxy",
         "SSL_CERT_FILE",
+        "NODE_EXTRA_CA_CERTS",
       ].flatMap((name) => (process.env[name] ? [[name, process.env[name]]] : [])),
     ),
     NO_COLOR: "1",

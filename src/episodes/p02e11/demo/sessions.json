@@ -1,0 +1,62 @@
+{
+  "_sync": [
+    {
+      "cmd": "uv sync -q && mv web .web"
+    }
+  ],
+  "create": [
+    {
+      "cmd": "npm create vite@latest web -- --template react-ts"
+    }
+  ],
+  "_web": [
+    {
+      "cmd": "rm -r web && mv .web web"
+    }
+  ],
+  "install": [
+    {
+      "cmd": "cd web && npm install"
+    }
+  ],
+  "_api": [
+    {
+      "start": {
+        "cmd": "uv run fastapi dev src/research_assistant/main.py",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "dev": [
+    {
+      "start": {
+        "name": "web",
+        "cmd": "npm run dev --prefix web",
+        "ready": "ready in"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "cmd": "curl -X POST http://localhost:8000/papers -H 'Content-Type: application/json' -d '{\"title\": \"X\"}' | jq"
+    }
+  ],
+  "_typo": [
+    {
+      "cmd": "sed -i 's/{paper.title}/{paper.name}/' web/src/App.tsx"
+    }
+  ],
+  "types": [
+    {
+      "cmd": "cd web && npx tsc -b"
+    }
+  ],
+  "_stop": [
+    {
+      "stop": "server"
+    },
+    {
+      "stop": "web"
+    }
+  ]
+}

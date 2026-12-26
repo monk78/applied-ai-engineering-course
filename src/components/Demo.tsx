@@ -25,7 +25,7 @@ const rowsOf = (steps: TerminalStep[], columns: number) =>
     const printed = run.output ? run.output.replace(/\n$/, "").split("\n") : [];
     return (
       rows +
-      (run.kind === "log" ? 0 : 1) +
+      (run.kind === "log" ? 0 : run.input.split("\n").length) +
       printed.reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / columns)), 0)
     );
   }, 0);
@@ -35,7 +35,7 @@ type Fit = { side: boolean; code: number; terminal: number; codeBox: number; sco
 /** Longest line the terminal will show, prompt included, and how many lines a width would break. */
 const PROMPT = 14;
 const inputs = (steps: TerminalStep[]) =>
-  Math.max(0, ...steps.map(({ run }) => run.input.length + PROMPT + 1));
+  Math.max(0, ...steps.flatMap(({ run }) => run.input.split("\n").map((line) => line.length + PROMPT + 1)));
 const outputs = (steps: TerminalStep[]) => steps.flatMap(({ run }) => run.output.split("\n"));
 
 /**

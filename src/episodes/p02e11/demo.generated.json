@@ -1,0 +1,66 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "mistakes/First.tsx": "import { useState } from \"react\";\n\nexport default function App() {\n  const [count, setCount] = useState(0);\n\n  return <button onClick={() => setCount(count + 1)}>{count} papers read</button>;\n}\n",
+    "mistakes/Loop.tsx": "import { useEffect, useState } from \"react\";\nimport { addPaper, listPapers, type Paper } from \"./api\";\n\nexport default function App() {\n  const [papers, setPapers] = useState<Paper[]>();\n  const [error, setError] = useState(\"\");\n\n  useEffect(() => {\n    listPapers()\n      .then(setPapers)\n      .catch((problem) => setError(problem.message));\n  });\n\n  async function save(form: FormData) {\n    try {\n      const paper = await addPaper(String(form.get(\"title\")));\n      setPapers([...(papers ?? []), paper]);\n      setError(\"\");\n    } catch (problem) {\n      setError((problem as Error).message);\n    }\n  }\n\n  return (\n    <main>\n      <h1>My papers</h1>\n      {!papers && !error && <p>Loading...</p>}\n      <ul>{papers?.map((paper) => <li key={paper.id}>{paper.title}</li>)}</ul>\n      <form action={save}>\n        <input name=\"title\" placeholder=\"Title of a paper\" />\n        <button>Add</button>\n      </form>\n      {error && <p role=\"alert\">{error}</p>}\n    </main>\n  );\n}\n",
+    "mistakes/Push.tsx": "import { useEffect, useState } from \"react\";\nimport { addPaper, listPapers, type Paper } from \"./api\";\n\nexport default function App() {\n  const [papers, setPapers] = useState<Paper[]>();\n  const [error, setError] = useState(\"\");\n\n  useEffect(() => {\n    listPapers()\n      .then(setPapers)\n      .catch((problem) => setError(problem.message));\n  }, []);\n\n  async function save(form: FormData) {\n    try {\n      const paper = await addPaper(String(form.get(\"title\")));\n      papers?.push(paper);\n      setPapers(papers);\n    } catch (problem) {\n      setError((problem as Error).message);\n    }\n  }\n\n  return (\n    <main>\n      <h1>My papers</h1>\n      {!papers && !error && <p>Loading...</p>}\n      <ul>{papers?.map((paper) => <li key={paper.id}>{paper.title}</li>)}</ul>\n      <form action={save}>\n        <input name=\"title\" placeholder=\"Title of a paper\" />\n        <button>Add</button>\n      </form>\n      {error && <p role=\"alert\">{error}</p>}\n    </main>\n  );\n}\n",
+    "mistakes/api.ts": "export type Paper = { id: number; title: string };\n\nconst address = \"http://localhost:8000/papers\";\n\nasync function read<T>(response: Response): Promise<T> {\n  return response.json();\n}\n\nexport async function listPapers() {\n  return read<Paper[]>(await fetch(address));\n}\n\nexport async function addPaper(title: string) {\n  const response = await fetch(address, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ title }),\n  });\n  return read<Paper>(response);\n}\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\", \"pydantic-settings>=2.14.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "solution.tsx": "import { useEffect, useState } from \"react\";\nimport { addPaper, listPapers, type Paper } from \"./api\";\n\nexport default function App() {\n  const [papers, setPapers] = useState<Paper[]>();\n  const [error, setError] = useState(\"\");\n\n  function load() {\n    setError(\"\");\n    listPapers()\n      .then(setPapers)\n      .catch(() => setError(\"The server is not answering.\"));\n  }\n  useEffect(load, []);\n\n  async function save(form: FormData) {\n    try {\n      const paper = await addPaper(String(form.get(\"title\")));\n      setPapers([...(papers ?? []), paper]);\n      setError(\"\");\n    } catch (problem) {\n      setError((problem as Error).message);\n    }\n  }\n\n  return (\n    <main>\n      <h1>My papers</h1>\n      {!papers && !error && <p>Loading...</p>}\n      <ul>{papers?.map((paper) => <li key={paper.id}>{paper.title}</li>)}</ul>\n      {papers?.length === 0 && <p>No papers yet</p>}\n      <form action={save}>\n        <input name=\"title\" placeholder=\"Title of a paper\" />\n        <button>Add</button>\n      </form>\n      {error && (\n        <p role=\"alert\">\n          {error} <button onClick={load}>Try again</button>\n        </p>\n      )}\n    </main>\n  );\n}\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/main.py": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic import BaseModel, Field\n\napp = FastAPI(title=\"Research Assistant\")\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost:5173\"],\n    allow_methods=[\"GET\", \"POST\"],\n    allow_headers=[\"Content-Type\"],\n)\n\n\nclass NewPaper(BaseModel):\n    title: str = Field(min_length=3)\n\n\nclass Paper(NewPaper):\n    id: int\n\n\npapers = [Paper(id=1, title=\"Adam\"), Paper(id=2, title=\"BERT\")]\n\n\n@app.get(\"/papers\")\ndef list_papers() -> list[Paper]:\n    return papers\n\n\n@app.post(\"/papers\", status_code=201)\ndef add_paper(new: NewPaper) -> Paper:\n    paper = Paper(id=len(papers) + 1, title=new.title)\n    papers.append(paper)\n    return paper\n",
+    "src/research_assistant/py.typed": "",
+    "web/index.html": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>My papers</title>\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>\n  </body>\n</html>\n",
+    "web/package.json": "{\n  \"name\": \"web\",\n  \"private\": true,\n  \"version\": \"0.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"tsc -b && vite build\",\n    \"lint\": \"oxlint\",\n    \"preview\": \"vite preview\"\n  },\n  \"dependencies\": {\n    \"react\": \"^19.3.1\",\n    \"react-dom\": \"^19.3.1\"\n  },\n  \"devDependencies\": {\n    \"@types/node\": \"^26.6.12\",\n    \"@types/react\": \"^19.3.4\",\n    \"@types/react-dom\": \"^19.3.0\",\n    \"@vitejs/plugin-react\": \"^6.3.1\",\n    \"oxlint\": \"^1.98.0\",\n    \"typescript\": \"~7.1.2\",\n    \"vite\": \"^8.4.5\"\n  }\n}\n",
+    "web/src/App.tsx": "import { useEffect, useState } from \"react\";\nimport { addPaper, listPapers, type Paper } from \"./api\";\n\nexport default function App() {\n  const [papers, setPapers] = useState<Paper[]>();\n  const [error, setError] = useState(\"\");\n\n  useEffect(() => {\n    listPapers()\n      .then(setPapers)\n      .catch((problem) => setError(problem.message));\n  }, []);\n\n  async function save(form: FormData) {\n    try {\n      const paper = await addPaper(String(form.get(\"title\")));\n      setPapers([...(papers ?? []), paper]);\n      setError(\"\");\n    } catch (problem) {\n      setError((problem as Error).message);\n    }\n  }\n\n  return (\n    <main>\n      <h1>My papers</h1>\n      {!papers && !error && <p>Loading...</p>}\n      <ul>{papers?.map((paper) => <li key={paper.id}>{paper.title}</li>)}</ul>\n      <form action={save}>\n        <input name=\"title\" placeholder=\"Title of a paper\" />\n        <button>Add</button>\n      </form>\n      {error && <p role=\"alert\">{error}</p>}\n    </main>\n  );\n}\n",
+    "web/src/api.ts": "export type Paper = { id: number; title: string };\n\nconst address = \"http://localhost:8000/papers\";\n\nasync function read<T>(response: Response): Promise<T> {\n  if (response.ok) return response.json();\n  if (response.status === 422) {\n    const problem = await response.json();\n    throw new Error(problem.detail[0].msg);\n  }\n  throw new Error(`The server answered ${response.status}`);\n}\n\nexport async function listPapers() {\n  return read<Paper[]>(await fetch(address));\n}\n\nexport async function addPaper(title: string) {\n  const response = await fetch(address, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({ title }),\n  });\n  return read<Paper>(response);\n}\n",
+    "web/src/index.css": "body { background: #0f1218; color: #e8ecf4; font: 26px system-ui, sans-serif; margin: 0; padding: 14px 44px; }\nh1 { font-size: 38px; margin: 12px 0; }\ninput, button { font: inherit; padding: 10px 20px; border-radius: 8px; border: 1px solid #333b4d; }\ninput { background: #171b24; color: inherit; width: 420px; margin-right: 14px; }\nbutton { background: #6ea8fe; color: #0b0d12; border: 0; }\n[role=\"alert\"] { color: #ff7b86; }\n",
+    "web/src/main.tsx": "import { StrictMode } from 'react'\nimport { createRoot } from 'react-dom/client'\nimport './index.css'\nimport App from './App.tsx'\n\ncreateRoot(document.getElementById('root')!).render(\n  <StrictMode>\n    <App />\n  </StrictMode>,\n)\n",
+    "web/tsconfig.app.json": "{\n  \"compilerOptions\": {\n    \"tsBuildInfoFile\": \"./node_modules/.tmp/tsconfig.app.tsbuildinfo\",\n    \"target\": \"es2023\",\n    \"lib\": [\"ES2023\", \"DOM\"],\n    \"module\": \"esnext\",\n    \"types\": [\"vite/client\"],\n    \"allowArbitraryExtensions\": true,\n    \"skipLibCheck\": true,\n\n    /* Bundler mode */\n    \"moduleResolution\": \"bundler\",\n    \"allowImportingTsExtensions\": true,\n    \"verbatimModuleSyntax\": true,\n    \"moduleDetection\": \"force\",\n    \"noEmit\": true,\n    \"jsx\": \"react-jsx\",\n\n    /* Linting */\n    \"noUnusedLocals\": true,\n    \"noUnusedParameters\": true,\n    \"erasableSyntaxOnly\": true,\n    \"noFallthroughCasesInSwitch\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+    "web/tsconfig.json": "{\n  \"files\": [],\n  \"references\": [\n    { \"path\": \"./tsconfig.app.json\" },\n    { \"path\": \"./tsconfig.node.json\" }\n  ]\n}\n",
+    "web/tsconfig.node.json": "{\n  \"compilerOptions\": {\n    \"tsBuildInfoFile\": \"./node_modules/.tmp/tsconfig.node.tsbuildinfo\",\n    \"target\": \"es2023\",\n    \"lib\": [\"ES2023\"],\n    \"types\": [\"node\"],\n    \"skipLibCheck\": true,\n\n    /* Bundler mode */\n    \"module\": \"nodenext\",\n    \"allowImportingTsExtensions\": true,\n    \"verbatimModuleSyntax\": true,\n    \"moduleDetection\": \"force\",\n    \"noEmit\": true,\n\n    /* Linting */\n    \"noUnusedLocals\": true,\n    \"noUnusedParameters\": true,\n    \"erasableSyntaxOnly\": true,\n    \"noFallthroughCasesInSwitch\": true\n  },\n  \"include\": [\"vite.config.ts\"]\n}\n",
+    "web/vite.config.ts": "import react from '@vitejs/plugin-react'\nimport { defineConfig } from 'vite'\n\n// https://vite.dev/config/\nexport default defineConfig({\n  plugins: [react()],\n})\n"
+  },
+  "sessions": {
+    "create": [
+      {
+        "kind": "shell",
+        "input": "npm create vite@latest web -- --template react-ts",
+        "output": "\n> npx\n> cva web --template react-ts\n\n\ncreate-vite v9.4.2\n\n│\n◇  Scaffolding project in /home/you/assistant/web...\n│\n└  Done. Now run:\n\n  cd web\n  npm install\n  npm run dev\n\n",
+        "exitCode": 0
+      }
+    ],
+    "install": [
+      {
+        "kind": "shell",
+        "input": "cd web && npm install",
+        "output": "\nadded 28 packages, and audited 29 packages in 6s\n\n9 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "exitCode": 0
+      }
+    ],
+    "dev": [
+      {
+        "kind": "shell",
+        "input": "npm run dev --prefix web",
+        "output": "\n> web@0.0.0 dev\n> vite\n\n\n  VITE v8.4.6  ready in 383 ms\n\n  ➜  Local:   http://localhost:5173/\n  ➜  Network: use --host to expose",
+        "exitCode": 0
+      }
+    ],
+    "invalid": [
+      {
+        "kind": "shell",
+        "input": "curl -X POST http://localhost:8000/papers -H 'Content-Type: application/json' -d '{\"title\": \"X\"}' | jq",
+        "output": "{\n  \"detail\": [\n    {\n      \"type\": \"string_too_short\",\n      \"loc\": [\n        \"body\",\n        \"title\"\n      ],\n      \"msg\": \"String should have at least 3 characters\",\n      \"input\": \"X\",\n      \"ctx\": {\n        \"min_length\": 3\n      }\n    }\n  ]\n}\n",
+        "exitCode": 0
+      }
+    ],
+    "types": [
+      {
+        "kind": "shell",
+        "input": "cd web && npx tsc -b",
+        "output": "src/App.tsx(28,61): error TS2339: Property 'name' does not exist on type 'Paper'.\n",
+        "exitCode": 2
+      }
+    ]
+  }
+}

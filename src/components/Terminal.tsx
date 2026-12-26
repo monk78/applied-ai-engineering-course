@@ -27,6 +27,10 @@ const FRAMES_PER_CHAR = 1.5;
 const framesPerChar = (text: string) => Math.min(FRAMES_PER_CHAR, 48 / Math.max(1, text.length));
 const RUN_DELAY = 9;
 
+/** What stands in front of the second line of a command. The database prompt `db=#` becomes `db-#`. */
+const continued = (prompt: string) =>
+  /=[#>] $/.test(prompt) ? prompt.replace(/=(?=[#>] $)/, "-") : prompt === ">>> " ? "... " : "> ";
+
 type Row = { key: string; prompt?: string; text: string; caret: boolean; error?: boolean; opacity: number };
 
 const wrap = (text: string, columns: number) => {
@@ -65,14 +69,18 @@ export const Terminal = ({
     const typed = Math.max(0, Math.floor((frame - typeAt) / framesPerChar(run.input)));
     const done = frame >= (outputAt ?? typedBy({ run, typeAt }));
     // A server that is already running writes without being asked.
-    if (run.kind !== "log")
-      rows.push({
-        key: `${i}-in`,
-        prompt: promptFor(run),
-        text: run.input.slice(0, typed),
-        caret: !done && (typed > 0 && typed < run.input.length ? true : blink),
-        opacity: 1,
-      });
+    if (run.kind !== "log") {
+      const lines = run.input.slice(0, typed).split("\n");
+      lines.forEach((text, l) =>
+        rows.push({
+          key: `${i}-in-${l}`,
+          prompt: l === 0 ? promptFor(run) : continued(promptFor(run)),
+          text,
+          caret: l === lines.length - 1 && !done && (typed > 0 && typed < run.input.length ? true : blink),
+          opacity: 1,
+        }),
+      );
+    }
     if (!done || !run.output) return;
     const printed = run.output.replace(/\n$/, "").split("\n");
     const lines = printed.flatMap((text, n) => wrap(text, columns).map((part) => ({ text: part, n })));

@@ -7,118 +7,263 @@
       "heading": "Browsers, origins and CORS",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "intro-one",
+          "text": "Here is a small web page with a button. It asks our API for the papers. In the terminal, the same request works. In the browser, it fails."
+        },
+        {
+          "id": "intro-goal",
+          "text": "The API is fine, and so is the page. The browser itself said no. Today you'll learn why, and how to get a yes, without opening the door to everybody."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-origin",
+          "text": "The first word is origin. It's the beginning of an address: the protocol, the host, and the port. If one of the three is different, it's a different origin. So port {5173|fifty-one seventy-three} and port {8000|eight thousand} are two origins, even on the same computer."
+        },
+        {
+          "id": "c-policy",
+          "text": "The second is the same-origin policy. That's a rule in every browser. A page may read answers only from its own origin."
+        },
+        {
+          "id": "c-cors",
+          "text": "And {CORS|cores} is the polite exception. It stands for cross-origin resource sharing. With one header, a server can say: this other origin may read my answers."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "The same request, twice",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-curl",
+          "text": "Let's see it. First, curl. Two papers, no problem."
+        },
+        {
+          "id": "w-browser",
+          "text": "Now the page. We press the button, and get: failed to fetch. That says almost nothing."
+        },
+        {
+          "id": "w-console",
+          "text": "The real message is in the browser's console. You open it with F twelve. Blocked by {CORS|cores} policy: there is no header that allows it."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "A courier with your keys",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-keys",
+          "text": "Why so strict? Think of your browser as a courier who carries all your keys. The key to your bank, to your email, to your work. Those are the cookies."
+        },
+        {
+          "id": "a-stranger",
+          "text": "Now you visit a strange web page, and it says: courier, please go to the bank, and bring me the account balance. Without a rule, the courier would do it, and with your key."
+        },
+        {
+          "id": "a-rule",
+          "text": "So the rule is: I bring the bank's answers only to the bank. Unless the bank writes on the envelope: this partner may read it, too."
         }
       ]
     },
     {
-      "id": "architecture",
+      "id": "flow",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Two trips",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "f-simple",
+          "text": "Here is a simple request. The browser adds one line, the origin, and nobody can remove it, not even the page."
+        },
+        {
+          "id": "f-answer",
+          "text": "The API answers normally. And now the browser looks for the permission. Is it there? The page gets the answer. If not, the browser throws it away."
+        },
+        {
+          "id": "f-preflight",
+          "text": "But what if the request changes something, like adding a paper? Then it would be too late to check afterwards. So the browser asks first, with a method called OPTIONS. That's the preflight."
+        },
+        {
+          "id": "f-real",
+          "text": "Only if the API agrees does the browser send the real request. So you'll often see two requests in your log, for one click."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "compare",
       "section": "code",
-      "heading": "TODO",
+      "heading": "What is missing",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "p-before",
+          "text": "We can play browser with curl, and send the origin by hand. The answer is a {200,|two hundred,} with both papers inside. So the server did its work."
+        },
+        {
+          "id": "p-missing",
+          "text": "But no line says who may read it. And that's exactly what the browser complained about."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Opening one door",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-import",
+          "text": "FastAPI has a ready-made middleware for this. We import it in line two, and add it in line seven. You know middleware from the episode before last."
+        },
+        {
+          "id": "l-origins",
+          "text": "Line nine is the important one. It's the list of origins that may read our answers. One page, the assistant's own. Nothing else."
+        },
+        {
+          "id": "l-methods",
+          "text": "Line ten says which methods are allowed. The page reads and adds. It never deletes, so we don't allow it."
+        },
+        {
+          "id": "l-headers",
+          "text": "And line eleven, the headers. The page sends JSON, and says so in the content type. The browser asks about that, too."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Now it works",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-after",
+          "text": "The same request again. And there's the new line: access control allow origin, with the address of our page."
+        },
+        {
+          "id": "t-evil",
+          "text": "What about an origin that isn't on the list? It gets no such line. But look closely: the papers are still there. The browser hides them from the page. The server doesn't."
+        },
+        {
+          "id": "t-preflight",
+          "text": "This is the preflight. The API answers with the methods, and with the headers. And the max age means: remember this for ten minutes, and don't ask every time."
+        },
+        {
+          "id": "t-page",
+          "text": "Back to the browser. We load the papers, and there they are. We add one, and that works as well."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-slash",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: one slash too many",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "m1-code",
+          "text": "The first mistake costs people hours. Look at the end of the address. There is a slash."
+        },
+        {
+          "id": "m1-error",
+          "text": "An origin has no path, so it has no slash. The browser compares letter by letter, and so does the middleware. No header. Take the slash away."
+        }
+      ]
+    },
+    {
+      "id": "mistake-crash",
+      "section": "mistakes",
+      "heading": "Mistake 2: blaming CORS",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "The second mistake: you believe the message. The settings are right, but the browser still says {CORS.|cores.} So look at the response itself. It's a {500.|five hundred.}"
+        },
+        {
+          "id": "m2-error",
+          "text": "Our endpoint crashed, and an error like that is answered outside of our middleware. So the header is missing, too. Before you change your settings, read the server's log."
+        }
+      ]
+    },
+    {
+      "id": "mistake-star",
+      "section": "mistakes",
+      "heading": "Mistake 3: the star",
+      "beats": [
+        {
+          "id": "m3-star",
+          "text": "The third one is on every forum: just allow a star, and it works. A star means every page in the world. For public data, that's fine. For your customer's documents, it isn't."
+        },
+        {
+          "id": "m3-guard",
+          "text": "And {CORS|cores} is not a lock. It protects people in a browser from strange pages. It doesn't protect your API, because curl never asks. For that, you need a login, and we'll build one in the next phase."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-start",
+          "text": "Your turn. On your laptop, the page has one address. At the customer, it has another."
+        },
+        {
+          "id": "e-second",
+          "text": "So take the list of origins out of the code, and read it from an environment variable, with the settings class you already know."
+        },
+        {
+          "id": "e-third",
+          "text": "Then start the server with a different address, and check with curl who gets the header."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "z-code",
+          "text": "Here is one way. Origins is a list of strings, with our own page as the default. The settings class reads it as JSON, so the variable needs square brackets and quotes. And the middleware takes the list from there."
+        },
+        {
+          "id": "z-run",
+          "text": "The customer's page gets its header. Our own page gets nothing now, because it isn't on the list any more. The same code, and a different door."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What to remember",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "sum-1",
+          "text": "Let's collect it. An origin is the protocol, the host, and the port."
+        },
+        {
+          "id": "sum-2",
+          "text": "The browser hides answers from other origins, and {CORS|cores} is the permission."
+        },
+        {
+          "id": "sum-3",
+          "text": "If a request changes something, the browser usually asks first. That's the preflight."
+        },
+        {
+          "id": "sum-4",
+          "text": "Name the origins you trust, and never use {CORS|cores} as a lock."
+        },
+        {
+          "id": "sum-next",
+          "text": "Our page today was only a button. Next, we'll build a real one, with React."
         }
       ]
     }

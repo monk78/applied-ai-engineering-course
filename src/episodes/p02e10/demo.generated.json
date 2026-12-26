@@ -1,15 +1,93 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "before.py": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\npapers = [\"Adam\", \"BERT\"]\n\n\nclass NewPaper(BaseModel):\n    title: str\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return papers\n\n\n@app.post(\"/papers\", status_code=201)\ndef add_paper(new: NewPaper):\n    papers.append(new.title)\n    return new\n",
+    "crash.py": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic import BaseModel\n\napp = FastAPI(title=\"Research Assistant\")\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost:5173\"],\n    allow_methods=[\"GET\", \"POST\"],\n    allow_headers=[\"Content-Type\"],\n)\n\npapers = [\"Adam\", \"BERT\"]\n\n\nclass NewPaper(BaseModel):\n    title: str\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return papers[99]\n\n\n@app.post(\"/papers\", status_code=201)\ndef add_paper(new: NewPaper):\n    papers.append(new.title)\n    return new\n",
+    "page/index.html": "<!doctype html>\n<title>My papers</title>\n<style>\n  body { background: #0f1218; color: #e8ecf4; font: 26px system-ui, sans-serif; padding: 28px 44px; }\n  button { font: inherit; padding: 10px 26px; margin-right: 16px; border: 0; border-radius: 8px; background: #6ea8fe; color: #0b0d12; }\n  #result { margin-top: 26px; font-size: 30px; }\n</style>\n<h2>My papers</h2>\n<button onclick=\"load()\">Load papers</button>\n<button onclick=\"add()\">Add a paper</button>\n<div id=\"result\">Nothing loaded yet</div>\n<script>\n  const api = \"http://localhost:8000/papers\";\n  const show = (text) => (document.getElementById(\"result\").textContent = text);\n\n  async function load() {\n    try {\n      const response = await fetch(api);\n      show((await response.json()).join(\", \"));\n    } catch (error) {\n      show(\"Error: \" + error.message);\n    }\n  }\n\n  async function add() {\n    try {\n      const response = await fetch(api, {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ title: \"LoRA\" }),\n      });\n      show(\"Added: \" + (await response.json()).title);\n    } catch (error) {\n      show(\"Error: \" + error.message);\n    }\n  }\n</script>\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.139.0\", \"pydantic-settings>=2.14.0\"]\n\n[build-system]\nrequires = [\"uv_build>=0.14.0,<0.15.0\"]\nbuild-backend = \"uv_build\"\n",
+    "slash.py": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic import BaseModel\n\napp = FastAPI(title=\"Research Assistant\")\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost:5173/\"],\n    allow_methods=[\"GET\", \"POST\"],\n    allow_headers=[\"Content-Type\"],\n)\n\npapers = [\"Adam\", \"BERT\"]\n\n\nclass NewPaper(BaseModel):\n    title: str\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return papers\n\n\n@app.post(\"/papers\", status_code=201)\ndef add_paper(new: NewPaper):\n    papers.append(new.title)\n    return new\n",
+    "solution.py": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_prefix=\"ASSISTANT_\")\n\n    origins: list[str] = [\"http://localhost:5173\"]\n\n\napp = FastAPI()\napp.add_middleware(CORSMiddleware, allow_origins=Settings().origins)\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return [\"Adam\", \"BERT\"]\n",
+    "src/research_assistant/__init__.py": "",
+    "src/research_assistant/main.py": "from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom pydantic import BaseModel\n\napp = FastAPI(title=\"Research Assistant\")\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"http://localhost:5173\"],\n    allow_methods=[\"GET\", \"POST\"],\n    allow_headers=[\"Content-Type\"],\n)\n\npapers = [\"Adam\", \"BERT\"]\n\n\nclass NewPaper(BaseModel):\n    title: str\n\n\n@app.get(\"/papers\")\ndef list_papers():\n    return papers\n\n\n@app.post(\"/papers\", status_code=201)\ndef add_paper(new: NewPaper):\n    papers.append(new.title)\n    return new\n",
+    "src/research_assistant/py.typed": ""
   },
   "sessions": {
-    "run": [
+    "page": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
-        "output": "",
+        "input": "python3 -m http.server 5173 -d page",
+        "output": "Serving HTTP on 0.0.0.0 port 5173 (http://0.0.0.0:5173/) ...",
         "exitCode": 0
+      }
+    ],
+    "curl": [
+      {
+        "kind": "shell",
+        "input": "curl http://localhost:8000/papers",
+        "output": "[\"Adam\",\"BERT\"]",
+        "exitCode": 0
+      }
+    ],
+    "before": [
+      {
+        "kind": "shell",
+        "input": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 15:39:22 GMT\r\nserver: uvicorn\r\ncontent-length: 15\r\ncontent-type: application/json\r\n\r\n[\"Adam\",\"BERT\"]",
+        "exitCode": 0
+      }
+    ],
+    "after": [
+      {
+        "kind": "shell",
+        "input": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 15:39:27 GMT\r\nserver: uvicorn\r\ncontent-length: 15\r\ncontent-type: application/json\r\naccess-control-allow-origin: http://localhost:5173\r\nvary: Origin\r\n\r\n[\"Adam\",\"BERT\"]",
+        "exitCode": 0
+      }
+    ],
+    "evil": [
+      {
+        "kind": "shell",
+        "input": "curl -i -H 'Origin: https://evil.example' http://localhost:8000/papers",
+        "output": "HTTP/1.1 200 OK\r\ndate: Sat, 26 Dec 2026 15:39:27 GMT\r\nserver: uvicorn\r\ncontent-length: 15\r\ncontent-type: application/json\r\nvary: Origin\r\n\r\n[\"Adam\",\"BERT\"]",
+        "exitCode": 0
+      }
+    ],
+    "preflight": [
+      {
+        "kind": "shell",
+        "input": "curl -i -X OPTIONS http://localhost:8000/papers \\\n    -H 'Origin: http://localhost:5173' \\\n    -H 'Access-Control-Request-Method: POST' | grep ^access",
+        "output": "access-control-allow-methods: GET, POST\r\naccess-control-max-age: 600\r\naccess-control-allow-headers: Accept, Accept-Language, Content-Language, Content-Type\r\naccess-control-allow-origin: http://localhost:5173\r\n",
+        "exitCode": 0
+      }
+    ],
+    "slash": [
+      {
+        "kind": "shell",
+        "input": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers | grep -i allow-origin || echo 'no header'",
+        "output": "no header\n",
+        "exitCode": 0
+      }
+    ],
+    "crash": [
+      {
+        "kind": "shell",
+        "input": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers",
+        "output": "HTTP/1.1 500 Internal Server Error\r\ndate: Sat, 26 Dec 2026 15:39:39 GMT\r\nserver: uvicorn\r\ncontent-length: 21\r\ncontent-type: text/plain; charset=utf-8\r\n\r\nInternal Server Error",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "curl -i -H 'Origin: https://papers.example.com' http://localhost:8000/papers | grep -i allow",
+        "output": "access-control-allow-origin: https://papers.example.com\r\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -i -H 'Origin: http://localhost:5173' http://localhost:8000/papers | grep -i allow",
+        "output": "",
+        "exitCode": 1
       }
     ]
   }
