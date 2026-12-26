@@ -1,0 +1,366 @@
+{
+  "id": "p01e01",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "How Python runs your code",
+      "beats": [
+        {
+          "id": "intro-goal",
+          "text": "Welcome to Applied AI Engineering and Forward Deployed Engineering. By the end of this course, you will have built an AI Research Assistant: a real service that reads papers, searches them, and answers questions with sources."
+        },
+        {
+          "id": "intro-promise",
+          "text": "You already know how to build software. What you may not know yet is Python, or any of the tools around it. So we start at the very beginning, and nothing gets used before it has been explained."
+        },
+        {
+          "id": "intro-question",
+          "text": "This first episode answers one question. When you run a Python program, what actually happens?"
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Python is two things",
+      "beats": [
+        {
+          "id": "two-things",
+          "text": "Let's begin with a word that has two meanings. Python is a language: a set of rules for writing instructions as text. And Python is also a program, installed on your computer, that reads that text and carries it out. That program is called the interpreter."
+        },
+        {
+          "id": "plain-file",
+          "text": "A Python program is just a plain text file. By convention, its name ends in {.py|dot pie}. There is nothing hidden inside it, and you could write one in any text editor."
+        },
+        {
+          "id": "no-exe",
+          "text": "To run it, you hand the file to the interpreter. You don't produce a separate executable first. The file you wrote is the thing you run."
+        },
+        {
+          "id": "cpython",
+          "text": "The standard interpreter, the one you download from {python.org|python dot org}, is called {CPython|see python}, because it is written in the C language. When people say Python without any detail, this is almost always the one they mean. In this course, we use version {3.14.|three point fourteen.}"
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why Python works this way",
+      "beats": [
+        {
+          "id": "build-step",
+          "text": "Why was it designed like this? In a language such as C, there is a separate build step. A compiler translates your whole program into machine code for one kind of processor, and then you run the result."
+        },
+        {
+          "id": "build-cost",
+          "text": "That gives you very fast programs. The cost is a longer path between having an idea and seeing it work. You edit, you build, and only then do you run."
+        },
+        {
+          "id": "python-trade",
+          "text": "Python makes the opposite trade. You edit, and you run. Guido van Rossum released the first version in {1991|nineteen ninety-one}, and he wanted a language that was quick to write and easy to read."
+        },
+        {
+          "id": "speed-price",
+          "text": "The price is raw speed. A loop written in plain Python is usually far slower than the same loop in C. So why does AI, which needs an enormous amount of computation, run on it?"
+        },
+        {
+          "id": "python-directs",
+          "text": "Because Python rarely does the heavy math itself. Libraries written in faster languages do that work, and Python tells them what to do. And when your program calls an AI model over the network, it spends most of its time waiting for the answer. The speed of the language matters much less there."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A printed translation, or a live interpreter",
+      "beats": [
+        {
+          "id": "speech",
+          "text": "Here is a way to picture the difference. You wrote a speech in English, and your audience speaks Japanese."
+        },
+        {
+          "id": "printed",
+          "text": "One option is to have the whole speech translated and printed in advance. That is a compiler. Reading the result is fast, but if you change one sentence, you have to translate and print again."
+        },
+        {
+          "id": "live",
+          "text": "The other option is a live interpreter, standing next to you. You speak, and they carry your words across right away. Change a sentence, and nothing has to be reprinted. That is closer to how Python works."
+        },
+        {
+          "id": "limit",
+          "text": "The picture isn't perfect, and the difference matters. A human interpreter hears one sentence at a time. Python reads your entire file first, and checks its grammar, before it runs line one. Keep that in mind. It explains an error we will meet later."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Inside the interpreter",
+      "beats": [
+        {
+          "id": "open-up",
+          "text": "So let's open up the interpreter and follow a file through it. On the left is your source file, {reading_time.py.|reading time dot pie.}"
+        },
+        {
+          "id": "parse",
+          "text": "First, Python parses the text. Parsing means checking that the text follows the grammar of the language, and working out its structure. If a bracket or an indent is wrong, everything stops here, and not a single line runs."
+        },
+        {
+          "id": "compile",
+          "text": "Next, Python compiles that structure into bytecode. Bytecode is a list of small, simple instructions, such as: load this value, or divide these two. It is not machine code. Your processor can't run it directly."
+        },
+        {
+          "id": "vm",
+          "text": "Finally, the Python virtual machine takes over. It is a loop inside the interpreter that goes through the bytecode, one instruction after another, and performs each one. This is where your output appears."
+        },
+        {
+          "id": "every-run",
+          "text": "So Python does have a compile step. It just happens automatically, in memory, each time you run the file. That's why you never see it."
+        }
+      ]
+    },
+    {
+      "id": "bytecode",
+      "section": "architecture",
+      "heading": "The bytecode is real, and you can read it",
+      "beats": [
+        {
+          "id": "dis-run",
+          "text": "You don't have to take my word for it. Python includes a tool called {dis,|diss,} short for disassembler, that prints the bytecode of a file. Here it is for a file with a single line: word count, divided by words per minute."
+        },
+        {
+          "id": "dis-read",
+          "text": "Look at the middle. Load word_count. Load words_per_minute. Apply the division. Store the result under the name minutes. One line of Python became four small steps. You won't need this tool day to day, but now you know what the interpreter is really running."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Your first program",
+      "beats": [
+        {
+          "id": "code-goal",
+          "text": "Now let's write a program. Later in the course, our research assistant will need to judge how long a paper is. So our first script estimates reading time."
+        },
+        {
+          "id": "code-facts",
+          "text": "We start with three facts: the title of a paper, a rough estimate of how many words it has, and how many words we read per minute."
+        },
+        {
+          "id": "code-calc",
+          "text": "Then, one calculation: the number of words, divided by our reading speed."
+        },
+        {
+          "id": "code-print",
+          "text": "We print the title and the result. And if the paper takes more than twenty minutes, we also print a suggestion."
+        },
+        {
+          "id": "code-done",
+          "text": "That's the complete program. Eleven lines, with no setup code around them. Now let's go through it slowly."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l1",
+          "text": "Line one. The word title is a variable, which means a name for a value. The equals sign says: make this name refer to the value on the right. There is no keyword in front of it, and you don't declare a type."
+        },
+        {
+          "id": "l1-string",
+          "text": "The value is in quotes, so it's a string. That's the usual word in programming for a piece of text. In Python, single quotes and double quotes both work."
+        },
+        {
+          "id": "l2",
+          "text": "Lines two and three store whole numbers, which Python calls integers. Notice the naming style: lowercase words, joined by underscores. It's called snake case, and it is the convention for variables in Python."
+        },
+        {
+          "id": "l5",
+          "text": "Line five divides. In Python, a single slash between two numbers like these always gives you a number with a decimal point, called a float, even when the division is exact. So the result will be {30.0,|thirty point zero,} not {30.|thirty.}"
+        },
+        {
+          "id": "l7",
+          "text": "Line seven calls print. That's a function, which is a named piece of code. You run a function by writing parentheses after its name. This one comes with Python, and it writes text to the screen."
+        },
+        {
+          "id": "l8",
+          "text": "Line eight gives print three values, separated by commas. Print puts a space between them for you."
+        },
+        {
+          "id": "l10",
+          "text": "Line ten makes a decision. The word if, then a condition, then a colon. The colon says that a block of code starts on the next line."
+        },
+        {
+          "id": "l11",
+          "text": "And line eleven is that block. Many languages use curly braces to mark where a block starts and ends. Python uses indentation. These four spaces are not decoration. They are what puts this line inside the if."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-check",
+          "text": "Time to run it. This is a terminal, a window where you type commands instead of clicking. First, check that Python is installed. On a Mac or on Linux, type {python3 --version.|python three, dash dash version.} On Windows, the command is usually {py|pie} instead of {python3.|python three.}"
+        },
+        {
+          "id": "t-ready",
+          "text": "If you see a version number, you're ready. If the command isn't found, install Python from {python.org,|python dot org,} and open a new terminal."
+        },
+        {
+          "id": "t-run",
+          "text": "Now run the script. The first word starts the interpreter, and the file name tells it what to read."
+        },
+        {
+          "id": "t-output",
+          "text": "And there's our output. The title. The reading time, as {30.0.|thirty point zero.} And the suggestion, because thirty is greater than twenty."
+        }
+      ]
+    },
+    {
+      "id": "repl",
+      "section": "terminal",
+      "heading": "Ask Python directly",
+      "beats": [
+        {
+          "id": "r-what",
+          "text": "There is a second way to use the interpreter. Type {python3|python three} with no file name, and you get a prompt with three arrows. This is the {REPL,|repple,} which stands for read, evaluate, print, loop. You type a line, and Python answers immediately."
+        },
+        {
+          "id": "r-divide",
+          "text": "It's ideal for small questions. What is six thousand divided by two hundred? {30.0.|Thirty point zero.}"
+        },
+        {
+          "id": "r-type",
+          "text": "And what kind of value is that? Ask with type. Python says it's a float, exactly as we expected. To leave, type exit and press Enter."
+        }
+      ]
+    },
+    {
+      "id": "mistakes-list",
+      "section": "mistakes",
+      "heading": "Three common mistakes",
+      "beats": [
+        {
+          "id": "m-intro",
+          "text": "Now, three mistakes that almost everyone makes. Every error you'll see is real output, from running these files."
+        }
+      ]
+    },
+    {
+      "id": "mistake-indent",
+      "section": "mistakes",
+      "heading": "Mistake 1: the missing indent",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "First, a missing indent. The line after the if starts at the left edge, so Python finds no block where it expects one."
+        },
+        {
+          "id": "m1-error",
+          "text": "Notice what is missing from the output. The title was never printed. Remember the parsing step: the grammar check failed, so nothing ran at all. The fix is to put four spaces in front of the line."
+        }
+      ]
+    },
+    {
+      "id": "mistake-text",
+      "section": "mistakes",
+      "heading": "Mistake 2: a number in quotes",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, quotes around a number. In quotes, two hundred is text, and Python won't guess that you meant a number."
+        },
+        {
+          "id": "m2-error",
+          "text": "This time the grammar is fine, so the program does start. It fails when it reaches line five, with a TypeError: Python can't divide an integer by a string. Remove the quotes, and it works."
+        }
+      ]
+    },
+    {
+      "id": "mistake-place",
+      "section": "mistakes",
+      "heading": "Mistake 3: a command in the wrong place",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, typing a terminal command into the {REPL.|repple.} Three arrows mean that Python is listening, and Python only understands Python. Type exit first, then run your file from the terminal."
+        },
+        {
+          "id": "m-read",
+          "text": "One habit will help with all of these. When you see an error, read the last line first, because it names the problem. Then look for the line number above it."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-type",
+          "text": "Now it's your turn. Create a file called {reading_time.py,|reading time dot pie,} type the program yourself, and run it. Typing beats copying, because you'll make small mistakes and learn to read the errors."
+        },
+        {
+          "id": "e-extend",
+          "text": "Then extend it. Add a variable called papers_per_week, and set it to five. Calculate the total number of minutes for a week, and print it. If the total is more than one hundred and twenty, print a warning."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause the video here, and come back when yours runs.",
+          "holdSec": 3
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Welcome back. Here is one solution. Line six is the new calculation. An asterisk means multiply, and we reuse the minutes we already worked out."
+        },
+        {
+          "id": "s-run",
+          "text": "The total is {150.0,|one hundred and fifty point zero,} so the condition is true, and the warning appears. If your program prints the same number, you've got it. Your wording can be different."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. Python is a language, and it's also the interpreter that runs that language."
+        },
+        {
+          "id": "sum-2",
+          "text": "Your file is parsed, compiled to bytecode, and executed by the virtual machine, all with one command."
+        },
+        {
+          "id": "sum-3",
+          "text": "Grammar errors stop a program before it starts. Other errors appear only when the faulty line runs."
+        },
+        {
+          "id": "sum-4",
+          "text": "And indentation is part of the language. It tells Python which lines belong together."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we look closely at values, types and text, and clean up some messy paper titles. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

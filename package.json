@@ -1,0 +1,36 @@
+{
+  "name": "applied-ai-engineering-course",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Remotion project for the video course Applied AI Engineering & Forward Deployed Engineering",
+  "scripts": {
+    "studio": "remotion studio",
+    "course": "tsx scripts/course.ts",
+    "setup:python": "bash scripts/setup-python.sh",
+    "setup:tts": "bash scripts/setup-tts.sh",
+    "typecheck": "tsc --noEmit",
+    "format": "npx -y prettier@3 --print-width 110 --write src scripts",
+    "check": "tsc --noEmit && tsx scripts/course.ts check"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "prism-react-renderer": "2.4.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2"
+  }
+}

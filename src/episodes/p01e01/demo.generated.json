@@ -1,0 +1,82 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "bad_indent.py": "title = \"Attention Is All You Need\"\nword_count = 6000\nwords_per_minute = 200\n\nminutes = word_count / words_per_minute\n\nprint(title)\nprint(\"Reading time:\", minutes, \"minutes\")\n\nif minutes > 20:\nprint(\"Long read. Start with the abstract.\")\n",
+    "divide.py": "minutes = word_count / words_per_minute\n",
+    "reading_time.py": "title = \"Attention Is All You Need\"\nword_count = 6000\nwords_per_minute = 200\n\nminutes = word_count / words_per_minute\n\nprint(title)\nprint(\"Reading time:\", minutes, \"minutes\")\n\nif minutes > 20:\n    print(\"Long read. Start with the abstract.\")\n",
+    "text_number.py": "title = \"Attention Is All You Need\"\nword_count = 6000\nwords_per_minute = \"200\"\n\nminutes = word_count / words_per_minute\n\nprint(title)\nprint(\"Reading time:\", minutes, \"minutes\")\n\nif minutes > 20:\n    print(\"Long read. Start with the abstract.\")\n",
+    "weekly_reading.py": "word_count = 6000\nwords_per_minute = 200\npapers_per_week = 5\n\nminutes = word_count / words_per_minute\nweekly_minutes = minutes * papers_per_week\n\nprint(\"Weekly reading:\", weekly_minutes, \"minutes\")\n\nif weekly_minutes > 120:\n    print(\"That is more than two hours. Get help.\")\n"
+  },
+  "sessions": {
+    "version": [
+      {
+        "kind": "shell",
+        "input": "python3 --version",
+        "output": "Python 3.14.6\n",
+        "exitCode": 0
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "python3 reading_time.py",
+        "output": "Attention Is All You Need\nReading time: 30.0 minutes\nLong read. Start with the abstract.\n",
+        "exitCode": 0
+      }
+    ],
+    "repl": [
+      {
+        "kind": "repl",
+        "input": "6000 / 200",
+        "output": "30.0",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "type(6000 / 200)",
+        "output": "<class 'float'>",
+        "exitCode": 0
+      }
+    ],
+    "bytecode": [
+      {
+        "kind": "shell",
+        "input": "python3 -m dis divide.py",
+        "output": "  0           RESUME                   0\n\n  1           LOAD_NAME                0 (word_count)\n              LOAD_NAME                1 (words_per_minute)\n              BINARY_OP               11 (/)\n              STORE_NAME               2 (minutes)\n              LOAD_CONST               0 (None)\n              RETURN_VALUE\n",
+        "exitCode": 0
+      }
+    ],
+    "bad-indent": [
+      {
+        "kind": "shell",
+        "input": "python3 bad_indent.py",
+        "output": "  File \"/home/you/assistant/bad_indent.py\", line 11\n    print(\"Long read. Start with the abstract.\")\n    ^^^^^\nIndentationError: expected an indented block after 'if' statement on line 10\n",
+        "exitCode": 1
+      }
+    ],
+    "text-number": [
+      {
+        "kind": "shell",
+        "input": "python3 text_number.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/text_number.py\", line 5, in <module>\n    minutes = word_count / words_per_minute\n              ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for /: 'int' and 'str'\n",
+        "exitCode": 1
+      }
+    ],
+    "wrong-place": [
+      {
+        "kind": "repl",
+        "input": "python3 reading_time.py",
+        "output": "  File \"<stdin>\", line 1\n    python3 reading_time.py\n            ^^^^^^^^^^^^\nSyntaxError: invalid syntax",
+        "exitCode": 1
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "python3 weekly_reading.py",
+        "output": "Weekly reading: 150.0 minutes\nThat is more than two hours. Get help.\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

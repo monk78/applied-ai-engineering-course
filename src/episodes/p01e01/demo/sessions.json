@@ -1,0 +1,10 @@
+{
+  "version": [{ "cmd": "python3 --version" }],
+  "run": [{ "cmd": "python3 reading_time.py" }],
+  "repl": [{ "repl": ["6000 / 200", "type(6000 / 200)"] }],
+  "bytecode": [{ "cmd": "python3 -m dis divide.py" }],
+  "bad-indent": [{ "cmd": "python3 bad_indent.py" }],
+  "text-number": [{ "cmd": "python3 text_number.py" }],
+  "wrong-place": [{ "repl": ["python3 reading_time.py"] }],
+  "solution": [{ "cmd": "python3 weekly_reading.py" }]
+}

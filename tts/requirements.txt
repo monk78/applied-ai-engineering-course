@@ -1,0 +1,4 @@
+kokoro-onnx==0.7.0
+onnx==1.24.0
+soundfile==0.14.0
+pyloudnorm==0.2.0

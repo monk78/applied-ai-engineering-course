@@ -1,0 +1,112 @@
+import type { CSSProperties } from "react";
+import { useCurrentFrame } from "remotion";
+import type { Demo } from "../lib/schema";
+import { ramp } from "../lib/scene";
+import { color, font } from "../theme/tokens";
+import { Panel } from "./Panel";
+
+type Recorded = Demo["sessions"][string][number];
+
+/** A recorded command, the frame its typing starts, and the frame its output appears. */
+export type TerminalStep = { run: Recorded; typeAt: number; outputAt?: number };
+
+type Props = {
+  steps: TerminalStep[];
+  /** Height of the text area, used to scroll once the output is taller than the window. */
+  height: number;
+  title?: string;
+  cwd?: string;
+  fontSize?: number;
+  style?: CSSProperties;
+};
+
+const FRAMES_PER_CHAR = 1.5;
+const RUN_DELAY = 9;
+
+type Row = { key: string; prompt?: string; text: string; caret: boolean; error?: boolean; opacity: number };
+
+/** Plays back commands recorded by `npm run course capture`. It cannot show invented output. */
+export const Terminal = ({
+  steps,
+  height,
+  title = "Terminal",
+  cwd = "~/assistant",
+  fontSize = 28,
+  style,
+}: Props) => {
+  const frame = useCurrentFrame();
+  const lineHeight = Math.round(fontSize * 1.6);
+  const rows: Row[] = [];
+  const blink = Math.floor(frame / 16) % 2 === 0;
+  let used = 0;
+
+  const promptFor = (run: Recorded) => (run.kind === "repl" ? ">>> " : `${cwd} $ `);
+
+  steps.forEach(({ run, typeAt, outputAt }, i) => {
+    const previous = steps[i - 1];
+    const previousDone = previous ? (previous.outputAt ?? typedBy(previous)) : -1;
+    if (frame < previousDone) return;
+
+    const typed = Math.max(0, Math.floor((frame - typeAt) / FRAMES_PER_CHAR));
+    const done = frame >= (outputAt ?? typedBy({ run, typeAt }));
+    rows.push({
+      key: `${i}-in`,
+      prompt: promptFor(run),
+      text: run.input.slice(0, typed),
+      caret: !done && (typed > 0 && typed < run.input.length ? true : blink),
+      opacity: 1,
+    });
+    if (!done || !run.output) return;
+    const lines = run.output.replace(/\n$/, "").split("\n");
+    lines.forEach((text, l) =>
+      rows.push({
+        key: `${i}-out-${l}`,
+        text,
+        caret: false,
+        error: run.exitCode !== 0 && l === lines.length - 1,
+        opacity: ramp(frame, (outputAt ?? typedBy({ run, typeAt })) + l, 5),
+      }),
+    );
+  });
+  used = rows.length * lineHeight;
+  const scroll = Math.max(0, used - (height - 48));
+
+  return (
+    <Panel title={title} style={{ height: height + 54, ...style }}>
+      <div
+        style={{
+          padding: "24px 30px",
+          transform: `translateY(${-scroll}px)`,
+          fontFamily: font.mono,
+          fontSize,
+          lineHeight: `${lineHeight}px`,
+          fontVariantLigatures: "none",
+          whiteSpace: "pre",
+        }}
+      >
+        {rows.map((row) => (
+          <div key={row.key} style={{ height: lineHeight, opacity: row.opacity, display: "flex" }}>
+            {row.prompt ? <span style={{ color: color.violet }}>{row.prompt}</span> : null}
+            <span style={{ color: row.error ? color.red : row.prompt ? color.text : color.textSoft }}>
+              {row.text}
+            </span>
+            {row.caret ? (
+              <span
+                style={{
+                  width: fontSize * 0.55,
+                  height: fontSize * 1.15,
+                  alignSelf: "center",
+                  background: color.textSoft,
+                }}
+              />
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+};
+
+/** Frame at which a command has been typed and Enter pressed. */
+export const typedBy = ({ run, typeAt }: Pick<TerminalStep, "run" | "typeAt">) =>
+  Math.ceil(typeAt + run.input.length * FRAMES_PER_CHAR + RUN_DELAY);
