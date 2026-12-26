@@ -4,6 +4,7 @@ export * from "./CodeBlock";
 export * from "./Diagram";
 export * from "./Episode";
 export * from "./Icon";
+export * from "./Lesson";
 export * from "./Panel";
 export * from "./Reveal";
 export * from "./Subtitles";

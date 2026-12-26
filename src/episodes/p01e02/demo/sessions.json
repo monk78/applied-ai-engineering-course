@@ -1,0 +1,20 @@
+{
+  "types": [{ "repl": ["year = 2017", "type(year)", "year = \"2017\"", "type(year)"] }],
+  "text": [
+    {
+      "repl": [
+        "\"  ALL you need \".strip()",
+        "\"ALL you need\".lower()",
+        "\"all you need\".title()",
+        "\"a, b\".replace(\",\", \" and\")"
+      ]
+    }
+  ],
+  "convert": [{ "repl": ["int(\"2017\") + 1", "str(2017) + \"!\"", "float(\"3.5\")", "int(\"about 15\")"] }],
+  "truth": [{ "repl": ["bool(\"\")", "bool(0)", "bool(None)", "bool(\"0\")"] }],
+  "run": [{ "cmd": "python3 clean_title.py" }],
+  "join-error": [{ "cmd": "python3 join_error.py" }],
+  "lost-strip": [{ "cmd": "python3 lost_strip.py" }],
+  "zero": [{ "cmd": "python3 zero_citations.py" }],
+  "solution": [{ "cmd": "python3 clean_author.py" }]
+}

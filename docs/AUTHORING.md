@@ -74,6 +74,8 @@ Draw inside the stage: 1680 × 676 pixels, starting below the heading. The area 
 | `Terminal` | Playing back a recorded session |
 | `Definition` | A new term and its meaning |
 | `Points` | A list that builds up as it is spoken |
+| `Walkthrough` | Explaining a file line by line, with notes |
+| `Mistake` | Faulty code above, its recorded output below |
 | `Reveal` | Bringing in or removing anything else |
 | `Panel`, `Icon`, `Mono` | Building blocks for custom visuals |
 

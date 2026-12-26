@@ -15,6 +15,8 @@ export type DiagramNode = {
   icon?: IconName;
   tone?: Tone;
   at: number;
+  /** Frame at which the node fades away. */
+  until?: number;
   /** Frame ranges in which the node glows because it is doing the work. */
   active?: [number, number][];
 };
@@ -25,6 +27,8 @@ export type DiagramEdge = {
   from: string;
   to: string;
   at: number;
+  /** Frame at which the edge fades away. */
+  until?: number;
   exit?: Side;
   enter?: Side;
   label?: string;
@@ -97,7 +101,7 @@ export const Diagram = ({ width, height, nodes, edges, children }: Props) => {
           const [flowFrom, flowTo] = edge.flow ?? [Infinity, Infinity];
           const path = `M${a.x} ${a.y} C${b.x} ${b.y} ${c.x} ${c.y} ${d.x} ${d.y}`;
           return (
-            <g key={id}>
+            <g key={id} opacity={edge.until === undefined ? 1 : 1 - ramp(frame, edge.until, 12)}>
               <defs>
                 <mask
                   id={`mask-${id}`}
@@ -178,7 +182,7 @@ export const Diagram = ({ width, height, nodes, edges, children }: Props) => {
               top: n.y,
               width: n.w,
               height: n.h,
-              opacity: shown,
+              opacity: shown * (n.until === undefined ? 1 : 1 - ramp(frame, n.until, 12)),
               transform: `translateY(${(1 - shown) * 18}px)`,
               borderRadius: 14,
               background: color.panel,

@@ -1,0 +1,156 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "clean_author.py": "raw_author = \"  VASWANI, ashish \"\npages = \"15\"\nminutes_per_page = 2\n\nauthor = raw_author.strip().title()\nminutes = int(pages) * minutes_per_page\n\nprint(f\"{author}: {minutes} minutes\")\n",
+    "clean_title.py": "raw_title = \"  attention is ALL you need  \"\nyear = \"2017\"\ncitations = None\n\ntitle = raw_title.strip().title()\nage = 2026 - int(year)\n\nprint(f\"{title} ({year}), {age} years old\")\n\nif citations is None:\n    print(\"Citations: unknown\")\n",
+    "join_error.py": "year = 2017\nprint(\"Published in \" + year)\n",
+    "lost_strip.py": "name = \"  Ashish Vaswani \"\nname.strip()\nprint(f\"[{name}]\")\n",
+    "zero_citations.py": "citations = 0\n\nif citations:\n    print(\"Citations:\", citations)\nelse:\n    print(\"Citations: unknown\")\n"
+  },
+  "sessions": {
+    "types": [
+      {
+        "kind": "repl",
+        "input": "year = 2017",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "type(year)",
+        "output": "<class 'int'>",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "year = \"2017\"",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "type(year)",
+        "output": "<class 'str'>",
+        "exitCode": 0
+      }
+    ],
+    "text": [
+      {
+        "kind": "repl",
+        "input": "\"  ALL you need \".strip()",
+        "output": "'ALL you need'",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "\"ALL you need\".lower()",
+        "output": "'all you need'",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "\"all you need\".title()",
+        "output": "'All You Need'",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "\"a, b\".replace(\",\", \" and\")",
+        "output": "'a and b'",
+        "exitCode": 0
+      }
+    ],
+    "convert": [
+      {
+        "kind": "repl",
+        "input": "int(\"2017\") + 1",
+        "output": "2018",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "str(2017) + \"!\"",
+        "output": "'2017!'",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "float(\"3.5\")",
+        "output": "3.5",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "int(\"about 15\")",
+        "output": "Traceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\n    int(\"about 15\")\n    ~~~^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: 'about 15'",
+        "exitCode": 1
+      }
+    ],
+    "truth": [
+      {
+        "kind": "repl",
+        "input": "bool(\"\")",
+        "output": "False",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "bool(0)",
+        "output": "False",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "bool(None)",
+        "output": "False",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "bool(\"0\")",
+        "output": "True",
+        "exitCode": 0
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "python3 clean_title.py",
+        "output": "Attention Is All You Need (2017), 9 years old\nCitations: unknown\n",
+        "exitCode": 0
+      }
+    ],
+    "join-error": [
+      {
+        "kind": "shell",
+        "input": "python3 join_error.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/join_error.py\", line 2, in <module>\n    print(\"Published in \" + year)\n          ~~~~~~~~~~~~~~~~^~~~~~\nTypeError: can only concatenate str (not \"int\") to str\n",
+        "exitCode": 1
+      }
+    ],
+    "lost-strip": [
+      {
+        "kind": "shell",
+        "input": "python3 lost_strip.py",
+        "output": "[  Ashish Vaswani ]\n",
+        "exitCode": 0
+      }
+    ],
+    "zero": [
+      {
+        "kind": "shell",
+        "input": "python3 zero_citations.py",
+        "output": "Citations: unknown\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "python3 clean_author.py",
+        "output": "Vaswani, Ashish: 30 minutes\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

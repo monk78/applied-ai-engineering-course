@@ -1,0 +1,361 @@
+{
+  "id": "p01e02",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Values, types and text",
+      "beats": [
+        {
+          "id": "intro-mess",
+          "text": "Here is a paper title, exactly as it might arrive from a real website. There are extra spaces at both ends, and the capital letters are all over the place. Our research assistant will see text like this every day."
+        },
+        {
+          "id": "intro-goal",
+          "text": "By the end of this episode, you will be able to clean it up, turn text into numbers, and print a tidy sentence. To do that, you need to know what kinds of values Python has, and how they behave."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Every value has a type",
+      "beats": [
+        {
+          "id": "c-type",
+          "text": "In the last episode, we stored values such as a title and a word count. Every value in Python has a type. The type decides what the value can do. You can divide a number. You can't divide a title."
+        },
+        {
+          "id": "c-four",
+          "text": "Four basic types will take you a long way. An {int|int} is a whole number. A float is a number with a decimal point. A {str,|stir,} short for string, is text. And a {bool,|bool,} short for boolean, is either True or False."
+        },
+        {
+          "id": "c-none",
+          "text": "There is also a special value called None. It means: there is no value here. Suppose we don't know how often a paper has been cited. Zero would be wrong, because zero is an answer. None says that we don't have one."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why types matter so much",
+      "beats": [
+        {
+          "id": "w-outside",
+          "text": "Why care about this so early? Because almost everything that enters a program from outside arrives as text. What a person types, what a file contains, what a website sends: at first, it is all characters."
+        },
+        {
+          "id": "w-same",
+          "text": "To you, two thousand seventeen in quotes and two thousand seventeen without quotes look the same. To Python, one is four characters, and the other is a number. Add one to the number, and you get the next year. Add one to the text, and you get an error."
+        },
+        {
+          "id": "w-strict",
+          "text": "Some languages quietly convert one type into the other for you. That is convenient, until it hides a mistake. Python refuses to guess here. It asks you to say what you mean, and you do that with a conversion."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Names are labels, not boxes",
+      "beats": [
+        {
+          "id": "a-box",
+          "text": "Many people picture a variable as a box, with a value inside. In some languages, that box even has a fixed shape: a box made for numbers can only ever hold numbers."
+        },
+        {
+          "id": "a-label",
+          "text": "For Python, a better picture is a luggage tag. The suitcase is the value. The tag is the name, and it is tied to the suitcase with a string."
+        },
+        {
+          "id": "a-move",
+          "text": "You can untie the tag, and tie it to a completely different suitcase. The tag doesn't care what kind of suitcase it is on. The kind belongs to the suitcase, not to the tag."
+        },
+        {
+          "id": "a-limit",
+          "text": "The picture has a limit. A real suitcase usually has one tag. In Python, several names can refer to the same value at the same time. That will matter when we get to lists."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "What happens when you assign",
+      "beats": [
+        {
+          "id": "v-first",
+          "text": "Let's watch this in memory. We write: year equals {2017,|two thousand seventeen,} without quotes. Python creates a value of type {int,|int,} and ties the name year to it."
+        },
+        {
+          "id": "v-second",
+          "text": "Now we assign to the same name again, this time with quotes. Python creates a second value, a string, and moves the name over to it. The number did not change into text. The name simply points somewhere else."
+        },
+        {
+          "id": "v-dynamic",
+          "text": "This is called dynamic typing. Types belong to values, and Python checks them while the program runs. The benefit is less to write. The cost is that a wrong type is only discovered when the faulty line runs."
+        },
+        {
+          "id": "v-proof",
+          "text": "If nothing refers to the old value any more, Python can remove it from memory for you. You don't have to clean up by hand."
+        }
+      ]
+    },
+    {
+      "id": "see-types",
+      "section": "architecture",
+      "heading": "Ask Python for the type",
+      "beats": [
+        {
+          "id": "st-int",
+          "text": "Here is the same thing in the {REPL,|repple,} the interactive prompt from the last episode. We set year to a number and ask for its type. The answer is {int.|int.}"
+        },
+        {
+          "id": "st-str",
+          "text": "We set it again, in quotes, and ask the same question. Now the answer is {str.|stir.} One name, two values, two types."
+        }
+      ]
+    },
+    {
+      "id": "text-tools",
+      "section": "code",
+      "heading": "Tools that come with text",
+      "beats": [
+        {
+          "id": "tt-method",
+          "text": "Next, we need tools for text. A method is a function that belongs to a value. You write the value, a dot, the name of the method, and parentheses."
+        },
+        {
+          "id": "tt-strip",
+          "text": "Strip removes the spaces from both ends. Lower makes every letter small."
+        },
+        {
+          "id": "tt-title",
+          "text": "Title gives each word a capital letter. It is a simple tool, so it also capitalizes small words such as of and the."
+        },
+        {
+          "id": "tt-replace",
+          "text": "And replace swaps one piece of text for another. Notice that each method gives back a new string. The original is never changed, because strings in Python can't be changed at all."
+        }
+      ]
+    },
+    {
+      "id": "convert",
+      "section": "code",
+      "heading": "From text to number, and back",
+      "beats": [
+        {
+          "id": "cv-int",
+          "text": "To convert, use the name of the type like a function. {int|Int} turns the text into a whole number, so now we can add one."
+        },
+        {
+          "id": "cv-str",
+          "text": "{str|Stir} goes the other way. It turns the number into text, so that we can join it to other text. And float reads a number with a decimal point."
+        },
+        {
+          "id": "cv-fail",
+          "text": "But a conversion can fail. About fifteen is not a number, so Python raises a ValueError. The type was right, it was text, but the value made no sense as a number. Later, we will learn how to handle that properly."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Clean up a paper",
+      "beats": [
+        {
+          "id": "code-raw",
+          "text": "Now let's put it together in a script. First, the raw data, just as it arrived: a messy title, a year stored as text, and a citation count that we don't have."
+        },
+        {
+          "id": "code-clean",
+          "text": "Then we clean the title, and work out the age of the paper from its year."
+        },
+        {
+          "id": "code-print",
+          "text": "We print one readable sentence. And if the citation count is missing, we say so."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l1",
+          "text": "Line one holds the title with its extra spaces. The quotes mark where the text starts and ends, so the spaces inside them are part of the value."
+        },
+        {
+          "id": "l2",
+          "text": "Line two looks like a number, but the quotes make it a string. This is what you would get from a web form or a file."
+        },
+        {
+          "id": "l3",
+          "text": "Line three uses None, with a capital N and no quotes. We know that the citation count exists. We just don't know what it is."
+        },
+        {
+          "id": "l5",
+          "text": "Line five calls two methods in a row. Read it from left to right. Strip gives back a clean string, and then title works on that result. The finished text gets the name title."
+        },
+        {
+          "id": "l6",
+          "text": "Line six converts the year to an {int|int} first, and only then subtracts. The variable year itself is still text. We only used a converted copy."
+        },
+        {
+          "id": "l8",
+          "text": "Line eight is new. Put the letter f in front of the quotes, and you get an {f-string.|F string.} Everything inside curly braces is worked out, and its result is placed in the text. It converts numbers to text for you."
+        },
+        {
+          "id": "l10",
+          "text": "Line ten asks whether citations is None. For None, Python programmers write the word is, not two equals signs. It asks: is this the one and only None?"
+        },
+        {
+          "id": "l11",
+          "text": "Line eleven runs only if the answer is yes. As before, the four spaces place it inside the if."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "Let's run it from the terminal, just like last time: the interpreter first, and then the name of the file."
+        },
+        {
+          "id": "t-out",
+          "text": "The spaces are gone, and the capitals are right. The age is nine, because this example counts from {2026.|twenty twenty-six.} And the missing citation count is reported as unknown, instead of a misleading zero."
+        }
+      ]
+    },
+    {
+      "id": "truth",
+      "section": "terminal",
+      "heading": "What counts as true",
+      "beats": [
+        {
+          "id": "tr-rule",
+          "text": "One more thing to see in the terminal. An if doesn't need a comparison. It accepts any value, and Python decides whether that value counts as true. This is called truthiness."
+        },
+        {
+          "id": "tr-false",
+          "text": "{bool|Bool} shows us the decision. Empty text counts as false. So does the number zero. And so does None."
+        },
+        {
+          "id": "tr-true",
+          "text": "Almost everything else counts as true. Even this one: a zero in quotes. It's text, and the text is not empty."
+        }
+      ]
+    },
+    {
+      "id": "mistake-join",
+      "section": "mistakes",
+      "heading": "Mistake 1: joining text and a number",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Now for three common mistakes. The first is using plus to join text and a number. Plus can add two numbers, or join two strings. It won't mix them."
+        },
+        {
+          "id": "m1-error",
+          "text": "The message says that Python can only join a string to a string, and not to an {int.|int.} The easiest fix is an {f-string,|F string,} because it does the conversion for you."
+        }
+      ]
+    },
+    {
+      "id": "mistake-strip",
+      "section": "mistakes",
+      "heading": "Mistake 2: throwing the result away",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "The second mistake is quieter. This script calls strip on a name, and then prints it. There is no error at all."
+        },
+        {
+          "id": "m2-error",
+          "text": "But look at the output. The spaces are still there. Strip gave back a new, clean string, and we never gave it a name, so it was lost. The fix is to assign the result: name equals name dot strip."
+        }
+      ]
+    },
+    {
+      "id": "mistake-zero",
+      "section": "mistakes",
+      "heading": "Mistake 3: confusing zero with missing",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "The third mistake comes from truthiness. This paper really has zero citations, and the script uses a bare if to check whether we have a number. The word else is new: its block runs when the condition is false."
+        },
+        {
+          "id": "m3-error",
+          "text": "Zero counts as false, so the program claims that the count is unknown. That is wrong, and nothing warns you. When None means missing, ask exactly that: if citations is not None."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Start with an author name that has extra spaces and the wrong capitals, and a page count stored as text."
+        },
+        {
+          "id": "e-tasks",
+          "text": "Clean the name. Convert the page count to a number. Then multiply it by two minutes per page. Finally, print the name and the reading time in one sentence, using an {f-string.|F string.}"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and come back when it works.",
+          "holdSec": 3
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here is one solution. Line five cleans the name, with the same two methods as before. Line six converts the page count, and then multiplies."
+        },
+        {
+          "id": "s-run",
+          "text": "The output is thirty minutes. If you had skipped the conversion, Python would not have complained. It would have repeated the text, and given you {1515.|fifteen fifteen.} Try it, and see for yourself."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. The type belongs to the value. A name is only a label that you can move."
+        },
+        {
+          "id": "sum-2",
+          "text": "Data from outside arrives as text. Convert it before you calculate."
+        },
+        {
+          "id": "sum-3",
+          "text": "String methods return new text, so keep the result. And use {f-strings|F strings} to build sentences."
+        },
+        {
+          "id": "sum-4",
+          "text": "None means missing. Check for it with is None, because zero and empty text count as false too."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we go from single values to collections: lists, tuples, dictionaries and sets. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}
