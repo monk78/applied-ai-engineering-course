@@ -1,0 +1,380 @@
+{
+  "id": "p01e03",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Lists, tuples, dictionaries and sets",
+      "beats": [
+        {
+          "id": "intro-one",
+          "text": "So far, our research assistant can handle one paper. One title, one year, one page count. A real library has hundreds of them, and we can't invent a new variable name for each one."
+        },
+        {
+          "id": "intro-goal",
+          "text": "In this episode, you will learn the four collections that Python programmers use every day, and the loop that walks through them. At the end, we build a small library, and search it."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four ways to group values",
+      "beats": [
+        {
+          "id": "c-what",
+          "text": "A collection is a single value that holds other values. Python has four basic ones, and they answer different questions."
+        },
+        {
+          "id": "c-list",
+          "text": "A list keeps values in order, and you can change it. Use it when you have many things of the same kind, such as papers."
+        },
+        {
+          "id": "c-tuple",
+          "text": "A tuple also keeps values in order, but it can't be changed after you create it. Use it for a small, fixed group, such as a title and a year."
+        },
+        {
+          "id": "c-dict",
+          "text": "A dictionary connects keys to values. You look things up by name, not by position. Use it to describe one thing with several properties."
+        },
+        {
+          "id": "c-set",
+          "text": "And a set holds each value only once. Use it when duplicates don't matter, or when you want to get rid of them."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not just more variables?",
+      "beats": [
+        {
+          "id": "w-names",
+          "text": "Why do we need these at all? Imagine three papers in three variables. To print them, you write three lines. With a fourth paper, you must change the program."
+        },
+        {
+          "id": "w-many",
+          "text": "That is the real problem. The number of papers is data, but here it is built into the code. Your program should not need an edit because the library grew."
+        },
+        {
+          "id": "w-loop",
+          "text": "With a list, there is one name for all of them. You write the instructions once, and a loop repeats them for every paper, whether there are three or three thousand."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Four things on a desk",
+      "beats": [
+        {
+          "id": "a-list",
+          "text": "Picture a desk in a library. A list is the pile of papers you still have to read. It has an order, and you can add to it, or take something away."
+        },
+        {
+          "id": "a-tuple",
+          "text": "A tuple is a printed receipt. The date and the amount belong together, in a fixed order. Nobody edits a receipt. If it's wrong, you print a new one."
+        },
+        {
+          "id": "a-dict",
+          "text": "A dictionary is an index card. Each line has a label, and a value next to it. You don't look for the third line. You look for the label that says year."
+        },
+        {
+          "id": "a-set",
+          "text": "And a set is the guest list at the door. You are on it, or you are not. Being written down twice would change nothing."
+        },
+        {
+          "id": "a-limit",
+          "text": "Where does the picture stop? A real pile of paper gets slower to search as it grows, and so does a list. But a dictionary or a set stays fast, even with millions of entries. Python works out where a key is stored, instead of reading every line."
+        }
+      ]
+    },
+    {
+      "id": "positions",
+      "section": "architecture",
+      "heading": "Positions start at zero",
+      "beats": [
+        {
+          "id": "p-zero",
+          "text": "Let's look inside a list. Every value has a position, called its index. The first index is zero, not one. So a list of four values has the positions zero, one, two and three."
+        },
+        {
+          "id": "p-negative",
+          "text": "Python can also count from the end. Minus one is the last value, and minus two is the one before it. You don't need to know how long the list is."
+        },
+        {
+          "id": "p-slice",
+          "text": "A slice takes a range. One, colon, three means: start at position one, and stop before position three. The start is included, and the end is not. So you get two values."
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "section": "architecture",
+      "heading": "How a for loop moves",
+      "beats": [
+        {
+          "id": "lp-start",
+          "text": "A for loop visits each value in turn. In this one, year is a name that the loop moves along for you."
+        },
+        {
+          "id": "lp-first",
+          "text": "First, year refers to the first value, and the indented block runs. Then year moves to the next value, and the same block runs again. And again. And again, until nothing is left."
+        },
+        {
+          "id": "lp-end",
+          "text": "There is no counter to increase, and no end to calculate. The loop stops by itself, and the program continues with the next line that is not indented."
+        }
+      ]
+    },
+    {
+      "id": "shared",
+      "section": "architecture",
+      "heading": "Two names, one list",
+      "beats": [
+        {
+          "id": "sh-start",
+          "text": "Now for a promise from the last episode. We said that several names can refer to the same value. With lists, you will notice."
+        },
+        {
+          "id": "sh-same",
+          "text": "First refers to a list. Then we write: second equals first. This does not copy the list. It ties a second name to the same one."
+        },
+        {
+          "id": "sh-change",
+          "text": "If we add a value using the name second, and then look at first, the new value is there too. There was only ever one list. Values that can be changed in place, such as lists, dictionaries and sets, are called mutable. Strings, numbers and tuples are immutable, which means that you can't change them in place."
+        }
+      ]
+    },
+    {
+      "id": "lists",
+      "section": "code",
+      "heading": "Working with a list",
+      "beats": [
+        {
+          "id": "li-make",
+          "text": "Let's try it in the {REPL.|repple.} Square brackets make a list, with commas between the values."
+        },
+        {
+          "id": "li-index",
+          "text": "Square brackets after the name pick a value. Zero gives the first, and minus one gives the last."
+        },
+        {
+          "id": "li-append",
+          "text": "Append adds one value to the end. This method changes the list itself, so it doesn't give back a new one. And len, short for length, tells us how many values there are. Now there are four."
+        }
+      ]
+    },
+    {
+      "id": "dicts",
+      "section": "code",
+      "heading": "Working with a dictionary",
+      "beats": [
+        {
+          "id": "di-make",
+          "text": "Curly braces make a dictionary. Each entry has a key, a colon, and a value. Here, the keys are title and year."
+        },
+        {
+          "id": "di-read",
+          "text": "To read a value, put its key in square brackets. To add a value, assign to a new key. If the key already exists, its value is replaced."
+        },
+        {
+          "id": "di-get",
+          "text": "What if a key might be missing? The get method lets you name a fallback. There is no venue in this dictionary, so we get the word unknown, instead of an error."
+        }
+      ]
+    },
+    {
+      "id": "others",
+      "section": "code",
+      "heading": "Tuples and sets",
+      "beats": [
+        {
+          "id": "ot-tuple",
+          "text": "Parentheses and commas make a tuple. You can unpack it, which means giving each part its own name, in one line. Now year is {2014.|twenty fourteen.}"
+        },
+        {
+          "id": "ot-set",
+          "text": "Set turns a list into a set, and duplicates disappear. We put in three values, and only two are left. The word in asks whether a value is there, and the answer is True. A set has no positions, so you can't ask for the first one."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "A small library",
+      "beats": [
+        {
+          "id": "code-data",
+          "text": "Now we combine them. Our library is a list, and each paper in it is a dictionary. You will see this shape everywhere: it is how most web services describe many things at once."
+        },
+        {
+          "id": "code-loop",
+          "text": "Then we look for recent papers. We start with an empty list, walk through the library, and keep the titles from {2015|twenty fifteen} or later."
+        },
+        {
+          "id": "code-print",
+          "text": "Finally, we print how many we found, and which ones."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "What each line does",
+      "beats": [
+        {
+          "id": "l1",
+          "text": "Line one opens a list with a square bracket. It closes on line five. Between brackets, Python lets you continue on a new line, so long data stays readable."
+        },
+        {
+          "id": "l2",
+          "text": "Lines two to four are the papers. Each one is a dictionary with the same two keys, and a comma after it."
+        },
+        {
+          "id": "l7",
+          "text": "Line seven creates an empty list. We will fill it as we go."
+        },
+        {
+          "id": "l8",
+          "text": "Line eight starts the loop. For each round, the name paper refers to the next dictionary in the list. The colon opens a block, just like it does with if."
+        },
+        {
+          "id": "l9",
+          "text": "Line nine is inside the loop. It reads the year of the current paper. Greater than, followed by equals, means greater than or equal to."
+        },
+        {
+          "id": "l10",
+          "text": "Line ten is inside the if, which is inside the loop, so it has eight spaces. It adds only the title, not the whole paper."
+        },
+        {
+          "id": "l12",
+          "text": "Line twelve is not indented, so it runs once, after the loop has finished. The {f-string|F string} shows both lengths, and then the list itself."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Run it",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "Let's run it. Before you look at the result, make a guess. Which of the three papers will be in the list?"
+        },
+        {
+          "id": "t-out",
+          "text": "Two of three. The paper called Adam is from {2014,|twenty fourteen,} so the condition was false, and it was skipped. The square brackets and quotes appear because we printed a list, not just text."
+        }
+      ]
+    },
+    {
+      "id": "mistake-index",
+      "section": "mistakes",
+      "heading": "Mistake 1: one step too far",
+      "beats": [
+        {
+          "id": "m1-code",
+          "text": "Three common mistakes. First, this list has three values, so it seems natural to ask for number three."
+        },
+        {
+          "id": "m1-error",
+          "text": "But positions start at zero, so the last one is two. Python raises an IndexError. If you want the last value, use minus one, and you don't have to count."
+        }
+      ]
+    },
+    {
+      "id": "mistake-copy",
+      "section": "mistakes",
+      "heading": "Mistake 2: a backup that isn't one",
+      "beats": [
+        {
+          "id": "m2-code",
+          "text": "Second, someone wants to keep a backup before changing a list. They assign it to a new name, and then add a value to the original."
+        },
+        {
+          "id": "m2-error",
+          "text": "The backup changed as well, because it was the same list all along. To get a real, separate list, call the copy method: backup equals topics dot copy."
+        }
+      ]
+    },
+    {
+      "id": "mistake-key",
+      "section": "mistakes",
+      "heading": "Mistake 3: a key that isn't there",
+      "beats": [
+        {
+          "id": "m3-code",
+          "text": "Third, reading a key that doesn't exist. This paper has a title, but nobody filled in the year."
+        },
+        {
+          "id": "m3-error",
+          "text": "Python raises a KeyError, and names the missing key. If a missing value is normal, use get. If it should never happen, keep the square brackets, because then the error tells you that your data is broken."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-start",
+          "text": "Your turn. Make a list of three papers. Each one is a dictionary, with a title and a number of pages."
+        },
+        {
+          "id": "e-tasks",
+          "text": "Start a total at zero. Loop over the papers, and add the pages of each one to the total. After the loop, print the total once."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and come back when it works.",
+          "holdSec": 3
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here is one solution. Line nine looks strange if you read it as mathematics. Read it as an instruction instead: take the old total, add the pages, and give the result the name total again."
+        },
+        {
+          "id": "s-run",
+          "text": "With these numbers, the total is forty-two. If your program printed three totals, your print is still indented. Move it to the left edge, so that it runs after the loop."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What to remember",
+      "beats": [
+        {
+          "id": "sum-1",
+          "text": "Let's recap. Lists are for many things in order. Tuples are for small groups that never change."
+        },
+        {
+          "id": "sum-2",
+          "text": "Dictionaries look things up by name. Sets keep each value once."
+        },
+        {
+          "id": "sum-3",
+          "text": "Positions start at zero, and the end of a slice is not included."
+        },
+        {
+          "id": "sum-4",
+          "text": "And a second name is not a copy. When you need a separate list, ask for one."
+        },
+        {
+          "id": "sum-next",
+          "text": "In the next episode, we stop repeating ourselves, and learn to write our own functions. See you there.",
+          "holdSec": 1.5
+        }
+      ]
+    }
+  ]
+}

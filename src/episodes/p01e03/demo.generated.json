@@ -1,0 +1,200 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "index_error.py": "years = [2014, 2015, 2017]\nprint(years[3])\n",
+    "library.py": "papers = [\n    {\"title\": \"Attention Is All You Need\", \"year\": 2017},\n    {\"title\": \"Deep Residual Learning\", \"year\": 2015},\n    {\"title\": \"Adam\", \"year\": 2014},\n]\n\nrecent = []\nfor paper in papers:\n    if paper[\"year\"] >= 2015:\n        recent.append(paper[\"title\"])\n\nprint(f\"{len(recent)} of {len(papers)}: {recent}\")\n",
+    "missing_key.py": "paper = {\"title\": \"Adam\"}\nprint(paper[\"year\"])\n",
+    "shared_list.py": "topics = [\"nlp\"]\nbackup = topics\ntopics.append(\"vision\")\nprint(backup)\n",
+    "total_pages.py": "papers = [\n    {\"title\": \"Attention Is All You Need\", \"pages\": 15},\n    {\"title\": \"Deep Residual Learning\", \"pages\": 12},\n    {\"title\": \"Adam\", \"pages\": 15},\n]\n\ntotal = 0\nfor paper in papers:\n    total = total + paper[\"pages\"]\n\nprint(f\"Total: {total} pages\")\n"
+  },
+  "sessions": {
+    "lists": [
+      {
+        "kind": "repl",
+        "input": "topics = [\"nlp\", \"vision\", \"speech\"]",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "topics[0]",
+        "output": "'nlp'",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "topics[-1]",
+        "output": "'speech'",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "topics.append(\"audio\")",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "len(topics)",
+        "output": "4",
+        "exitCode": 0
+      }
+    ],
+    "slices": [
+      {
+        "kind": "repl",
+        "input": "years = [2014, 2015, 2017, 2020]",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "years[1:3]",
+        "output": "[2015, 2017]",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "years[:2]",
+        "output": "[2014, 2015]",
+        "exitCode": 0
+      }
+    ],
+    "dicts": [
+      {
+        "kind": "repl",
+        "input": "paper = {\"title\": \"Adam\", \"year\": 2014}",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "paper[\"year\"]",
+        "output": "2014",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "paper[\"pages\"] = 15",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "paper",
+        "output": "{'title': 'Adam', 'year': 2014, 'pages': 15}",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "paper.get(\"venue\", \"unknown\")",
+        "output": "'unknown'",
+        "exitCode": 0
+      }
+    ],
+    "others": [
+      {
+        "kind": "repl",
+        "input": "pair = (\"Adam\", 2014)",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "title, year = pair",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "year",
+        "output": "2014",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "unique = set([\"nlp\", \"vision\", \"nlp\"])",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "len(unique)",
+        "output": "2",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "\"nlp\" in unique",
+        "output": "True",
+        "exitCode": 0
+      }
+    ],
+    "shared": [
+      {
+        "kind": "repl",
+        "input": "first = [\"nlp\"]",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "second = first",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "second.append(\"vision\")",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "repl",
+        "input": "first",
+        "output": "['nlp', 'vision']",
+        "exitCode": 0
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "python3 library.py",
+        "output": "2 of 3: ['Attention Is All You Need', 'Deep Residual Learning']\n",
+        "exitCode": 0
+      }
+    ],
+    "index-error": [
+      {
+        "kind": "shell",
+        "input": "python3 index_error.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/index_error.py\", line 2, in <module>\n    print(years[3])\n          ~~~~~^^^\nIndexError: list index out of range\n",
+        "exitCode": 1
+      }
+    ],
+    "shared-list": [
+      {
+        "kind": "shell",
+        "input": "python3 shared_list.py",
+        "output": "['nlp', 'vision']\n",
+        "exitCode": 0
+      }
+    ],
+    "missing-key": [
+      {
+        "kind": "shell",
+        "input": "python3 missing_key.py",
+        "output": "Traceback (most recent call last):\n  File \"/home/you/assistant/missing_key.py\", line 2, in <module>\n    print(paper[\"year\"])\n          ~~~~~^^^^^^^^\nKeyError: 'year'\n",
+        "exitCode": 1
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "python3 total_pages.py",
+        "output": "Total: 42 pages\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

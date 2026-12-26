@@ -4,16 +4,20 @@ import {
   CodeBlock,
   Definition,
   Diagram,
+  InfoCard,
   Mistake,
   Mono,
+  NextUp,
+  PausePrompt,
   Points,
   Reveal,
   Terminal,
   typedBy,
+  useSessionSteps,
   Walkthrough,
   type LineNote,
 } from "../../components";
-import { ramp, useCues, useRamp } from "../../lib/scene";
+import { ramp, useCues } from "../../lib/scene";
 import { color, font, STAGE, toneColor, type Tone } from "../../theme/tokens";
 
 const W = STAGE.width;
@@ -67,39 +71,6 @@ export const Intro = () => {
   );
 };
 
-const TypeCard = ({
-  at,
-  name,
-  example,
-  meaning,
-  tone,
-  style,
-}: {
-  at: number;
-  name: string;
-  example: string;
-  meaning: string;
-  tone: Tone;
-  style?: React.CSSProperties;
-}) => (
-  <Reveal
-    at={at}
-    style={{
-      padding: "20px 34px",
-      borderRadius: 14,
-      background: color.panel,
-      border: `1.5px solid ${color.line}`,
-      ...style,
-    }}
-  >
-    <div style={{ fontFamily: font.mono, fontSize: 40, fontWeight: 600, color: toneColor[tone] }}>{name}</div>
-    <div style={{ marginTop: 10, fontFamily: font.mono, fontSize: 34, color: color.text, whiteSpace: "pre" }}>
-      {example}
-    </div>
-    <div style={{ marginTop: 6, fontFamily: font.sans, fontSize: 29, color: color.textSoft }}>{meaning}</div>
-  </Reveal>
-);
-
 export const Concept = () => {
   const { at } = useCues();
   const four = at("c-four");
@@ -125,29 +96,29 @@ export const Concept = () => {
           alignContent: "start",
         }}
       >
-        <TypeCard at={at("c-four", "int")} name="int" example="2017" meaning="A whole number" tone="blue" />
-        <TypeCard
+        <InfoCard at={at("c-four", "int")} name="int" example="2017" meaning="A whole number" tone="blue" />
+        <InfoCard
           at={at("c-four", "float")}
           name="float"
           example="30.0"
           meaning="A number with a decimal point"
           tone="blue"
         />
-        <TypeCard
+        <InfoCard
           at={at("c-four", "str")}
           name="str"
           example={'"Attention Is All You Need"'}
           meaning="Text"
           tone="green"
         />
-        <TypeCard
+        <InfoCard
           at={at("c-four", "bool")}
           name="bool"
           example="True   False"
           meaning="Yes or no"
           tone="amber"
         />
-        <TypeCard
+        <InfoCard
           at={at("c-none", "None")}
           name="None"
           example="citations = None"
@@ -549,22 +520,9 @@ export const Architecture = () => {
   );
 };
 
-/** Types recorded steps one after another, none earlier than its cue. */
-const useSteps = (name: string, cues: { at: number; outputAt?: number }[]) => {
-  const { session } = useCues();
-  let free = 0;
-  return session(name).map((run, i) => {
-    const cue = cues[i]!;
-    const typeAt = Math.max(cue.at, free);
-    const outputAt = Math.max(typedBy({ run, typeAt }), cue.outputAt ?? 0);
-    free = outputAt + 8;
-    return { run, typeAt, outputAt };
-  });
-};
-
 export const SeeTypes = () => {
   const { at } = useCues();
-  const steps = useSteps("types", [
+  const steps = useSessionSteps("types", [
     { at: at("st-int", "set") },
     { at: at("st-int", "ask"), outputAt: at("st-int", "answer") },
     { at: at("st-str", "set") },
@@ -592,7 +550,7 @@ export const SeeTypes = () => {
 
 export const TextTools = () => {
   const { at } = useCues();
-  const steps = useSteps("text", [
+  const steps = useSessionSteps("text", [
     { at: at("tt-strip") - 10 },
     { at: at("tt-strip", "lower") },
     { at: at("tt-title") },
@@ -639,7 +597,7 @@ export const TextTools = () => {
 
 export const Convert = () => {
   const { at } = useCues();
-  const steps = useSteps("convert", [
+  const steps = useSessionSteps("convert", [
     { at: at("cv-int", "turns") },
     { at: at("cv-str") },
     { at: at("cv-str", "float") - 12 },
@@ -767,7 +725,7 @@ export const RunIt = () => {
 
 export const Truth = () => {
   const { at } = useCues();
-  const steps = useSteps("truth", [
+  const steps = useSessionSteps("truth", [
     { at: at("tr-false") - 8, outputAt: at("tr-false", "false") },
     { at: at("tr-false", "zero") - 20 },
     { at: at("tr-false", "None") - 20 },
@@ -838,7 +796,6 @@ export const MistakeZero = () => {
 
 export const Exercise = () => {
   const { at } = useCues();
-  const pause = useRamp(at("e-pause"));
   return (
     <div style={{ paddingTop: 20 }}>
       <Points
@@ -867,16 +824,7 @@ export const Exercise = () => {
           { at: at("e-tasks", "print"), text: <>Print one sentence with an f-string</> },
         ]}
       />
-      <div style={{ marginTop: 60, display: "flex", alignItems: "center", gap: 26, opacity: pause }}>
-        <div style={{ display: "flex", gap: 12 }}>
-          {[0, 1].map((i) => (
-            <div key={i} style={{ width: 16, height: 54, borderRadius: 4, background: color.violet }} />
-          ))}
-        </div>
-        <span style={{ fontFamily: font.sans, fontSize: 40, color: color.text }}>
-          Pause the video and try it
-        </span>
-      </div>
+      <PausePrompt at={at("e-pause")} />
     </div>
   );
 };
@@ -930,19 +878,7 @@ export const Summary = () => {
           },
         ]}
       />
-      <Reveal
-        at={at("sum-next")}
-        style={{
-          marginTop: 74,
-          paddingTop: 34,
-          borderTop: `1px solid ${color.line}`,
-          fontFamily: font.sans,
-          fontSize: 36,
-          color: color.textSoft,
-        }}
-      >
-        Next: <span style={{ color: color.text }}>Lists, tuples, dictionaries and sets</span>
-      </Reveal>
+      <NextUp at={at("sum-next")} title="Lists, tuples, dictionaries and sets" />
     </div>
   );
 };

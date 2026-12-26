@@ -1,0 +1,43 @@
+{
+  "lists": [
+    {
+      "repl": [
+        "topics = [\"nlp\", \"vision\", \"speech\"]",
+        "topics[0]",
+        "topics[-1]",
+        "topics.append(\"audio\")",
+        "len(topics)"
+      ]
+    }
+  ],
+  "slices": [{ "repl": ["years = [2014, 2015, 2017, 2020]", "years[1:3]", "years[:2]"] }],
+  "dicts": [
+    {
+      "repl": [
+        "paper = {\"title\": \"Adam\", \"year\": 2014}",
+        "paper[\"year\"]",
+        "paper[\"pages\"] = 15",
+        "paper",
+        "paper.get(\"venue\", \"unknown\")"
+      ]
+    }
+  ],
+  "others": [
+    {
+      "repl": [
+        "pair = (\"Adam\", 2014)",
+        "title, year = pair",
+        "year",
+        "unique = set([\"nlp\", \"vision\", \"nlp\"])",
+        "len(unique)",
+        "\"nlp\" in unique"
+      ]
+    }
+  ],
+  "shared": [{ "repl": ["first = [\"nlp\"]", "second = first", "second.append(\"vision\")", "first"] }],
+  "run": [{ "cmd": "python3 library.py" }],
+  "index-error": [{ "cmd": "python3 index_error.py" }],
+  "shared-list": [{ "cmd": "python3 shared_list.py" }],
+  "missing-key": [{ "cmd": "python3 missing_key.py" }],
+  "solution": [{ "cmd": "python3 total_pages.py" }]
+}
