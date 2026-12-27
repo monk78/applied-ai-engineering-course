@@ -1,0 +1,7 @@
+{"_sync":[{"cmd": "uv sync -q"}],
+"start":[{"cmd": "uv run main.py"}, {"cmd": "MODEL=shiny-new:8b uv run main.py"}, {"cmd": "MODEL=llama3.2:3b uv run main.py"}],
+"access":[{"cmd": "uv run access.py sleep-lab library management"}],
+"_early":[{"cmd": "head -4 weeks.csv > w && mv weeks.csv all.csv && mv w weeks.csv"}],
+"third":[{"cmd": "uv run gate.py"}],
+"_all":[{"cmd": "mv all.csv weeks.csv"}],
+"gate":[{"cmd": "uv run gate.py"}]}

@@ -1,0 +1,18 @@
+now = "one floor"
+
+[[wave]]
+name = "friends"
+teams = ["sleep-lab"]
+
+[[wave]]
+name = "one floor"
+teams = ["statistics", "library"]
+
+[[wave]]
+name = "everybody"
+teams = ["management", "purchasing", "front-desk"]
+
+[gate]
+use = 60
+good = 85
+incidents = 0

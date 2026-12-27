@@ -1,0 +1,10 @@
+services:
+  db:
+    image: pgvector/pgvector:pg19
+    environment:
+      POSTGRES_PASSWORD: only-for-development
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: pg_isready -U postgres
+      interval: 2s

@@ -1,0 +1,30 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "decisions.py": "from pathlib import Path\n\n\ndef section(text: str, title: str) -> str:\n    return text.split(f\"## {title}\\n\")[1].split(\"\\n\\n\")[0].replace(\"\\n\", \" \")\n\n\nfor file in sorted(Path(\"docs/decisions\").glob(\"*.md\")):\n    text = file.read_text()\n    print(text.splitlines()[0].removeprefix(\"# \"))\n    print(\"   price:     \", section(text, \"The price\"))\n    print(\"   look again:\", section(text, \"Look again when\"))\n",
+    "docs/decisions/0001-one-database.md": "# 1. One database for everything\n\nStatus: accepted, 4 January 2027\n\n## Situation\nWe need tables, and a search by meaning in 720,000 chunks.\n\n## Decision\nPostgreSQL with pgvector. No separate vector database.\n\n## Why not the others\nA vector database is faster with many millions of chunks. But it would know\nnothing about our permissions, and Priya would have to run a second system.\n\n## The price\nA big search and a big import can slow each other down.\n\n## Look again when\nwe have more than 5 million chunks, or a search takes over a second.\n",
+    "docs/decisions/0002-open-model.md": "# 2. An open model, in the building\n\nStatus: accepted, 4 January 2027\n\n## Situation\nPapers may not leave the building.\n\n## Decision\nAn open model on Halden's own server, behind the OpenAI interface.\n\n## Why not the others\nThe big models of the providers write better reports, but they're outside.\n\n## The price\nWe need a graphics card, and shorter, simpler tasks for the model.\n\n## Look again when\na better open model comes out. The evaluation decides, not the news.\n",
+    "docs/decisions/0003-approve-the-plan.md": "# 3. A person approves the plan\n\nStatus: accepted, 5 January 2027\n\n## Situation\nA research takes minutes. A wrong plan wastes all of them.\n\n## Decision\nThe assistant shows its plan, and waits for a yes.\n\n## Why not the others\nWithout approval it's one click less, but in the pilot, 3 of 10 plans were changed.\n\n## The price\nThe work has to survive a pause of hours. So we save every step.\n\n## Look again when\npeople approve 95 of 100 plans without a change.\n",
+    "docs/requirements.md": "# What Halden Biolabs needs\n\n1. A researcher gets an answer from our papers in 10 minutes, not in 98.\n2. Every sentence of a report has a source.\n3. Nobody sees a paper of a team they aren't in.\n4. No paper and no question leaves the building.\n5. A person approves the plan before the assistant works.\n\nNot in version 1.0: scans, tables, other languages.\n",
+    "main.py": "# What we know from Halden, and from our own measurements\npeople = 80\nresearch_per_day = 4\npapers = 12_000\nchunks_per_paper = 60\nmodel_seconds = 40  # for one research, on Halden's graphics card\n\n# The busy hour: a third of all work happens between 9 and 10\nbusy_hour = people * research_per_day / 3\nmodel_load = busy_hour * model_seconds / 3600\n\n# One chunk: 768 numbers with 4 bytes each, and about 900 bytes of text\nchunks = papers * chunks_per_paper\ngigabytes = chunks * (768 * 4 + 900) / 1e9\n\nprint(f\"busy hour    {busy_hour:.0f} research tasks\")\nprint(f\"the model    works {model_load:.1f} hours in this hour\")\nprint(f\"chunks       {chunks:,}\")\nprint(f\"database     {gigabytes:.1f} GB\")\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = []\n"
+  },
+  "sessions": {
+    "numbers": [
+      {
+        "kind": "shell",
+        "input": "uv run main.py",
+        "output": "busy hour    107 research tasks\nthe model    works 1.2 hours in this hour\nchunks       720,000\ndatabase     2.9 GB\n",
+        "exitCode": 0
+      }
+    ],
+    "decisions": [
+      {
+        "kind": "shell",
+        "input": "uv run decisions.py",
+        "output": "1. One database for everything\n   price:      A big search and a big import can slow each other down.\n   look again: we have more than 5 million chunks, or a search takes over a second. \n2. An open model, in the building\n   price:      We need a graphics card, and shorter, simpler tasks for the model.\n   look again: a better open model comes out. The evaluation decides, not the news. \n3. A person approves the plan\n   price:      The work has to survive a pause of hours. So we save every step.\n   look again: people approve 95 of 100 plans without a change. \n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

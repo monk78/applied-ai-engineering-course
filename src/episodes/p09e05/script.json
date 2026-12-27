@@ -1,0 +1,312 @@
+{
+  "id": "p09e05",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Privacy, audit and compliance",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Before all eighty people at Halden Biolabs may use our assistant, Priya gets a letter. It's from the person who takes care of data protection. Four questions."
+        },
+        {
+          "id": "i-questions",
+          "text": "What do you save about our people? Who has seen the list of raises? When do you delete it? And where in the world is all of this?"
+        },
+        {
+          "id": "i-today",
+          "text": "These questions come from every bigger customer. Today, we answer them. Not with a document, but with our database."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Four new words",
+      "beats": [
+        {
+          "id": "c-personal",
+          "text": "Personal data is everything that says something about a certain person. The name and the email, of course. But also: Tom asked about bad sleep."
+        },
+        {
+          "id": "c-audit",
+          "text": "An audit log is a diary of who did what, and when. It isn't for finding errors, like our logs from phase seven. It's evidence. So nobody may change it, not even our own program."
+        },
+        {
+          "id": "c-retention",
+          "text": "Data retention means: how long do we keep something? And after that, it's really deleted."
+        },
+        {
+          "id": "c-residency",
+          "text": "And data residency is the place. In which country, and at which company, is the data stored?"
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not simply save everything?",
+      "beats": [
+        {
+          "id": "w-steal",
+          "text": "It's tempting: save everything, forever. Maybe we'll need it. But what you have can be stolen. What you've deleted can't."
+        },
+        {
+          "id": "w-people",
+          "text": "And think of the people. If Tom knows that his boss can read every question, he'll never ask an honest one again."
+        },
+        {
+          "id": "w-law",
+          "text": "In many countries, it's also the law. In Europe, for example, people may ask what you know about them, and you have to answer. One honest word: I'm an engineer, not a lawyer. The rules are decided by the customer's experts. We build what makes them possible."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The visitors' book",
+      "beats": [
+        {
+          "id": "a-book",
+          "text": "Think of the visitors' book at a front desk. It says who came, and when. You write with a pen, and nobody tears out a page."
+        },
+        {
+          "id": "a-talk",
+          "text": "But it doesn't say what you talked about in the meeting. That's nobody's business."
+        },
+        {
+          "id": "a-notes",
+          "text": "Your own notes from the meeting are something else. You throw them away when you don't need them anymore."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Two kinds of memory",
+      "beats": [
+        {
+          "id": "d-ask",
+          "text": "So we make two kinds of memory out of it. Maria asks something."
+        },
+        {
+          "id": "d-audit",
+          "text": "The audit log gets the facts: person one read this paper, at this time. No name, and not the question."
+        },
+        {
+          "id": "d-questions",
+          "text": "The question and the answer go in another table. Maria needs them for a few days, to look something up. After thirty days, they're deleted."
+        },
+        {
+          "id": "d-people",
+          "text": "And only one single table knows that person one is Maria."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Three tables, two roles",
+      "beats": [
+        {
+          "id": "k-people",
+          "text": "Here's all of that in SQL. The people, with a number."
+        },
+        {
+          "id": "k-questions",
+          "text": "The questions belong to a person. And this line says: if the person is deleted, their questions are deleted, too."
+        },
+        {
+          "id": "k-audit",
+          "text": "The audit log only has the number. And look, there's no question in it, and no name."
+        },
+        {
+          "id": "k-insert",
+          "text": "Now the important part. Our program may add something to the audit log. Only insert. It can't change it, it can't delete it, it can't even read it."
+        },
+        {
+          "id": "k-auditor",
+          "text": "For reading, there's a second role, the auditor. She can read, and nothing else."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "First write, then answer",
+      "beats": [
+        {
+          "id": "l-first",
+          "text": "In our program, the order is important. Search first. Then the audit log."
+        },
+        {
+          "id": "l-then",
+          "text": "And only after that does the model write the answer. If the audit log is broken, there's no answer. That sounds strict, but otherwise, somebody could see something, and nobody would ever know."
+        },
+        {
+          "id": "l-model",
+          "text": "And we also write down which model it was. If somebody asks in a year, where did this answer come from, we know it."
+        }
+      ]
+    },
+    {
+      "id": "terminal-who",
+      "section": "terminal",
+      "heading": "Who has seen it?",
+      "beats": [
+        {
+          "id": "t-ask",
+          "text": "Maria asks about Lena's raise, and gets an answer."
+        },
+        {
+          "id": "t-who",
+          "text": "And now question two from the letter. Who has seen the list of raises? Maria. Two days ago, and just now. Nobody else."
+        },
+        {
+          "id": "t-delete",
+          "text": "And if somebody wanted to hide something? We try it, as our own program: delete everything from the audit log. Permission denied. Exactly."
+        }
+      ]
+    },
+    {
+      "id": "terminal-clean",
+      "section": "terminal",
+      "heading": "Really deleted",
+      "beats": [
+        {
+          "id": "r-code",
+          "text": "Question three: when do you delete? This small program runs every night. It deletes everything older than thirty days, and writes down that it did it. But only how many, not which ones."
+        },
+        {
+          "id": "r-run",
+          "text": "Two old questions, gone. And the second time, there's nothing left to do."
+        }
+      ]
+    },
+    {
+      "id": "terminal-person",
+      "section": "terminal",
+      "heading": "Tom leaves",
+      "beats": [
+        {
+          "id": "p-export",
+          "text": "Tom changes his job, and he'd like to know what we have about him. Here it is: his name, his email, and two questions."
+        },
+        {
+          "id": "p-forget",
+          "text": "Then he says: please delete it. One command, and his name and his questions are gone."
+        },
+        {
+          "id": "p-stays",
+          "text": "But what about the audit log? Look, who has seen the coffee paper? Person three, deleted. The fact is still there. But in our database, nobody can see anymore that it was Tom."
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "section": "terminal",
+      "heading": "Where is all of this?",
+      "beats": [
+        {
+          "id": "q-where",
+          "text": "And question four, where? Write a list, and be honest. Our database: on Halden's own server. The language model: there, too, because it's an open one. So no question ever leaves the building."
+        },
+        {
+          "id": "q-hidden",
+          "text": "But there are more places than you think. The logs. The traces. The backups. And every service that we call. If only one of them is in another country, the honest answer is: also there."
+        }
+      ]
+    },
+    {
+      "id": "mistake-logs",
+      "section": "mistakes",
+      "heading": "Mistake 1: the forgotten copy",
+      "beats": [
+        {
+          "id": "m-logs",
+          "text": "The first mistake: you delete the question in the database. But it's also in the logs, because somebody once wrote print question there. So don't write personal data in logs. Then you don't have to look for it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-backup",
+      "section": "mistakes",
+      "heading": "Mistake 2: the backup remembers",
+      "beats": [
+        {
+          "id": "m-backup",
+          "text": "The second one: a backup from last month still knows Tom. You don't have to change old backups. But they need an end date, too. And if you ever restore one, run the deletions again."
+        }
+      ]
+    },
+    {
+      "id": "mistake-paper",
+      "section": "mistakes",
+      "heading": "Mistake 3: only on paper",
+      "beats": [
+        {
+          "id": "m-paper",
+          "text": "And the third one: thirty days is written in the document, but the program that deletes stopped in March. Nobody has noticed. That's worse than having no rule. So let something warn you if it doesn't run."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Maria's boss wants a new report: which person has asked how many questions, every week. It would be one single line of SQL. Would you build it? What do you ask, and what do you suggest?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and write down your answer."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-why",
+          "text": "First, ask why. Maybe the boss only wants to know if the assistant is worth its money. For that, nobody needs names."
+        },
+        {
+          "id": "o-instead",
+          "text": "So suggest this: how many people use it each week, and how many questions altogether. The same benefit, and nobody is watched."
+        },
+        {
+          "id": "o-expert",
+          "text": "And if they still want names, it's not your decision alone. Then the person from the letter has to be asked. And in many companies, the people themselves, too."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "z-one",
+          "text": "Save little, and delete it on time."
+        },
+        {
+          "id": "z-two",
+          "text": "An audit log says who did what, and nobody can change it."
+        },
+        {
+          "id": "z-three",
+          "text": "Know every place where data is, also the logs and the backups."
+        },
+        {
+          "id": "z-next",
+          "text": "Now we may let everybody in. But not all on the same day! Next time: governance and rollout, the last episode of this phase."
+        }
+      ]
+    }
+  ]
+}

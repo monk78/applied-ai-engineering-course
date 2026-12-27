@@ -1,0 +1,289 @@
+{
+  "id": "p10e01",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Requirements and architecture",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "This is phase ten. In these six episodes, there's almost nothing new. You know all the parts. Now we build the whole house, for Halden Biolabs, from an empty folder to version one point zero."
+        },
+        {
+          "id": "i-first",
+          "text": "And we don't begin with code. We begin with a page of text and a few numbers. That's the cheapest moment to find a big mistake."
+        },
+        {
+          "id": "i-today",
+          "text": "Today: what do they need, what do we build, and why like this?"
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three words",
+      "beats": [
+        {
+          "id": "c-requirement",
+          "text": "A requirement is something that has to be true at the end. Not how we do it, but how we notice that it's done."
+        },
+        {
+          "id": "c-architecture",
+          "text": "The architecture is the few big decisions that are expensive to change later. Which parts are there, and who talks to whom?"
+        },
+        {
+          "id": "c-adr",
+          "text": "And one new thing: the architecture decision record. One page for each big decision. What have we decided, why, and what's the price?"
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why write it down?",
+      "beats": [
+        {
+          "id": "w-year",
+          "text": "Imagine: in a year, there's a new colleague. She sees our database, and asks: why don't you use a real vector database? And nobody remembers. So it's changed, and three months later, you know the reason again."
+        },
+        {
+          "id": "w-now",
+          "text": "And it helps you, too, today. If you can't explain a decision on one page, you haven't understood it yet."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The logbook of a ship",
+      "beats": [
+        {
+          "id": "a-log",
+          "text": "A captain writes in the logbook: storm from the west, so we go around the island. It costs us a day."
+        },
+        {
+          "id": "a-later",
+          "text": "Later, everybody can see that it was a good decision, with what he knew at that time. Even if the storm never came."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The whole house",
+      "beats": [
+        {
+          "id": "d-people",
+          "text": "Here's the whole house. People sign in at their company, and come through Nginx to our API."
+        },
+        {
+          "id": "d-db",
+          "text": "The API has one database. The papers are in there, the vectors, the jobs, the permissions, the audit log, and the memory of the agent."
+        },
+        {
+          "id": "d-worker",
+          "text": "A worker reads new papers."
+        },
+        {
+          "id": "d-model",
+          "text": "And the language model runs next to it, on the same server at Halden. Nothing leaves the building."
+        },
+        {
+          "id": "d-parts",
+          "text": "Five boxes. For eighty people, that's enough. Every box more has to be watched by Priya at night."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "What has to be true",
+      "beats": [
+        {
+          "id": "k-ten",
+          "text": "The requirements come from phase eight. Number one has a number in it: ten minutes instead of ninety-eight. So we can check it."
+        },
+        {
+          "id": "k-source",
+          "text": "Every sentence has a source. Nobody sees a paper of another team. And nothing leaves the building. These three decide almost everything about our architecture."
+        },
+        {
+          "id": "k-not",
+          "text": "And this line is just as important: what's not in version one. If it isn't written down, somebody will expect it."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "One decision, one page",
+      "beats": [
+        {
+          "id": "l-situation",
+          "text": "And here's a decision. First the situation: tables, and a search in seven hundred and twenty thousand chunks."
+        },
+        {
+          "id": "l-decision",
+          "text": "Then what we do: one database for everything."
+        },
+        {
+          "id": "l-others",
+          "text": "Why not the other way? A special vector database can be faster. But it doesn't know our permissions. And we've seen in phase nine how important it is that the search and the lock are in the same place."
+        },
+        {
+          "id": "l-price",
+          "text": "Now the most honest part: the price. Every decision has one. If you can't find it, you haven't looked long enough."
+        },
+        {
+          "id": "l-again",
+          "text": "And when do we look again? That's a real number. So a decision isn't for eternity, and you don't have to discuss it every month."
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "section": "terminal",
+      "heading": "Does it fit at all?",
+      "beats": [
+        {
+          "id": "n-input",
+          "text": "Now we calculate, before we build. What do we know? Eighty people, about four research tasks a day, twelve thousand papers."
+        },
+        {
+          "id": "n-model",
+          "text": "And one number that we've measured: on Halden's graphics card, the model works for about forty seconds on one research."
+        },
+        {
+          "id": "n-busy",
+          "text": "People don't come evenly. A third of the work is between nine and ten."
+        }
+      ]
+    },
+    {
+      "id": "terminal-numbers",
+      "section": "terminal",
+      "heading": "A surprise",
+      "beats": [
+        {
+          "id": "t-db",
+          "text": "Let's run it. The database is easy. Three gigabytes, that fits on any laptop. So a special vector database would solve a problem that we don't have."
+        },
+        {
+          "id": "t-model",
+          "text": "But look at the model. In the busy hour, it would have to work for one point two hours. That doesn't fit! At ten o'clock, people would still be waiting for their answers from half past nine."
+        },
+        {
+          "id": "t-good",
+          "text": "We found this in ten minutes, with a pencil, so to speak. And not on Monday at nine, with eighty people."
+        }
+      ]
+    },
+    {
+      "id": "terminal-decisions",
+      "section": "terminal",
+      "heading": "Three pages",
+      "beats": [
+        {
+          "id": "p-list",
+          "text": "And here are our three decisions, on one screen: the price, and when we look again."
+        },
+        {
+          "id": "p-approve",
+          "text": "Number three is interesting. A person approves the plan, because in the pilot, three of ten plans were changed. But if ninety-five of a hundred are approved without a change, we throw this step out."
+        }
+      ]
+    },
+    {
+      "id": "mistake-tech",
+      "section": "mistakes",
+      "heading": "Mistake 1: the solution first",
+      "beats": [
+        {
+          "id": "m-tech",
+          "text": "The first mistake: the meeting begins with, let's use this new database. And then you look for a reason. Begin with the requirements. The boring solution often wins."
+        }
+      ]
+    },
+    {
+      "id": "mistake-big",
+      "section": "mistakes",
+      "heading": "Mistake 2: built for a million",
+      "beats": [
+        {
+          "id": "m-big",
+          "text": "The second one: building for a million users, when there are eighty. Ten small services, three queues, and nobody can start it on their own laptop anymore. Build for today, and know the number when it won't be enough."
+        }
+      ]
+    },
+    {
+      "id": "mistake-dead",
+      "section": "mistakes",
+      "heading": "Mistake 3: changing old pages",
+      "beats": [
+        {
+          "id": "m-dead",
+          "text": "And the third one: a decision changes, and somebody rewrites the old page. Then the history is gone. Better write a new page, and put on the old one: replaced by number seven."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. The model needs one point two hours for one busy hour. Find at least three different ways out. And for each one: what's the price?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and write them down. This is exactly what your job will be like."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "Some ways out",
+      "beats": [
+        {
+          "id": "o-same",
+          "text": "The first one: let the model work on two or three tasks at the same time. Programs like vLLM can do that well. It's cheap, but each single answer gets a bit slower."
+        },
+        {
+          "id": "o-card",
+          "text": "The second one: another graphics card. Fast and simple, but it costs money. The third: a smaller model for the simple steps. But then, we have to check the quality again."
+        },
+        {
+          "id": "o-later",
+          "text": "And the last one, the cheapest: do they all have to be ready at once? If the assistant says, your report will be ready in fifteen minutes, that's often fine. The requirement was ten, so we have to ask Maria."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "z-one",
+          "text": "Requirements say how you notice that it's done."
+        },
+        {
+          "id": "z-two",
+          "text": "One page for each big decision, with its price."
+        },
+        {
+          "id": "z-three",
+          "text": "Calculate first. Ten minutes can save three months."
+        },
+        {
+          "id": "z-next",
+          "text": "Next time, we open an empty folder: the foundation, and the data model with its lock."
+        }
+      ]
+    }
+  ]
+}

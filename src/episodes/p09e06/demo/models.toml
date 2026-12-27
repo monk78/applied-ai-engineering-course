@@ -1,0 +1,17 @@
+[[model]]
+name = "qwen3:4b-instruct"
+used_for = "answers from Halden's papers"
+never_for = ["decisions about people", "medical advice"]
+score = 91
+owner = "Priya"
+approved_by = "Maria"
+review = 2027-06-30
+
+[[model]]
+name = "llama3.2:3b"
+used_for = "titles for conversations"
+never_for = ["answers"]
+score = 74
+owner = "Priya"
+approved_by = "Maria"
+review = 2026-11-30

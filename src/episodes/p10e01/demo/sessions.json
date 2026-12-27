@@ -1,0 +1,3 @@
+{"_sync":[{"cmd":"uv sync -q"}],
+"numbers":[{"cmd":"uv run main.py"}],
+"decisions":[{"cmd":"uv run decisions.py"}]}

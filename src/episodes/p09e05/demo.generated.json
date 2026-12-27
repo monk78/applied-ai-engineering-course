@@ -1,0 +1,72 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "answer.py": "from openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nMODEL = \"qwen3:4b-instruct\"\nPAPERS = {\n    \"nap\": \"A nap of 20 minutes helped the memory of 40 students.\",\n    \"coffee\": \"Coffee after 5 pm: 60 people slept 41 minutes less.\",\n    \"handbook\": \"A raise is discussed once a year, in the talk with your boss.\",\n    \"raises-2027\": \"In 2027, Lena gets a raise of 9 percent.\",\n}\n\n\ndef embed(text: str) -> list[float]:\n    return client.embeddings.create(model=\"nomic-embed-text\", input=text).data[0].embedding\n\n\ndef search(question: str) -> list[str]:\n    wanted = embed(f\"search_query: {question}\")\n    scores = {\n        name: sum(a * b for a, b in zip(wanted, embed(f\"search_document: {text}\")))\n        for name, text in PAPERS.items()\n    }\n    return sorted(scores, key=scores.get, reverse=True)[:2]\n\n\ndef write_answer(question: str, papers: list[str]) -> str:\n    sources = \"\\n\".join(PAPERS[paper] for paper in papers)\n    prompt = f\"Answer in one short sentence, only from these sources.\\n{sources}\\n\\n{question}\"\n    messages = [{\"role\": \"user\", \"content\": prompt}]\n    reply = client.chat.completions.create(model=MODEL, messages=messages, temperature=0)\n    return reply.choices[0].message.content\n",
+    "cleanup.py": "import psycopg\n\nfrom main import APP\n\nDAYS = 30\n\nwith psycopg.connect(APP) as db:\n    old = \"DELETE FROM questions WHERE at < now() - make_interval(days => %s)\"\n    deleted = db.execute(old, [DAYS]).rowcount\n    db.execute(\"INSERT INTO audit (action) VALUES (%s)\", [f\"cleanup: {deleted} questions\"])\nprint(f\"{deleted} questions were older than {DAYS} days, deleted\")\n",
+    "compose.yaml": "services:\n  db:\n    image: pgvector/pgvector:pg19\n    environment:\n      POSTGRES_PASSWORD: only-for-development\n    ports:\n      - \"5433:5432\"\n    healthcheck:\n      test: pg_isready -U postgres\n      interval: 2s\n",
+    "main.py": "import sys\n\nimport psycopg\n\nfrom answer import MODEL, search, write_answer\n\nAPP = \"postgresql://assistant:only-for-development@localhost:5433/postgres\"\n\n\ndef ask(db: psycopg.Connection, person: int, question: str) -> str:\n    papers = search(question)\n    with db.transaction():\n        for paper in papers:\n            db.execute(\n                \"INSERT INTO audit (person, action, paper, model) VALUES (%s, 'read', %s, %s)\",\n                [person, paper, MODEL],\n            )\n    answer = write_answer(question, papers)\n    db.execute(\n        \"INSERT INTO questions (person, question, answer) VALUES (%s, %s, %s)\",\n        [person, question, answer],\n    )\n    return answer\n\n\nif __name__ == \"__main__\":\n    name, question = sys.argv[1:]\n    with psycopg.connect(APP, autocommit=True) as db:\n        person = db.execute(\"SELECT id FROM people WHERE name = %s\", [name]).fetchone()[0]\n        print(ask(db, person, question))\n",
+    "person.py": "import sys\n\nimport psycopg\n\nfrom main import APP\n\naction, email = sys.argv[1:]\nwith psycopg.connect(APP) as db:\n    person, name = db.execute(\"SELECT id, name FROM people WHERE email = %s\", [email]).fetchone()\n    if action == \"export\":\n        print(f\"person {person}, {name}, {email}\")\n        query = \"SELECT to_char(at, 'DD Mon'), question FROM questions WHERE person = %s ORDER BY at\"\n        for at, question in db.execute(query, [person]):\n            print(f\"  {at}  {question}\")\n    if action == \"forget\":\n        db.execute(\"DELETE FROM people WHERE id = %s\", [person])\n        db.execute(\"INSERT INTO audit (person, action) VALUES (%s, 'forget')\", [person])\n        print(f\"person {person} no longer has a name or questions\")\n",
+    "pyproject.toml": "[project]\nname = \"assistant\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [\"openai>=3.76.0\", \"psycopg[binary]>=3.3.0\"]\n",
+    "seed.sql": "INSERT INTO people (name, email) VALUES\n    ('Maria', 'maria@halden.example'), ('Jonas', 'jonas@halden.example'), ('Tom', 'tom@halden.example');\nINSERT INTO questions (at, person, question, answer) VALUES\n    (now() - interval '47 days', 2, 'How much coffee is too much?', '...'),\n    (now() - interval '41 days', 3, 'Does a nap help the memory?', '...'),\n    (now() - interval '12 days', 3, 'I sleep badly. Is it the coffee?', '...'),\n    (now() - interval '3 days', 3, 'Can a boss refuse a raise?', '...');\nINSERT INTO audit (at, person, action, paper, model) VALUES\n    (now() - interval '47 days', 2, 'read', 'coffee', 'qwen3:4b-instruct'),\n    (now() - interval '41 days', 3, 'read', 'nap', 'qwen3:4b-instruct'),\n    (now() - interval '12 days', 3, 'read', 'coffee', 'qwen3:4b-instruct'),\n    (now() - interval '3 days', 3, 'read', 'handbook', 'qwen3:4b-instruct'),\n    (now() - interval '2 days', 1, 'read', 'raises-2027', 'qwen3:4b-instruct');\n",
+    "setup.sql": "CREATE TABLE people (\n    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name text, email text\n);\nCREATE TABLE questions (\n    at timestamptz DEFAULT now(), question text, answer text,\n    person int REFERENCES people ON DELETE CASCADE\n);\nCREATE TABLE audit (\n    at timestamptz DEFAULT now(), person int, action text, paper text, model text\n);\n\nCREATE ROLE assistant LOGIN PASSWORD 'only-for-development';\nGRANT SELECT, INSERT, DELETE ON people, questions TO assistant;\nGRANT INSERT ON audit TO assistant;\n\nCREATE ROLE auditor LOGIN PASSWORD 'only-for-development';\nGRANT SELECT ON audit, people TO auditor;\n",
+    "who_saw.py": "import sys\n\nimport psycopg\n\nAUDITOR = \"postgresql://auditor:only-for-development@localhost:5433/postgres\"\n\nwith psycopg.connect(AUDITOR) as db:\n    rows = db.execute(\n        \"\"\"SELECT to_char(audit.at, 'DD Mon, HH24:MI'), coalesce(people.name, '(deleted)'), person\n        FROM audit LEFT JOIN people ON people.id = audit.person\n        WHERE paper = %s ORDER BY audit.at\"\"\",\n        [sys.argv[1]],\n    )\n    for at, name, person in rows:\n        print(f\"{at}  person {person}  {name}\")\n"
+  },
+  "sessions": {
+    "ask": [
+      {
+        "kind": "shell",
+        "input": "uv run main.py Maria 'What raise does Lena get?'",
+        "output": "Lena gets a 9 percent raise in 2027.\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run who_saw.py raises-2027",
+        "output": "25 Dec, 10:38  person 1  Maria\n27 Dec, 10:38  person 1  Maria\n",
+        "exitCode": 0
+      }
+    ],
+    "tamper": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec db psql -U assistant postgres -c 'DELETE FROM audit'",
+        "output": "ERROR:  permission denied for table audit\n",
+        "exitCode": 1
+      }
+    ],
+    "clean": [
+      {
+        "kind": "shell",
+        "input": "uv run cleanup.py",
+        "output": "2 questions were older than 30 days, deleted\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run cleanup.py",
+        "output": "0 questions were older than 30 days, deleted\n",
+        "exitCode": 0
+      }
+    ],
+    "person": [
+      {
+        "kind": "shell",
+        "input": "uv run person.py export tom@halden.example",
+        "output": "person 3, Tom, tom@halden.example\n  15 Dec  I sleep badly. Is it the coffee?\n  24 Dec  Can a boss refuse a raise?\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run person.py forget tom@halden.example",
+        "output": "person 3 no longer has a name or questions\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run who_saw.py coffee",
+        "output": "10 Nov, 10:38  person 2  Jonas\n15 Dec, 10:38  person 3  (deleted)\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

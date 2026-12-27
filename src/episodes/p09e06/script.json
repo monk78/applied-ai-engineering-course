@@ -1,0 +1,293 @@
+{
+  "id": "p09e06",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Governance and rollout",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Monday, nine o'clock. An email goes to all eighty people: from today, we have an assistant. By Friday, twelve have tried it, one has complained loudly, and nobody talks about it anymore."
+        },
+        {
+          "id": "i-tech",
+          "text": "The technology was good. The start wasn't."
+        },
+        {
+          "id": "i-today",
+          "text": "Today, we do it differently. First we settle who decides what. And then we let the people in, wave by wave."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-governance",
+          "text": "Governance sounds like a lot of paper. But it's a simple question: who may decide what? Model governance is the same for our models. Which one may we use, for what, and who has said yes?"
+        },
+        {
+          "id": "c-rollout",
+          "text": "A staged rollout means: not all at once. First a few people, then more, and each time, we look before we go on."
+        },
+        {
+          "id": "c-change",
+          "text": "And change management is the part with the people. They have worked in another way for years. They need a reason, some help, and somebody who listens."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not simply start?",
+      "beats": [
+        {
+          "id": "w-many",
+          "text": "If something goes wrong in the first week, eight people have seen it, and not eighty. Eight people tell you what's wrong. Eighty people tell each other."
+        },
+        {
+          "id": "w-who",
+          "text": "And if nobody has settled who decides, everybody waits for everybody, exactly on the day when it has to go fast."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A new restaurant",
+      "beats": [
+        {
+          "id": "a-friends",
+          "text": "Before a good restaurant opens, it invites friends for an evening. They know that it's a test. The soup is cold, somebody says so, and it costs nothing."
+        },
+        {
+          "id": "a-street",
+          "text": "Then the neighbors come. And only then does the sign go up on the street."
+        },
+        {
+          "id": "a-chef",
+          "text": "And there's exactly one chef who says: today, we open. Or: not yet."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Three waves, and a gate",
+      "beats": [
+        {
+          "id": "d-friends",
+          "text": "Here's our plan. Wave one is the sleep lab, eight people. They know us from the pilot."
+        },
+        {
+          "id": "d-floor",
+          "text": "Wave two is one floor, twenty-five people who have never seen it."
+        },
+        {
+          "id": "d-all",
+          "text": "And wave three is everybody."
+        },
+        {
+          "id": "d-gate",
+          "text": "Between the waves, there's a gate. We know that idea from the evaluation. But this time, it doesn't only ask about good answers. It also asks: do the people use it at all?"
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "A list of models",
+      "beats": [
+        {
+          "id": "k-entry",
+          "text": "Let's start with the models. Each one that we use gets an entry in a small file. In big companies, it's a big program, but the questions are the same."
+        },
+        {
+          "id": "k-for",
+          "text": "What is it for? And, even more important: what is it never for? Ours never decides about people, and it never gives medical advice."
+        },
+        {
+          "id": "k-score",
+          "text": "How good was it in our evaluation? Who takes care of it, and who has said yes?"
+        },
+        {
+          "id": "k-review",
+          "text": "And this date is easily forgotten. A yes isn't forever. In June, somebody has to look again."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "The file has teeth",
+      "beats": [
+        {
+          "id": "l-find",
+          "text": "A list that nobody reads is worth nothing. So our program reads it itself, when it starts."
+        },
+        {
+          "id": "l-stop",
+          "text": "Is the model on the list? If not, it doesn't start."
+        },
+        {
+          "id": "l-old",
+          "text": "And is the date over? Then it doesn't start either, and it even says who has to be asked."
+        }
+      ]
+    },
+    {
+      "id": "terminal-start",
+      "section": "terminal",
+      "heading": "May it start?",
+      "beats": [
+        {
+          "id": "t-ok",
+          "text": "Our model may start. Approved by Maria."
+        },
+        {
+          "id": "t-new",
+          "text": "Now somebody has read about a shiny new model, and would like to try it, just quickly. Stop. Nobody has approved it."
+        },
+        {
+          "id": "t-old",
+          "text": "And this one was allowed once, but nobody has looked at it again since then. Priya has to."
+        }
+      ]
+    },
+    {
+      "id": "waves",
+      "section": "terminal",
+      "heading": "Wave by wave",
+      "beats": [
+        {
+          "id": "r-plan",
+          "text": "Now the waves. This file says which teams belong to each one. And this line says how far we are."
+        },
+        {
+          "id": "r-access",
+          "text": "So opening the next wave is one changed word, and going back is, too. The sleep lab is welcome, the library, too. The management has to wait a bit. That's hard for them, but honest."
+        }
+      ]
+    },
+    {
+      "id": "terminal-gate",
+      "section": "terminal",
+      "heading": "Week three",
+      "beats": [
+        {
+          "id": "g-numbers",
+          "text": "And here's our gate, after three weeks. The friends use it, and like it. But look at the new floor. Eleven of twenty-five. Wait."
+        },
+        {
+          "id": "g-why",
+          "text": "The answers were good enough. So why? We don't guess, we go there, and ask. One says: I don't know what I should ask it. And two others say: my boss can read my questions, can't he?"
+        },
+        {
+          "id": "g-help",
+          "text": "So we do two things. Twenty minutes with each team, with their own real questions, and not ours. And we show them the page from last time: who can see what, and who can't."
+        },
+        {
+          "id": "g-lena",
+          "text": "And Lena, who sits on this floor, helps the others. A colleague at the next desk is worth more than any handbook."
+        },
+        {
+          "id": "g-again",
+          "text": "One week later: nineteen of twenty-five. Go on. We haven't changed one line of code."
+        }
+      ]
+    },
+    {
+      "id": "mistake-order",
+      "section": "mistakes",
+      "heading": "Mistake 1: an order from above",
+      "beats": [
+        {
+          "id": "m-order",
+          "text": "The first mistake: everybody has to use it, and somebody counts. Then people click, but they don't use it. If it really saves time, you don't need an order."
+        }
+      ]
+    },
+    {
+      "id": "mistake-fear",
+      "section": "mistakes",
+      "heading": "Mistake 2: not talking about fear",
+      "beats": [
+        {
+          "id": "m-fear",
+          "text": "The second one: some people ask themselves if this thing will take their job. If you don't talk about it, they'll talk without you. So let the customer's boss say it clearly: what it's for, and what it's not for."
+        }
+      ]
+    },
+    {
+      "id": "mistake-end",
+      "section": "mistakes",
+      "heading": "Mistake 3: the rollout is the end",
+      "beats": [
+        {
+          "id": "m-end",
+          "text": "And the third one: all eighty have it, and the project is finished. But models change, papers change, and people find new uses that nobody has approved. So look at your list, and at your numbers, every month."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Week six, everybody has it. Somebody has copied a wrong number from an answer into a report, and the report went to a customer. In the canteen, everybody is already talking about it. What do you do in the first hour, and what in the first week?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and write a small plan."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-hour",
+          "text": "In the first hour: look in the audit log. Which question was it, which papers, which model? And one person decides if the assistant stays on. You know who, because you've settled it before."
+        },
+        {
+          "id": "o-tell",
+          "text": "Then tell everybody, on the same day, honestly: this has happened, and please click on the source before you use a number. If you're silent, the canteen writes the story."
+        },
+        {
+          "id": "o-week",
+          "text": "And in the first week: the question becomes a new case for our evaluation. If the answer was at fault, we fix it. And if only the source was missing, we make it easier to see."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "z-one",
+          "text": "Governance: who may decide what? And until when?"
+        },
+        {
+          "id": "z-two",
+          "text": "Roll out in waves, and look before you go on."
+        },
+        {
+          "id": "z-three",
+          "text": "If nobody uses it, don't guess. Go there, and ask."
+        },
+        {
+          "id": "z-next",
+          "text": "And that's the end of phase nine. You know all the parts now. In phase ten, we put them together, from the first line to version one point zero. Next time: requirements and architecture."
+        }
+      ]
+    }
+  ]
+}

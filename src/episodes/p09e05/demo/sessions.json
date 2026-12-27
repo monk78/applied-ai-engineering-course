@@ -1,0 +1,6 @@
+{"_up":[{"cmd":"uv sync -q; docker compose down -v; docker compose up -d --wait; sleep 2; cat setup.sql seed.sql | docker compose exec -T db psql -q -U postgres"}],
+"ask":[{"cmd":"uv run main.py Maria 'What raise does Lena get?'"},{"cmd":"uv run who_saw.py raises-2027"}],
+"tamper":[{"cmd":"docker compose exec db psql -U assistant postgres -c 'DELETE FROM audit'"}],
+"clean":[{"cmd":"uv run cleanup.py"},{"cmd":"uv run cleanup.py"}],
+"person":[{"cmd":"uv run person.py export tom@halden.example"},{"cmd":"uv run person.py forget tom@halden.example"},{"cmd":"uv run who_saw.py coffee"}],
+"_down":[{"cmd":"docker compose down -v"}]}

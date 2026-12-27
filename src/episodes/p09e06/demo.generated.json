@@ -1,0 +1,58 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "access.py": "import sys\nimport tomllib\nfrom pathlib import Path\n\n\ndef may_use(team: str) -> bool:\n    plan = tomllib.loads(Path(\"rollout.toml\").read_text())\n    for wave in plan[\"wave\"]:\n        if team in wave[\"teams\"]:\n            return True\n        if wave[\"name\"] == plan[\"now\"]:\n            return False\n    return False\n\n\nif __name__ == \"__main__\":\n    for team in sys.argv[1:]:\n        print(f\"{team:12} {'welcome' if may_use(team) else 'soon'}\")\n",
+    "gate.py": "import csv\nimport tomllib\nfrom pathlib import Path\n\nGATE = tomllib.loads(Path(\"rollout.toml\").read_text())[\"gate\"]\n\n\ndef problems(week: dict[str, str]) -> list[str]:\n    use = round(100 * int(week[\"active\"]) / int(week[\"people\"]))\n    good = round(100 * int(week[\"good\"]) / int(week[\"votes\"]))\n    found = []\n    if use < GATE[\"use\"]:\n        found.append(f\"only {use} percent use it\")\n    if good < GATE[\"good\"]:\n        found.append(f\"only {good} percent good answers\")\n    if int(week[\"incidents\"]) > GATE[\"incidents\"]:\n        found.append(f\"{week['incidents']} incidents\")\n    return found\n\n\nfor week in csv.DictReader(Path(\"weeks.csv\").open()):\n    reasons = problems(week)\n    decision = \"WAIT: \" + \", \".join(reasons) if reasons else \"go on\"\n    print(f\"week {week['week']}  {week['wave']:9}  {week['active']:>2} of {week['people']:>2}  {decision}\")\n",
+    "main.py": "import os\nimport sys\nimport tomllib\nfrom datetime import date\nfrom pathlib import Path\n\nMODEL = os.environ.get(\"MODEL\", \"qwen3:4b-instruct\")\n\n\ndef check(name: str) -> str:\n    models = tomllib.loads(Path(\"models.toml\").read_text())[\"model\"]\n    entry = next((model for model in models if model[\"name\"] == name), None)\n    if entry is None:\n        sys.exit(f\"STOP: nobody has approved {name}\")\n    if entry[\"review\"] < date.today():\n        sys.exit(f\"STOP: {name} had to be reviewed by {entry['review']}, ask {entry['owner']}\")\n    return f\"{name}: {entry['used_for']}, approved by {entry['approved_by']}\"\n\n\nif __name__ == \"__main__\":\n    print(check(MODEL))\n    print(\"The assistant is starting ...\")\n",
+    "models.toml": "[[model]]\nname = \"qwen3:4b-instruct\"\nused_for = \"answers from Halden's papers\"\nnever_for = [\"decisions about people\", \"medical advice\"]\nscore = 91\nowner = \"Priya\"\napproved_by = \"Maria\"\nreview = 2027-06-30\n\n[[model]]\nname = \"llama3.2:3b\"\nused_for = \"titles for conversations\"\nnever_for = [\"answers\"]\nscore = 74\nowner = \"Priya\"\napproved_by = \"Maria\"\nreview = 2026-11-30\n",
+    "pyproject.toml": "[project]\nname = \"assistant\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = []\n",
+    "rollout.toml": "now = \"one floor\"\n\n[[wave]]\nname = \"friends\"\nteams = [\"sleep-lab\"]\n\n[[wave]]\nname = \"one floor\"\nteams = [\"statistics\", \"library\"]\n\n[[wave]]\nname = \"everybody\"\nteams = [\"management\", \"purchasing\", \"front-desk\"]\n\n[gate]\nuse = 60\ngood = 85\nincidents = 0\n",
+    "weeks.csv": "week,wave,people,active,votes,good,incidents\n1,friends,8,7,41,36,0\n2,friends,8,7,52,47,0\n3,one floor,25,11,38,34,0\n4,one floor,25,19,97,88,0\n"
+  },
+  "sessions": {
+    "start": [
+      {
+        "kind": "shell",
+        "input": "uv run main.py",
+        "output": "qwen3:4b-instruct: answers from Halden's papers, approved by Maria\nThe assistant is starting ...\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "MODEL=qwen4:8b uv run main.py",
+        "output": "STOP: nobody has approved qwen4:8b\n",
+        "exitCode": 1
+      },
+      {
+        "kind": "shell",
+        "input": "MODEL=llama3.2:3b uv run main.py",
+        "output": "STOP: llama3.2:3b had to be reviewed by 2026-11-30, ask Priya\n",
+        "exitCode": 1
+      }
+    ],
+    "access": [
+      {
+        "kind": "shell",
+        "input": "uv run access.py sleep-lab library management",
+        "output": "sleep-lab    welcome\nlibrary      welcome\nmanagement   soon\n",
+        "exitCode": 0
+      }
+    ],
+    "third": [
+      {
+        "kind": "shell",
+        "input": "uv run gate.py",
+        "output": "week 1  friends     7 of  8  go on\nweek 2  friends     7 of  8  go on\nweek 3  one floor  11 of 25  WAIT: only 44 percent use it\n",
+        "exitCode": 0
+      }
+    ],
+    "gate": [
+      {
+        "kind": "shell",
+        "input": "uv run gate.py",
+        "output": "week 1  friends     7 of  8  go on\nweek 2  friends     7 of  8  go on\nweek 3  one floor  11 of 25  WAIT: only 44 percent use it\nweek 4  one floor  19 of 25  go on\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}
