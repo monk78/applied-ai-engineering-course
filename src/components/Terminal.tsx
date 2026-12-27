@@ -31,7 +31,15 @@ const RUN_DELAY = 9;
 const continued = (prompt: string) =>
   /=[#>] $/.test(prompt) ? prompt.replace(/=(?=[#>] $)/, "-") : prompt === ">>> " ? "... " : "> ";
 
-type Row = { key: string; prompt?: string; text: string; caret: boolean; error?: boolean; opacity: number };
+type Row = {
+  key: string;
+  prompt?: string;
+  typed?: boolean;
+  text: string;
+  caret: boolean;
+  error?: boolean;
+  opacity: number;
+};
 
 const wrap = (text: string, columns: number) => {
   const parts: string[] = [];
@@ -71,15 +79,24 @@ export const Terminal = ({
     // A server that is already running writes without being asked.
     if (run.kind !== "log") {
       const lines = run.input.slice(0, typed).split("\n");
-      lines.forEach((text, l) =>
-        rows.push({
-          key: `${i}-in-${l}`,
-          prompt: l === 0 ? promptFor(run) : continued(promptFor(run)),
-          text,
-          caret: l === lines.length - 1 && !done && (typed > 0 && typed < run.input.length ? true : blink),
-          opacity: 1,
-        }),
-      );
+      lines.forEach((text, l) => {
+        const prompt = l === 0 ? promptFor(run) : continued(promptFor(run));
+        const parts = wrap(prompt + text, columns);
+        parts.forEach((part, n) =>
+          rows.push({
+            key: `${i}-in-${l}-${n}`,
+            prompt: n === 0 ? prompt : undefined,
+            text: n === 0 ? part.slice(prompt.length) : part,
+            typed: true,
+            caret:
+              l === lines.length - 1 &&
+              n === parts.length - 1 &&
+              !done &&
+              (typed > 0 && typed < run.input.length ? true : blink),
+            opacity: 1,
+          }),
+        );
+      });
     }
     if (!done || !run.output) return;
     const printed = run.output.replace(/\n$/, "").split("\n");
@@ -115,7 +132,7 @@ export const Terminal = ({
         {rows.map((row) => (
           <div key={row.key} style={{ height: lineHeight, opacity: row.opacity, display: "flex" }}>
             {row.prompt ? <span style={{ color: color.violet }}>{row.prompt}</span> : null}
-            <span style={{ color: row.error ? color.red : row.prompt ? color.text : color.textSoft }}>
+            <span style={{ color: row.error ? color.red : row.typed ? color.text : color.textSoft }}>
               {row.text}
             </span>
             {row.caret ? (

@@ -1,0 +1,20 @@
+Which error bars does seaborn show by default?
+Which file formats does ArviZ use?
+Can Pingouin compute effect sizes?
+Which error bars does seaborn show by default
+What is HDBSCAN good at?
+Which frameworks does Foolbox support?
+which file formats does ArviZ use?
+What is UMAP used for?
+Which error bars does seaborn show by default?
+Does Pingouin support Bayes factors?
+What is an adversarial example?
+What is HDBSCAN good at?
+Which parameter of HDBSCAN matters most?
+which error bars does seaborn show by default?
+What does UMAP preserve?
+Which file formats does ArviZ use?
+What is HDBSCAN good at?
+Which plots does ArviZ offer?
+Can Pingouin compute effect sizes?
+What is seaborn built on?

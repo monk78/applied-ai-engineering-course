@@ -1,0 +1,7 @@
+{
+ "_setup": [{"cmd":"uv sync -q"}],
+ "stranger": [{"start":{"cmd":"uv run stranger.py","ready":"waiting on port 9000"}}],
+ "read": [{"cmd":"uv run read.py"}],
+ "question": [{"cmd":"uv run question.py"},{"cmd":"cat answer.html"}],
+ "attacks": [{"cmd":"uv run attacks.py"}]
+}

@@ -1,0 +1,10 @@
+[
+  {"question": "Which error bars does seaborn show by default?", "expect": ["95%", "[1]"]},
+  {"question": "Where does ArviZ store its data?", "expect": ["netcdf", "["]},
+  {"question": "Why was Foolbox rewritten?", "expect": ["eagerpy", "["]},
+  {"question": "Can Pingouin compute effect sizes?", "expect": ["yes", "["]},
+  {"question": "Can HDBSCAN find clusters of different densities?", "expect": ["yes", "["]},
+  {"question": "What is seaborn built on?", "expect": ["matplotlib", "["]},
+  {"question": "Who won the football match yesterday?", "expect": ["can't find"]},
+  {"question": "Which paper is about cooking?", "expect": ["can't find"]}
+]

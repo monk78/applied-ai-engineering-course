@@ -1,0 +1,14 @@
+[project]
+name = "research-assistant"
+version = "0.1.0"
+description = "Finds, stores and summarises research papers"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.168.0",
+    "openai>=3.76.0",
+    "pgvector>=0.5.0",
+    "psycopg[binary]>=3.3.0",
+    "pydantic-settings>=2.0.0",
+    "pypdf>=7.4.0",
+    "sqlalchemy>=2.1.0",
+]

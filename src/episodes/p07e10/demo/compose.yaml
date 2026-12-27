@@ -1,0 +1,11 @@
+services:
+  db:
+    image: pgvector/pgvector:pg19
+    environment:
+      POSTGRES_USER: assistant
+      POSTGRES_PASSWORD: only-for-development
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: pg_isready -U assistant
+      interval: 2s

@@ -1,7 +1,7 @@
 {
   "_setup": [
     {
-      "cmd": "docker compose down -v; docker compose build -q; docker compose up -d --wait; for p in papers/*.pdf; do curl -F file=@$p localhost:8000/papers; done; sleep 60; for m in qwen3:4b-instruct nomic-embed-text; do curl localhost:11434/api/generate --json '{\"model\":\"'$m'\",\"keep_alive\":0}'; done; sleep 2"
+      "cmd": "uv sync -q; docker compose down -v; docker compose build -q; docker compose up -d --wait; for p in papers/*.pdf; do curl -F file=@$p localhost:8000/papers; done; sleep 60; for m in qwen3:4b-instruct nomic-embed-text; do curl localhost:11434/api/generate --json '{\"model\":\"'$m'\",\"keep_alive\":0}'; done; sleep 2"
     }
   ],
   "ask": [
@@ -11,7 +11,7 @@
   ],
   "log": [
     {
-      "cmd": "docker compose logs api --no-log-prefix | grep answered | tail -1 | jq"
+      "cmd": "docker compose logs api --no-log-prefix | grep answered | head -1 | jq"
     },
     {
       "cmd": "docker compose logs api --no-log-prefix | grep answered | jq -c '[.first_word, .seconds, .papers[0], .trace_id[:8]]'"
@@ -24,7 +24,12 @@
   ],
   "_shot": [
     {
-      "cmd": "sleep 6; node ~/practice/jaeger-shot.mjs $COURSE/public/images/p07e07/trace.png $(docker compose logs api --no-log-prefix | grep answered | tail -1 | jq -r .trace_id); docker compose down -v"
+      "cmd": "sleep 6; node ~/practice/jaeger-shot.mjs $COURSE/public/images/p07e07/trace.png $(docker compose logs api --no-log-prefix | grep answered | head -1 | jq -r .trace_id)"
+    }
+  ],
+  "_solution": [
+    {
+      "cmd": "mv search_solution.py assistant/search.py; docker compose up -d --build --wait api; for m in qwen3:4b-instruct nomic-embed-text; do curl localhost:11434/api/generate --json '{\"model\":\"'$m'\",\"keep_alive\":0}'; done; sleep 2; uv run ask.py 'Which error bars does seaborn show by default?'; sleep 6; node ~/practice/jaeger-shot.mjs $COURSE/public/images/p07e07/solution.png $(docker compose logs api --no-log-prefix | grep answered | tail -1 | jq -r .trace_id); docker compose down -v"
     }
   ]
 }

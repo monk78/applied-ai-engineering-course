@@ -1,0 +1,42 @@
+{
+  "_setup": [
+    {
+      "cmd": "cp .env.example .env; uv sync -q; docker compose down -v; docker compose up -d --wait; uv run load_papers.py; for m in qwen3:4b-instruct; do curl localhost:11434/api/generate --json '{\"model\":\"'$m'\",\"keep_alive\":0}'; sleep 2; curl localhost:11434/api/generate --json '{\"model\":\"'$m'\",\"prompt\":\"hi\",\"stream\":false,\"keep_alive\":\"30m\",\"options\":{\"num_predict\":1}}'; done; sleep 1"
+    }
+  ],
+  "before": [
+    {
+      "cmd": "uv run measure.py"
+    }
+  ],
+  "_cold1": [
+    {
+      "cmd": "for m in qwen3:4b-instruct; do curl localhost:11434/api/generate --json '{\"model\":\"'$m'\",\"keep_alive\":0}'; sleep 2; curl localhost:11434/api/generate --json '{\"model\":\"'$m'\",\"prompt\":\"hi\",\"stream\":false,\"keep_alive\":\"30m\",\"options\":{\"num_predict\":1}}'; done; sleep 1"
+    }
+  ],
+  "prefix": [
+    {
+      "cmd": "uv run prefix.py"
+    }
+  ],
+  "_cold2": [
+    {
+      "cmd": "for m in qwen3:4b-instruct; do curl localhost:11434/api/generate --json '{\"model\":\"'$m'\",\"keep_alive\":0}'; sleep 2; curl localhost:11434/api/generate --json '{\"model\":\"'$m'\",\"prompt\":\"hi\",\"stream\":false,\"keep_alive\":\"30m\",\"options\":{\"num_predict\":1}}'; done; sleep 1"
+    }
+  ],
+  "after": [
+    {
+      "cmd": "ANSWER_CACHE=true SOURCES=2 uv run measure.py"
+    }
+  ],
+  "batch": [
+    {
+      "cmd": "uv run batch.py"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}

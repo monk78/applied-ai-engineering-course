@@ -1,0 +1,325 @@
+{
+  "id": "p07e08",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Cost and latency",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Our assistant gives good answers. But some users wait very long for the first word. And with every question, we pay for tokens."
+        },
+        {
+          "id": "i-budget",
+          "text": "How much is too much? Nobody has decided that yet. So today, every question gets a budget: a limit for the time, and a limit for the money."
+        },
+        {
+          "id": "i-plan",
+          "text": "First we measure. Then we try four ways to save. And then we measure again."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Percentiles",
+      "beats": [
+        {
+          "id": "c-latency",
+          "text": "Latency is the time that somebody waits. But there are many questions, and every one takes a different time. Which number is the right one?"
+        },
+        {
+          "id": "c-sort",
+          "text": "Take twenty waiting times, and sort them. The one in the middle is called p fifty. Half of your users wait less, and half of them wait longer."
+        },
+        {
+          "id": "c-p95",
+          "text": "And p ninety-five is near the end. Ninety-five percent wait less than this. Only the unlucky ones wait longer. That's a percentile."
+        },
+        {
+          "id": "c-why",
+          "text": "The average mixes both groups. But a user doesn't feel the average. If you ask twenty questions a day, you meet p ninety-five every day."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Where do time and money go?",
+      "beats": [
+        {
+          "id": "w-in",
+          "text": "A model works in two steps. First it reads your whole prompt. That's the wait for the first word."
+        },
+        {
+          "id": "w-out",
+          "text": "Then it writes, one token after the other. In many price lists, a written token costs about five times as much as one it reads."
+        },
+        {
+          "id": "w-lever",
+          "text": "So we have three things to change: read less, write less, or don't ask the model at all."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The kitchen",
+      "beats": [
+        {
+          "id": "a-ready",
+          "text": "Think of a kitchen. The most popular soup is already in a pot, so you get it at once. That's a cache for answers."
+        },
+        {
+          "id": "a-prep",
+          "text": "The onions for all dishes are cut in the morning. Only the last step is different for every guest. That's prompt caching."
+        },
+        {
+          "id": "a-batch",
+          "text": "And the baker doesn't bake one roll at a time. A whole tray goes into the oven. That's batching."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The way of a question",
+      "beats": [
+        {
+          "id": "d-cache",
+          "text": "A question comes in. First, we look into our own cache. Has somebody already asked this? Then we simply take the saved answer."
+        },
+        {
+          "id": "d-search",
+          "text": "If not, we search. And we take fewer sources than before."
+        },
+        {
+          "id": "d-model",
+          "text": "Then the model reads. If the beginning of the prompt is the same as last time, it can skip this part. Many model servers do that by themselves, but only for the beginning."
+        },
+        {
+          "id": "d-save",
+          "text": "And when the answer is finished, we save it for the next one."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Counting tokens",
+      "beats": [
+        {
+          "id": "k-usage",
+          "text": "You can't improve what you don't count. So we ask the server for the usage. After the last piece of the answer, it sends us two numbers: the tokens it has read, and the tokens it has written."
+        },
+        {
+          "id": "k-price",
+          "text": "We multiply them with the prices. Our own model costs no money per token, so these are example prices: one dollar for a million tokens in, and five for a million out."
+        }
+      ]
+    },
+    {
+      "id": "lines-cache",
+      "section": "line-by-line",
+      "heading": "The answer cache",
+      "beats": [
+        {
+          "id": "l-key",
+          "text": "Now the cache. Every saved answer needs a key. If two questions have the same key, they get the same answer."
+        },
+        {
+          "id": "l-normal",
+          "text": "So we make them equal first: small letters, no question mark, and only single spaces."
+        },
+        {
+          "id": "l-parts",
+          "text": "But the question isn't enough. When we change the model or the rules, the old answers are wrong. So the version is a part of the key. A new version, and all old answers are simply never found again."
+        },
+        {
+          "id": "l-get",
+          "text": "Before we search, we look into the table. If there's an answer, we return it, and we're done."
+        },
+        {
+          "id": "l-save",
+          "text": "And at the end, we save the new one. We use {PostgreSQL|post-gress Q L} for that, because we already have it."
+        }
+      ]
+    },
+    {
+      "id": "lines-measure",
+      "section": "line-by-line",
+      "heading": "The measurement",
+      "beats": [
+        {
+          "id": "m-questions",
+          "text": "And here's our measurement. It asks twenty questions, and like in real life, some of them are asked more than once."
+        },
+        {
+          "id": "m-first",
+          "text": "We write down the time until the first piece, and the price."
+        },
+        {
+          "id": "m-percent",
+          "text": "And a percentile is only two lines: sort the values, and take the right place."
+        }
+      ]
+    },
+    {
+      "id": "terminal-before",
+      "section": "terminal",
+      "heading": "Before",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "Let's measure. This computer has no graphics card, so all numbers are high. On a real server, they'd be smaller, but the method is the same."
+        },
+        {
+          "id": "t-list",
+          "text": "Look at the sorted list. Some answers come fast, and a few take very long."
+        },
+        {
+          "id": "t-p95",
+          "text": "That's why p fifty and p ninety-five are so far apart."
+        }
+      ]
+    },
+    {
+      "id": "terminal-prefix",
+      "section": "terminal",
+      "heading": "The order matters",
+      "beats": [
+        {
+          "id": "x-idea",
+          "text": "Now the prompt. We ask three questions about the same long paper. First with the question at the beginning, and then with the paper at the beginning. The words are the same, only the order is different."
+        },
+        {
+          "id": "x-first",
+          "text": "With the question first, the model has to read everything again, every time."
+        },
+        {
+          "id": "x-paper",
+          "text": "With the paper first, only the first question is slow. After that, the model still knows the paper, and only reads the few new words."
+        }
+      ]
+    },
+    {
+      "id": "terminal-after",
+      "section": "terminal",
+      "heading": "After",
+      "beats": [
+        {
+          "id": "f-run",
+          "text": "And now everything together: the answer cache, and two sources instead of four."
+        },
+        {
+          "id": "f-result",
+          "text": "The first word comes much earlier, and we pay less than half. But look closely. The cache helps with questions that came before. Only shorter prompts help everybody."
+        },
+        {
+          "id": "f-batch",
+          "text": "And the batch? When we read in new papers, we need a vector for every chunk. One by one, that's many calls. In one batch, it's only one, and it's faster."
+        }
+      ]
+    },
+    {
+      "id": "mistake-quality",
+      "section": "mistakes",
+      "heading": "Mistake 1: cheap, but wrong",
+      "beats": [
+        {
+          "id": "q-less",
+          "text": "The first mistake: you save, and don't check the answers. With two sources instead of four, the right one could be missing."
+        },
+        {
+          "id": "q-eval",
+          "text": "So after every change like this, run your evaluation from phase five again."
+        }
+      ]
+    },
+    {
+      "id": "mistake-front",
+      "section": "mistakes",
+      "heading": "Mistake 2: the time at the top",
+      "beats": [
+        {
+          "id": "n-time",
+          "text": "The second one: the current time in the first line of your prompt. Now every prompt starts differently, and nothing can be reused."
+        },
+        {
+          "id": "n-order",
+          "text": "What stays the same comes first. What changes comes last."
+        }
+      ]
+    },
+    {
+      "id": "mistake-guess",
+      "section": "mistakes",
+      "heading": "Mistake 3: improving without measuring",
+      "beats": [
+        {
+          "id": "g-guess",
+          "text": "And the third one: you improve what you suspect. Our search in the database takes milliseconds. Even if it were twice as fast, nobody would notice."
+        },
+        {
+          "id": "g-trace",
+          "text": "Look at your trace first, and start with the longest bar."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Soon, every user will have private papers. Anna asks: what's our result? A minute later, Ben asks the same question. What happens with our cache, and what do you change?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and think about it.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-leak",
+          "text": "Ben gets Anna's answer, from Anna's private papers. That's not only wrong, it's a data leak."
+        },
+        {
+          "id": "o-user",
+          "text": "So the user belongs into the key, too. Everything that can change the answer has to be a part of the key."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "Look at p fifty and p ninety-five, not at the average."
+        },
+        {
+          "id": "s-two",
+          "text": "Don't ask twice, read less, and put what stays the same at the beginning."
+        },
+        {
+          "id": "s-three",
+          "text": "Many small things go into one batch."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, somebody attacks our assistant, with a paper."
+        }
+      ]
+    }
+  ]
+}

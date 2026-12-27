@@ -7,118 +7,300 @@
       "heading": "Observability",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-hook",
+          "text": "A user writes to you: this morning, your assistant was so slow. That's all you know."
+        },
+        {
+          "id": "i-blind",
+          "text": "Which question was it? What was slow: the search, the database, or the model? And is it always like that? Today, we can't answer any of that."
+        },
+        {
+          "id": "i-today",
+          "text": "So in this episode, we make our application visible. Then we'll follow one slow question, from the request to its cause."
         }
       ]
     },
     {
-      "id": "concept",
+      "id": "idea",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three kinds of signals",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-obs",
+          "text": "Observability means that you can find out from the outside what happens inside your application. For that, it sends signals. There are three kinds."
+        },
+        {
+          "id": "c-log",
+          "text": "A log is a diary. One entry for every event: this question was answered, and it took so long."
+        },
+        {
+          "id": "c-metric",
+          "text": "A metric is a number that you watch over time. How many questions, how long did they wait. It doesn't know any single question, but it shows you that something is wrong."
+        },
+        {
+          "id": "c-trace",
+          "text": "A trace is the way of one single request through your application. Every step on this way is called a span, and it has a start and an end."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why not just print?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-print",
+          "text": "We could simply print a line. But you'd read thousands of lines, from many users at the same time, all mixed."
+        },
+        {
+          "id": "w-struct",
+          "text": "So we write structured logs. Every entry is JSON, with a name for every value. Then a program can search and count for us."
+        },
+        {
+          "id": "w-id",
+          "text": "And every entry carries the number of its trace. With this trace ID, you get from the diary to the exact way of this one question."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The parcel",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-metric",
+          "text": "Think of a parcel service. The board in the office says: today, one parcel out of ten is late. That's a metric."
+        },
+        {
+          "id": "a-log",
+          "text": "The driver writes down: parcel seven, delivered at four o'clock. That's a log."
+        },
+        {
+          "id": "a-trace",
+          "text": "And the tracking shows you every station of parcel seven, and how long it was lying there. That's a trace. And the parcel number connects all three."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Where the signals go",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "d-app",
+          "text": "This is our application. A question comes in, we search, and the model writes."
+        },
+        {
+          "id": "d-otel",
+          "text": "OpenTelemetry is an open standard for these signals. It's a library in our application, and it measures the steps."
+        },
+        {
+          "id": "d-jaeger",
+          "text": "It sends the traces to Jaeger, a free program that stores them and shows them in the browser."
+        },
+        {
+          "id": "d-rest",
+          "text": "The logs simply go to the output, and Docker keeps them. And the metrics get their own page. A program like Prometheus reads it every few seconds, and can wake you up when a number gets bad."
+        },
+        {
+          "id": "d-swap",
+          "text": "Because the standard is open, you can replace Jaeger later. Your code stays as it is."
         }
       ]
     },
     {
       "id": "code",
       "section": "code",
-      "heading": "TODO",
+      "heading": "The setup",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-provider",
+          "text": "Here's the setup. The provider collects the spans, and sends them in small batches to Jaeger. The address is in an environment variable."
+        },
+        {
+          "id": "k-auto",
+          "text": "And now the good part. These two lines measure every request, and every query to the database. We don't have to change our functions for that."
+        },
+        {
+          "id": "k-health",
+          "text": "The health check comes every few seconds. Nobody wants to read that, so we leave it out."
+        },
+        {
+          "id": "k-structlog",
+          "text": "And structlog writes our diary. It adds the trace ID and the time, and turns everything into JSON."
+        },
+        {
+          "id": "k-id",
+          "text": "Where does the ID come from? OpenTelemetry always knows which span is running right now. We only ask for it."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-answer",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Our own steps",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-search",
+          "text": "The library can't know what a search is. So in our answer function, we make a span ourselves. Everything inside belongs to it."
+        },
+        {
+          "id": "l-write",
+          "text": "The second span is for the writing. And when the first word arrives, we make a mark in it. For the user, that's the most important moment."
+        },
+        {
+          "id": "l-hist",
+          "text": "This first word goes into a histogram, too. That's a metric that counts how often a value was below one second, below two, below five, and so on."
+        },
+        {
+          "id": "l-log",
+          "text": "And at the end, there's one entry in the diary, with everything we want to know later. But we don't write down the question itself. It could be private."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "terminal-log",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "The diary",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-ask",
+          "text": "Everything is running in Docker. We ask three questions.",
+          "holdSec": 3.0
+        },
+        {
+          "id": "t-jq",
+          "text": "Let's read the diary. Grep finds our entries, and {jq|jay queue} is a small tool that shows JSON nicely. Here's the first question."
+        },
+        {
+          "id": "t-slow",
+          "text": "And here are all three. The first number is the wait for the first word. The first question was the slowest one."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-trace",
+      "section": "terminal",
+      "heading": "The way of one question",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "t-metric",
+          "text": "The metrics say the same, but without names. Three questions, and how many of them were below each limit."
+        },
+        {
+          "id": "t-jaeger",
+          "text": "Now we take the trace ID of the first question, and open it in Jaeger. Every bar is one span. Time runs from left to right."
+        },
+        {
+          "id": "t-write",
+          "text": "The writing takes most of the time. And there's the mark for the first word. Until then, the model was only reading our sources."
+        },
+        {
+          "id": "t-db",
+          "text": "But look at the search. It takes almost eight hundred milliseconds, but its four steps in the database take less than a hundred. So something else is in there, and nobody has measured it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-secret",
+      "section": "mistakes",
+      "heading": "Mistake 1: private data",
+      "beats": [
+        {
+          "id": "m-all",
+          "text": "The first mistake: you log everything. Questions, answers, passwords. A log is read by many people, and often it's kept for months."
+        },
+        {
+          "id": "m-some",
+          "text": "Decide which values you need. An ID, a duration and a number of tokens are almost always enough."
+        }
+      ]
+    },
+    {
+      "id": "mistake-alarm",
+      "section": "mistakes",
+      "heading": "Mistake 2: too many alarms",
+      "beats": [
+        {
+          "id": "m-many",
+          "text": "The second one: an alarm for everything. After a week, nobody looks anymore."
+        },
+        {
+          "id": "m-few",
+          "text": "Take what a user would feel: too slow, or an error. And every alarm needs somebody who can do something about it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-average",
+      "section": "mistakes",
+      "heading": "Mistake 3: the average",
+      "beats": [
+        {
+          "id": "m-avg",
+          "text": "And the third one: you only look at the average. Nine quick answers hide one that takes a minute."
+        },
+        {
+          "id": "m-hist",
+          "text": "A histogram shows you this one, too. In the next episode, we'll look at that more closely."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. What takes most of the time in our search? Look at the function that searches by meaning, and make a span where you suspect the time."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-span",
+          "text": "Before we can search, the question has to become a vector. That's a second model, and it gets its own span: embed question."
+        },
+        {
+          "id": "o-see",
+          "text": "And there it is: more than six hundred milliseconds."
+        },
+        {
+          "id": "o-cause",
+          "text": "And why was the very first question the slowest one? Both models hadn't been used for a while, and {Ollama|oh-llama} had removed them from memory. So they had to be loaded first. That's called a cold start. {Ollama|oh-llama} has a setting for it: {keep_alive|keep alive}."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "s-three",
+          "text": "A metric says that something is wrong, a log says which question, and a trace says where."
+        },
+        {
+          "id": "s-id",
+          "text": "The trace ID connects them."
+        },
+        {
+          "id": "s-gap",
+          "text": "And when time is missing in a trace, make one more span."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, we make our assistant faster and cheaper, and we give every question a budget."
         }
       ]
     }

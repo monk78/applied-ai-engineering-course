@@ -15,17 +15,24 @@ const PADDING = 48;
 const GUTTER = 96;
 /** Below this, nobody can read it on a phone. Show the file in parts instead. */
 const SMALLEST = 19;
+/** A command is only made smaller to fit on one line down to this size. Then it continues on the next line. */
+const COMMAND = 24;
 
 const codeHeight = (lines: number, size: number) => TITLE + PADDING + lines * Math.round(size * 1.62);
 const codeWidth = (chars: number, size: number) => GUTTER + 30 + chars * MONO * size;
 const columnsIn = (width: number, size: number) => Math.floor((width - 62) / (MONO * size));
+
+/** Room for the prompt in front of a command. */
+const PROMPT = 14;
 
 const rowsOf = (steps: TerminalStep[], columns: number) =>
   steps.reduce((rows, { run }) => {
     const printed = run.output ? run.output.replace(/\n$/, "").split("\n") : [];
     return (
       rows +
-      (run.kind === "log" ? 0 : run.input.split("\n").length) +
+      (run.kind === "log"
+        ? 0
+        : run.input.split("\n").reduce((sum, line) => sum + Math.ceil((line.length + PROMPT) / columns), 0)) +
       printed.reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / columns)), 0)
     );
   }, 0);
@@ -33,7 +40,6 @@ const rowsOf = (steps: TerminalStep[], columns: number) =>
 type Fit = { side: boolean; code: number; terminal: number; codeBox: number; score: number };
 
 /** Longest line the terminal will show, prompt included, and how many lines a width would break. */
-const PROMPT = 14;
 const inputs = (steps: TerminalStep[]) =>
   Math.max(0, ...steps.flatMap(({ run }) => run.input.split("\n").map((line) => line.length + PROMPT + 1)));
 const outputs = (steps: TerminalStep[]) => steps.flatMap(({ run }) => run.output.split("\n"));
@@ -254,7 +260,11 @@ export const Terminals = ({
   const needed = (i: number, at: number) =>
     TITLE + PADDING + rowsOf(steps[i]!, columnsIn(W, at)) * Math.round(at * 1.6);
   const total = (at: number) => panes.reduce((sum, _, i) => sum + needed(i, at), gaps);
-  while (size > SMALLEST && (total(size) > height || inputs(steps.flat()) > columnsIn(W, size))) size--;
+  while (
+    size > SMALLEST &&
+    (total(size) > height || (size > COMMAND && inputs(steps.flat()) > columnsIn(W, size)))
+  )
+    size--;
   if (total(size) > height) throw new Error("The output of these terminals does not fit.");
   const spare = Math.min(40, (height - total(size)) / panes.length);
   return (
