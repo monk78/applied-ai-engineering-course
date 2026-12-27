@@ -1,14 +1,46 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "copy_answer.py": "import sys\n\nfrom formats import FORMATS\n\nanswer = \"A nap of 20 minutes helped the memory.\"\nprint(FORMATS[sys.argv[1]](answer, [(\"nap-study\", 4), (\"naps-at-work\", 11)]))\n",
+    "decide.py": "import csv\nfrom collections import defaultdict\nfrom pathlib import Path\n\nproblems: dict[str, list[dict[str, str]]] = defaultdict(list)\nfor note in csv.DictReader(Path(\"notes.csv\").open()):\n    problems[note[\"problem\"]].append(note)\n\n\ndef place(customers: int, hours: int) -> str:\n    if hours < 2:\n        return \"say no\"\n    if customers == 1:\n        return \"keep it outside\"\n    return \"build it in\" if hours >= 20 else \"make it a setting\"\n\n\ndef total(notes: list[dict[str, str]]) -> int:\n    return sum(int(note[\"hours\"]) for note in notes)\n\n\nfor problem, notes in sorted(problems.items(), key=lambda item: -total(item[1])):\n    customers = len({note[\"customer\"] for note in notes})\n    hours = total(notes)\n    print(f\"{place(customers, hours):18} {problem:33} {customers} of 3 customers, {hours:2} hours a month\")\n",
+    "formats.py": "from collections.abc import Callable\n\nSource = tuple[str, int]  # the paper and the page\n\n\ndef brackets(text: str, sources: list[Source]) -> str:\n    return text + \" \" + \", \".join(f\"[{paper}, page {page}]\" for paper, page in sources)\n\n\ndef footnotes(text: str, sources: list[Source]) -> str:\n    marks = \"\".join(f\"[^{number}]\" for number, _ in enumerate(sources, start=1))\n    notes = [f\"[^{number}]: {paper}, page {page}\" for number, (paper, page) in enumerate(sources, start=1)]\n    return \"\\n\".join([text + marks, \"\", *notes])\n\n\ndef form(text: str, sources: list[Source]) -> str:\n    return \"\\n\".join([f\"FINDING: {text}\", *(f\"SOURCE:  {paper}, p. {page}\" for paper, page in sources)])\n\n\nFORMATS: dict[str, Callable[[str, list[Source]], str]] = {\n    \"brackets\": brackets,\n    \"footnotes\": footnotes,\n    \"form\": form,\n}\n",
+    "notes.csv": "customer,wish,problem,hours\nHalden,\"folders for each year\",files are sorted differently,3\nHalden,\"red numbers for old studies\",old studies look like new ones,2\nHalden,\"our logo on every page\",looks like a strange tool,0\nHalden,\"copy as Word\",answers have to go into a report,14\nclinic,\"a button for our report form\",answers have to go into a report,20\nclinic,\"file names with numbers\",files are sorted differently,4\nclinic,\"read out loud in the lab\",no free hands,6\nlaw firm,\"footnotes instead of brackets\",answers have to go into a report,17\nlaw firm,\"show the year in big letters\",old studies look like new ones,5\n",
+    "pyproject.toml": "[project]\nname = \"product\"\nversion = \"2.0.0\"\nrequires-python = \">=3.14\"\ndependencies = []\n"
   },
   "sessions": {
-    "run": [
+    "notes": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
-        "output": "",
+        "input": "cut -d , -f 1,2 notes.csv",
+        "output": "customer,wish\nHalden,\"folders for each year\"\nHalden,\"red numbers for old studies\"\nHalden,\"our logo on every page\"\nHalden,\"copy as Word\"\nclinic,\"a button for our report form\"\nclinic,\"file names with numbers\"\nclinic,\"read out loud in the lab\"\nlaw firm,\"footnotes instead of brackets\"\nlaw firm,\"show the year in big letters\"\n",
+        "exitCode": 0
+      }
+    ],
+    "decide": [
+      {
+        "kind": "shell",
+        "input": "uv run decide.py",
+        "output": "build it in        answers have to go into a report  3 of 3 customers, 51 hours a month\nmake it a setting  files are sorted differently      2 of 3 customers,  7 hours a month\nmake it a setting  old studies look like new ones    2 of 3 customers,  7 hours a month\nkeep it outside    no free hands                     1 of 3 customers,  6 hours a month\nsay no             looks like a strange tool         1 of 3 customers,  0 hours a month\n",
+        "exitCode": 0
+      }
+    ],
+    "copy": [
+      {
+        "kind": "shell",
+        "input": "uv run copy_answer.py brackets",
+        "output": "A nap of 20 minutes helped the memory. [nap-study, page 4], [naps-at-work, page 11]\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run copy_answer.py footnotes",
+        "output": "A nap of 20 minutes helped the memory.[^1][^2]\n\n[^1]: nap-study, page 4\n[^2]: naps-at-work, page 11\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run copy_answer.py form",
+        "output": "FINDING: A nap of 20 minutes helped the memory.\nSOURCE:  nap-study, p. 4\nSOURCE:  naps-at-work, p. 11\n",
         "exitCode": 0
       }
     ]

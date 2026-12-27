@@ -281,6 +281,7 @@ const capture = (id: string) => {
     ),
     NO_COLOR: "1",
     PYTHONDONTWRITEBYTECODE: "1",
+    PYTHONUNBUFFERED: "1",
     // Tools such as uv would otherwise write the name of whoever records the demo into its files.
     GIT_CONFIG_GLOBAL: "/dev/null",
     CURL_HOME: scratch,

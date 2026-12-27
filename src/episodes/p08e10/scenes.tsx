@@ -164,8 +164,8 @@ export const Architecture = () => {
         },
         {
           id: "n",
-          x: 1240,
-          y: 210,
+          x: 0,
+          y: 420,
           w: 440,
           h: 130,
           tone: "red",
@@ -189,7 +189,7 @@ export const Architecture = () => {
         { from: "w", to: "c", at: at("d-core", "core,"), tone: "green" },
         { from: "w", to: "s", at: at("d-setting", "setting,"), tone: "blue" },
         { from: "w", to: "o", at: at("d-outside", "Outside,"), tone: "violet" },
-        { from: "s", to: "n", at: at("d-no", "no."), tone: "red" },
+        { from: "w", to: "n", at: at("d-no", "no."), tone: "red", exit: "bottom", enter: "top" },
       ]}
     />
   );
@@ -246,11 +246,11 @@ export const Build = () => {
       <Layer at={at("b-table") - 20} until={at("b-run") - 8}>
         <Demo
           filename="formats.py"
-          from={10}
+          from={16}
           to={24}
           focus={[
             { lines: [20, 21, 22, 23, 24], at: at("b-table", "table"), tone: "green" },
-            { lines: [10, 11, 12, 13, 14, 15, 16, 17], at: at("b-table", "function:"), tone: "blue" },
+            { lines: [16, 17], at: at("b-table", "function:"), tone: "blue" },
           ]}
         />
       </Layer>

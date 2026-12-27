@@ -1,0 +1,282 @@
+{
+  "id": "p09e03",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Connecting enterprise systems",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Until now, somebody uploaded the papers to our assistant. At Halden Biolabs, there are twelve thousand of them. And they're in another system, where they change every day."
+        },
+        {
+          "id": "i-wrong",
+          "text": "If we copy them once, they'll be wrong next week. A paper is corrected, one is deleted, and for one, somebody loses the permission."
+        },
+        {
+          "id": "i-today",
+          "text": "Today, we build a bridge that stays. It notices what has changed, and only fetches that."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-connector",
+          "text": "A connector is the part that knows a foreign system. It speaks its API, and translates everything into our form."
+        },
+        {
+          "id": "c-sync",
+          "text": "Incremental sync means: don't fetch everything each time, but only what has changed since the last visit."
+        },
+        {
+          "id": "c-hook",
+          "text": "And a webhook is the other direction. Not we ask, but the other system calls us when something happens."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not simply fetch everything?",
+      "beats": [
+        {
+          "id": "w-all",
+          "text": "Twelve thousand papers, every hour? That takes long, it costs money for the vectors, and it annoys the other system."
+        },
+        {
+          "id": "w-deleted",
+          "text": "And there's something worse. If you only look at what's there, you never notice what's gone. The deleted paper lives on in our assistant."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The newspaper subscription",
+      "beats": [
+        {
+          "id": "a-page",
+          "text": "Think of a friend who keeps a diary. You don't read it from the beginning each time. You remember the page number, and continue from there."
+        },
+        {
+          "id": "a-call",
+          "text": "And sometimes, your friend calls: there's something new. Then you look at once. But you still look every evening. Because sometimes, a call doesn't arrive."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "A call, and a look",
+      "beats": [
+        {
+          "id": "d-change",
+          "text": "Here's the bridge. In the document store, something changes."
+        },
+        {
+          "id": "d-call",
+          "text": "The store calls our webhook. It only says: something is new. Not what."
+        },
+        {
+          "id": "d-ask",
+          "text": "Then our sync asks: what has changed since number four? And it gets only that."
+        },
+        {
+          "id": "d-save",
+          "text": "It saves the changes and the new number together, in one transaction."
+        },
+        {
+          "id": "d-night",
+          "text": "And every night, the same sync runs once more, without a call. If a call got lost, it's repaired in the morning."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "The cursor",
+      "beats": [
+        {
+          "id": "k-cursor",
+          "text": "The number is called a cursor. It's our bookmark, and it's in our own database."
+        },
+        {
+          "id": "k-page",
+          "text": "We always ask for what comes after it. The answer comes in small pages, until one of them is empty."
+        },
+        {
+          "id": "k-with",
+          "text": "And this with is important. Saving the papers and moving the bookmark happen together, or not at all. If the power goes out in the middle, we simply read this page again."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Twice does no harm",
+      "beats": [
+        {
+          "id": "l-delete",
+          "text": "Each change is one of two things. If it's deleted, we delete it, too."
+        },
+        {
+          "id": "l-upsert",
+          "text": "If not, we save it. And if we already have it, we replace it. So the same change can come twice, and nothing breaks. You know the word for it: idempotent."
+        },
+        {
+          "id": "l-teams",
+          "text": "And look, the teams come along. If somebody loses a permission there, it's also gone here. A new permission is a change, just like a new text."
+        }
+      ]
+    },
+    {
+      "id": "terminal-sync",
+      "section": "terminal",
+      "heading": "Only what's new",
+      "beats": [
+        {
+          "id": "t-first",
+          "text": "The first run fetches everything, four documents. And the second one, right after it: zero changes. That took one single question."
+        },
+        {
+          "id": "t-second",
+          "text": "Now, somebody works in the document store. A better text, a new permission for the handbook, and the nap study is deleted. Our sync only fetches these three. And the nap is gone from our side, too."
+        }
+      ]
+    },
+    {
+      "id": "webhook",
+      "section": "terminal",
+      "heading": "Is it really the store?",
+      "beats": [
+        {
+          "id": "h-open",
+          "text": "Now to the webhook. It's an open door. Anybody could knock, and say: I'm the document store."
+        },
+        {
+          "id": "h-sign",
+          "text": "So both sides know a secret. The store computes a signature from the message, the time, and the secret. We compute the same. If it's different, we say no."
+        },
+        {
+          "id": "h-old",
+          "text": "And the time is part of it, so that nobody can record an old call, and play it back a hundred times."
+        },
+        {
+          "id": "h-later",
+          "text": "And then, we answer at once, and work afterwards. The other system doesn't like to wait."
+        }
+      ]
+    },
+    {
+      "id": "terminal-hook",
+      "section": "terminal",
+      "heading": "Somebody calls",
+      "beats": [
+        {
+          "id": "t-push",
+          "text": "Somebody saves a new document over there. And look at our server. The call has arrived, and one moment later, the document is here."
+        },
+        {
+          "id": "t-fake",
+          "text": "And here's a forged call, with an invented signature. Wrong signature, and nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "mistake-trust",
+      "section": "mistakes",
+      "heading": "Mistake 1: only the webhook",
+      "beats": [
+        {
+          "id": "m-only",
+          "text": "The first mistake: you rely on the calls alone. One night, your server is off for ten minutes. And these ten minutes are missing, forever. The call is only there to be faster. The nightly sync is there to be right."
+        }
+      ]
+    },
+    {
+      "id": "mistake-content",
+      "section": "mistakes",
+      "heading": "Mistake 2: believing the message",
+      "beats": [
+        {
+          "id": "m-content",
+          "text": "The second one: you save what's in the call. But calls can arrive in the wrong order, and then the old text replaces the new one. So take the call only as a bell, and ask for the truth."
+        }
+      ]
+    },
+    {
+      "id": "mistake-rights",
+      "section": "mistakes",
+      "heading": "Mistake 3: forgetting the permissions",
+      "beats": [
+        {
+          "id": "m-rights",
+          "text": "And the third one: you copy the texts, but not who may read them. Then your assistant is a hole in the wall. You know that one from last time."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. In real life, our sync also has to compute vectors for each new text. That costs money. Now somebody changes the permissions of a thousand papers, but not one word in the texts. What do you do, so that you don't pay for a thousand vectors?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and think about it.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-hash",
+          "text": "You save a fingerprint of the text with each paper. You know that from the shared folder: the same content always gives the same fingerprint."
+        },
+        {
+          "id": "o-compare",
+          "text": "If a change comes, you compare. The same fingerprint? Then only the teams are new, and you don't need a new vector."
+        },
+        {
+          "id": "o-save",
+          "text": "A thousand small updates, and not one call to the model. That's done in a second."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "A bookmark, and only fetch what's behind it."
+        },
+        {
+          "id": "s-two",
+          "text": "Changes are also deletions, and permissions."
+        },
+        {
+          "id": "s-three",
+          "text": "The call makes it fast. The regular sync makes it right."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, it's the other way around. We offer our search to other AI programs, with a standard that they all understand."
+        }
+      ]
+    }
+  ]
+}

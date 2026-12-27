@@ -1,0 +1,8 @@
+{"_up":[{"cmd":"uv sync -q"}],
+"_store":[{"start":{"cmd":"uv run uvicorn store:app --port 9000","ready":"startup complete","name":"store"}}],
+"first":[{"cmd":"uv run sync.py"},{"cmd":"uv run sync.py"}],
+"_change":[{"cmd":"curl -sf -X PUT localhost:9000/documents/coffee --json '{\"text\":\"Better text\",\"teams\":[\"sleep-lab\"]}'; curl -sf -X DELETE localhost:9000/documents/nap; curl -sf -X PUT localhost:9000/documents/handbook --json '{\"text\":\"The text\",\"teams\":[\"management\"]}'; sleep 1"}],
+"second":[{"cmd":"uv run sync.py"}],
+"_hook":[{"start":{"cmd":"uv run uvicorn main:app --port 8000 --no-access-log","ready":"startup complete"}},{"log":"server"}],
+"push":[{"cmd":"curl -s -X PUT localhost:9000/documents/dreams --json '{\"text\": \"New!\", \"teams\": [\"sleep-lab\"]}'"}],"_wait":[{"cmd":"sleep 1"}],"heard":[{"log":"server"}],
+"fake":[{"cmd":"cat fake.sh"},{"cmd":"bash fake.sh"}]}

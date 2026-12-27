@@ -1,3 +1,4 @@
-{"notes":[{"cmd":"cut -d , -f 1,2 notes.csv"}],
+{"_sync":[{"cmd":"uv sync -q"}],
+"notes":[{"cmd":"cut -d , -f 1,2 notes.csv"}],
 "decide":[{"cmd":"uv run decide.py"}],
 "copy":[{"cmd":"uv run copy_answer.py brackets"},{"cmd":"uv run copy_answer.py footnotes"},{"cmd":"uv run copy_answer.py form"}]}

@@ -1,14 +1,34 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "compose.yaml": "services:\n  company:\n    image: dexidp/dex:v2.46.0\n    command: dex serve /etc/dex/dex.yaml\n    volumes:\n      - ./dex.yaml:/etc/dex/dex.yaml:ro\n    ports:\n      - \"5556:5556\"\n",
+    "dex.yaml": "issuer: http://localhost:5556\nfrontend:\n  issuer: Halden Biolabs\n\nstaticClients:\n  - id: assistant\n    name: Research Assistant\n    secret: only-for-development\n    redirectURIs: [http://localhost:8000/callback]\n\nenablePasswordDB: true\nstaticPasswords:\n  - userID: \"17\"\n    username: Jonas\n    email: jonas@halden.example\n    hash: $2b$12$Vw7cY.0sx3ShfYR6Qq/CUOzqu7uZ5keeb1RzIscA0gL.Iiw9nQ14q\n\noauth2:\n  skipApprovalScreen: true\nstorage:\n  type: memory\nweb:\n  http: 0.0.0.0:5556\n",
+    "follow.py": "from urllib.parse import parse_qsl, urljoin, urlsplit\n\nimport httpx\n\nINTERESTING = {\"client_id\", \"state\", \"code_challenge\", \"code\"}\nseen: set[tuple[str, str]] = set()\n\n\ndef show(address: str) -> None:\n    parts = urlsplit(address)\n    print(f\"GET {parts.netloc}{parts.path}\")\n    for pair in parse_qsl(parts.query):\n        if pair[0] in INTERESTING and pair not in seen:\n            print(f\"      {pair[0]}={pair[1][:16]}\")\n            seen.add(pair)\n\n\nwith httpx.Client() as browser:\n    address = \"http://localhost:8000/login\"\n    while True:\n        show(address)\n        reply = browser.get(address)\n        if \"password\" in reply.text:\n            print(\"      Here's a login page. Jonas types his password.\")\n            reply = browser.post(address, data={\"login\": \"jonas@halden.example\", \"password\": \"nap-at-noon\"})\n        if not reply.is_redirect:\n            print(f\"      {reply.text}\")\n            break\n        address = urljoin(address, reply.headers[\"location\"])\n",
+    "main.py": "from typing import Annotated\n\nfrom authlib.integrations.starlette_client import OAuth\nfrom fastapi import Depends, FastAPI, HTTPException, Request\nfrom fastapi.responses import RedirectResponse\nfrom starlette.middleware.sessions import SessionMiddleware\n\napp = FastAPI()\napp.add_middleware(SessionMiddleware, secret_key=\"only-for-development\")\n\ncompany = OAuth().register(\n    \"company\",\n    server_metadata_url=\"http://localhost:5556/.well-known/openid-configuration\",\n    client_id=\"assistant\",\n    client_secret=\"only-for-development\",\n    client_kwargs={\"scope\": \"openid email profile\", \"code_challenge_method\": \"S256\"},\n)\n\n\n@app.get(\"/login\")\nasync def login(request: Request) -> RedirectResponse:\n    return await company.authorize_redirect(request, \"http://localhost:8000/callback\")\n\n\n@app.get(\"/callback\")\nasync def callback(request: Request) -> RedirectResponse:\n    token = await company.authorize_access_token(request)\n    person = token[\"userinfo\"]\n    for claim in (\"iss\", \"sub\", \"aud\", \"exp\", \"name\", \"email\"):\n        print(f\"{claim:6} {person[claim]}\", flush=True)\n    request.session[\"user\"] = {\"id\": person[\"sub\"], \"name\": person[\"name\"], \"email\": person[\"email\"]}\n    return RedirectResponse(\"/me\")\n\n\ndef current_user(request: Request) -> dict[str, str]:\n    if \"user\" not in request.session:\n        raise HTTPException(401, \"Please go to /login\")\n    return request.session[\"user\"]\n\n\n@app.get(\"/me\")\ndef me(user: Annotated[dict[str, str], Depends(current_user)]) -> str:\n    return f\"Hello, {user['name']}\"\n",
+    "pyproject.toml": "[project]\nname = \"assistant\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"authlib>=1.10.0\",\n    \"fastapi[standard]>=0.168.0\",\n    \"httpx>=0.29.0\",\n    \"itsdangerous>=2.2.0\",\n]\n"
   },
   "sessions": {
-    "run": [
+    "no": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
-        "output": "",
+        "input": "curl -i localhost:8000/me",
+        "output": "HTTP/1.1 401 Unauthorized\r\ndate: Sun, 27 Dec 2026 10:17:33 GMT\r\nserver: uvicorn\r\ncontent-length: 32\r\ncontent-type: application/json\r\nvary: Cookie\r\n\r\n{\"detail\":\"Please go to /login\"}",
+        "exitCode": 0
+      }
+    ],
+    "follow": [
+      {
+        "kind": "shell",
+        "input": "uv run follow.py",
+        "output": "GET localhost:8000/login\nGET localhost:5556/auth\n      client_id=assistant\n      state=2VJv79XCAoEgmzGe\n      code_challenge=NM2ZnMHlZRjD5Cve\nGET localhost:5556/auth/local\nGET localhost:5556/auth/local/login\n      state=ad4bkn3ybdjnvki4\n      Here's a login page. Jonas types his password.\nGET localhost:5556/auth\nGET localhost:8000/callback\n      code=dn7nbk7dgg6erax3\nGET localhost:8000/me\n      \"Hello, Jonas\"\n",
+        "exitCode": 0
+      }
+    ],
+    "claims": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "iss    http://localhost:5556\nsub    CgIxNxIFbG9jYWw\naud    assistant\nexp    1798453054\nname   Jonas\nemail  jonas@halden.example",
         "exitCode": 0
       }
     ]

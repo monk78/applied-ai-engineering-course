@@ -1,0 +1,64 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "fake.sh": "curl -s localhost:8000/webhook -H \"X-Time: $(date +%s)\" -H 'X-Signature: 1234' -d '{\"event\": \"documents changed\"}'\n",
+    "main.py": "import hashlib\nimport hmac\nimport time\nfrom typing import Annotated\n\nfrom fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request\nfrom sync import sync\n\nSECRET = b\"only-for-development\"\napp = FastAPI()\n\n\n@app.post(\"/webhook\", status_code=202)\nasync def webhook(\n    request: Request,\n    later: BackgroundTasks,\n    x_time: Annotated[str, Header()],\n    x_signature: Annotated[str, Header()],\n) -> None:\n    body = await request.body()\n    expected = hmac.new(SECRET, x_time.encode() + b\".\" + body, hashlib.sha256).hexdigest()\n    if not hmac.compare_digest(expected, x_signature):\n        raise HTTPException(401, \"Wrong signature\")\n    if abs(time.time() - int(x_time)) > 300:\n        raise HTTPException(401, \"Too old\")\n    print(\"webhook: something has changed\", flush=True)\n    later.add_task(sync)\n",
+    "pyproject.toml": "[project]\nname = \"assistant\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.168.0\", \"httpx>=0.29.0\"]\n",
+    "store.py": "\"\"\"The document store of Halden Biolabs. In real life, we only see its API.\"\"\"\n\nimport hashlib\nimport hmac\nimport json\nimport time\n\nimport httpx\nfrom fastapi import BackgroundTasks, FastAPI\nfrom pydantic import BaseModel\n\nSECRET = b\"only-for-development\"\napp = FastAPI()\nversion = 0\ndocuments: dict[str, dict] = {}\n\n\nclass Document(BaseModel):\n    text: str\n    teams: list[str]\n\n\ndef tell_others() -> None:\n    body = json.dumps({\"event\": \"documents changed\"}).encode()\n    now = str(int(time.time()))\n    signature = hmac.new(SECRET, now.encode() + b\".\" + body, hashlib.sha256).hexdigest()\n    try:\n        httpx.post(\"http://localhost:8000/webhook\", content=body, headers={\"X-Time\": now, \"X-Signature\": signature})\n    except httpx.ConnectError:\n        print(\"nobody is listening\")\n\n\ndef save(id: str, change: dict) -> None:\n    global version\n    version += 1\n    documents[id] = {\"id\": id, \"version\": version, **change}\n\n\n@app.put(\"/documents/{id}\", status_code=204)\ndef put(id: str, document: Document, later: BackgroundTasks) -> None:\n    save(id, {\"deleted\": False, **document.model_dump()})\n    later.add_task(tell_others)\n\n\n@app.delete(\"/documents/{id}\", status_code=204)\ndef delete(id: str, later: BackgroundTasks) -> None:\n    save(id, {\"deleted\": True})\n    later.add_task(tell_others)\n\n\n@app.get(\"/changes\")\ndef changes(after: int = 0, limit: int = 3) -> dict:\n    newer = sorted((d for d in documents.values() if d[\"version\"] > after), key=lambda d: d[\"version\"])\n    page = newer[:limit]\n    return {\"changes\": page, \"cursor\": page[-1][\"version\"] if page else after}\n\n\nfor name, teams in {\"nap\": \"sleep-lab\", \"coffee\": \"sleep-lab\", \"light\": \"sleep-lab\", \"handbook\": \"everybody\"}.items():\n    save(name, {\"deleted\": False, \"text\": f\"The text about {name}\", \"teams\": [teams]})\n",
+    "sync.py": "import sqlite3\n\nimport httpx\n\ndb = sqlite3.connect(\"ours.db\", check_same_thread=False)\ndb.executescript(\"\"\"\n    CREATE TABLE IF NOT EXISTS papers (id TEXT PRIMARY KEY, text TEXT, teams TEXT);\n    CREATE TABLE IF NOT EXISTS state (cursor INTEGER);\n    INSERT INTO state SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM state);\n\"\"\")\n\n\ndef apply(change: dict) -> None:\n    if change[\"deleted\"]:\n        db.execute(\"DELETE FROM papers WHERE id = ?\", [change[\"id\"]])\n        return\n    db.execute(\n        \"INSERT INTO papers VALUES (:id, :text, :teams) \"\n        \"ON CONFLICT (id) DO UPDATE SET text = excluded.text, teams = excluded.teams\",\n        {\"id\": change[\"id\"], \"text\": change[\"text\"], \"teams\": \",\".join(change[\"teams\"])},\n    )\n\n\ndef sync() -> int:\n    total = 0\n    (cursor,) = db.execute(\"SELECT cursor FROM state\").fetchone()\n    while True:\n        reply = httpx.get(\"http://localhost:9000/changes\", params={\"after\": cursor})\n        page = reply.raise_for_status().json()\n        if not page[\"changes\"]:\n            return total\n        with db:\n            for change in page[\"changes\"]:\n                print(f\"  {'delete' if change['deleted'] else 'save'} {change['id']}\", flush=True)\n                apply(change)\n            cursor = page[\"cursor\"]\n            db.execute(\"UPDATE state SET cursor = ?\", [cursor])\n        total += len(page[\"changes\"])\n\n\nif __name__ == \"__main__\":\n    print(f\"{sync()} changes\")\n    print(\"we have:\", \", \".join(id for (id,) in db.execute(\"SELECT id FROM papers ORDER BY id\")))\n"
+  },
+  "sessions": {
+    "first": [
+      {
+        "kind": "shell",
+        "input": "uv run sync.py",
+        "output": "  save nap\n  save coffee\n  save light\n  save handbook\n4 changes\nwe have: coffee, handbook, light, nap\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run sync.py",
+        "output": "0 changes\nwe have: coffee, handbook, light, nap\n",
+        "exitCode": 0
+      }
+    ],
+    "second": [
+      {
+        "kind": "shell",
+        "input": "uv run sync.py",
+        "output": "  save coffee\n  delete nap\n  save handbook\n3 changes\nwe have: coffee, handbook, light\n",
+        "exitCode": 0
+      }
+    ],
+    "push": [
+      {
+        "kind": "shell",
+        "input": "curl -s -X PUT localhost:9000/documents/dreams --json '{\"text\": \"New!\", \"teams\": [\"sleep-lab\"]}'",
+        "output": "",
+        "exitCode": 0
+      }
+    ],
+    "heard": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "webhook: something has changed\n  save dreams",
+        "exitCode": 0
+      }
+    ],
+    "fake": [
+      {
+        "kind": "shell",
+        "input": "cat fake.sh",
+        "output": "curl -s localhost:8000/webhook -H \"X-Time: $(date +%s)\" -H 'X-Signature: 1234' -d '{\"event\": \"documents changed\"}'\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "bash fake.sh",
+        "output": "{\"detail\":\"Wrong signature\"}",
+        "exitCode": 0
+      }
+    ]
+  }
+}

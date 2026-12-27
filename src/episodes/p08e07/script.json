@@ -173,7 +173,7 @@
         {
           "id": "t-model",
           "text": "The model has another name on their server. That's one line in the settings, too. And now, all four are green.",
-          "holdSec": 1.5
+          "holdSec": 3.0
         }
       ]
     },

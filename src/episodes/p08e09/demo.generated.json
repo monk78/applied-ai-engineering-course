@@ -1,14 +1,30 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "assistant.py": "from pathlib import Path\n\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nRULES = \"\"\"Answer in one or two sentences, only from the papers.\nAfter each sentence, write its paper, like [nap].\nIf the papers don't contain the answer, reply only: I can't find that in your papers.\"\"\"\n\n\ndef ask(question: str) -> str:\n    papers = \"\\n\\n\".join(f\"[{file.stem}] {file.read_text()}\" for file in sorted(Path(\"papers\").glob(\"*.txt\")))\n    reply = client.chat.completions.create(\n        model=\"qwen3:4b-instruct\",\n        temperature=0,\n        messages=[\n            {\"role\": \"system\", \"content\": RULES},\n            {\"role\": \"user\", \"content\": f\"{papers}\\n\\nQuestion: {question}\"},\n        ],\n    )\n    return reply.choices[0].message.content or \"\"\n",
+    "demo.toml": "[[step]]\nsay = \"Jonas asked this last week. It took him 90 minutes.\"\nquestion = \"Does a short nap help the memory?\"\nexpect = \"[nap]\"\n\n[[step]]\nsay = \"And this is what happens when we don't know.\"\nquestion = \"Does chocolate help against tiredness?\"\nexpect = \"can't find\"\n\n[[step]]\nsay = \"Never trust it blindly. Look at who was in the study.\"\nquestion = \"Would a nap help our colleagues over 60, too?\"\nexpect = \"[nap]\"\n",
+    "handover.toml": "# who has done it alone, while we only watched?\n[tasks]\n\"start and stop it\" = [\"Priya\", \"Sam\"]\n\"read the logs\" = [\"Priya\", \"Sam\"]\n\"install a new version\" = [\"Priya\"]\n\"restore the backup\" = []\n\"add a new user\" = [\"Priya\", \"Lena\"]\n\"change the model\" = []\n",
+    "papers/coffee.txt": "12 people drank coffee at 4 pm, on five days. On these days, they slept 40 minutes less. Coffee before noon did not change their sleep.\n",
+    "papers/light.txt": "Bright light after 9 pm delayed the sleep by 25 minutes on average. We measured 30 people for two weeks, at home.\n",
+    "papers/nap.txt": "We asked 40 people to learn 60 words. After that, half of them slept for 20 minutes. In the evening, the group with the nap remembered 44 words, the other one 35. The study was made in 2009, only with students between 19 and 25.\n",
+    "pyproject.toml": "[project]\nname = \"handover\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [\"openai>=3.76.0\"]\n",
+    "ready.py": "import tomllib\nfrom pathlib import Path\n\nOURS = {\"Sam\", \"you\"}\ntasks = tomllib.loads(Path(\"handover.toml\").read_text())[\"tasks\"]\n\nmissing = 0\nfor task, people in tasks.items():\n    theirs = [name for name in people if name not in OURS]\n    missing += len(theirs) < 2\n    state = {0: \"NOBODY\", 1: \"only one\"}.get(len(theirs), \"ok\")\n    print(f\"{state:9} {task:22} {', '.join(theirs)}\")\n\nprint(f\"\\n{missing} of {len(tasks)} tasks still depend on us, or on one person\")\n",
+    "rehearse.py": "import tomllib\nfrom pathlib import Path\nfrom time import perf_counter\n\nfrom assistant import ask\n\nfor step in tomllib.loads(Path(\"demo.toml\").read_text())[\"step\"]:\n    start = perf_counter()\n    answer = ask(step[\"question\"])\n    seconds = perf_counter() - start\n    result = \"ok\" if step[\"expect\"] in answer else \"NOT AS PLANNED\"\n    print(f\"{result}, {seconds:.0f} seconds: {step['question']}\\n  {answer}\\n\")\n"
   },
   "sessions": {
-    "run": [
+    "rehearse": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
-        "output": "",
+        "input": "uv run rehearse.py",
+        "output": "ok, 6 seconds: Does a short nap help the memory?\n  Yes, a short nap helps the memory. [nap]\n\nok, 3 seconds: Does chocolate help against tiredness?\n  I can't find that in your papers.\n\nNOT AS PLANNED, 4 seconds: Would a nap help our colleagues over 60, too?\n  I can't find that in your papers.\n\n",
+        "exitCode": 0
+      }
+    ],
+    "ready": [
+      {
+        "kind": "shell",
+        "input": "uv run ready.py",
+        "output": "only one  start and stop it      Priya\nonly one  read the logs          Priya\nonly one  install a new version  Priya\nNOBODY    restore the backup     \nok        add a new user         Priya, Lena\nNOBODY    change the model       \n\n5 of 6 tasks still depend on us, or on one person\n",
         "exitCode": 0
       }
     ]

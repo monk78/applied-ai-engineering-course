@@ -1,14 +1,64 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "compose.yaml": "services:\n  db:\n    image: pgvector/pgvector:pg19\n    environment:\n      POSTGRES_PASSWORD: only-for-development\n    ports:\n      - \"5433:5432\"\n    healthcheck:\n      test: pg_isready -U postgres\n      interval: 2s\n",
+    "data.py": "PAPERS = [\n    (\"raises-2027\", \"management\", \"In 2027, Lena gets a raise of 9 percent, and Jonas gets 2 percent.\"),\n    (\"raises-2026\", \"management\", \"In 2026, the raise was 3 percent for everybody in the sleep lab.\"),\n    (\"budget\", \"management\", \"The money for raises and new people is 80,000 euros next year.\"),\n    (\"handbook\", \"everybody\", \"A raise is discussed once a year, in the talk with your boss.\"),\n    (\"nap\", \"sleep-lab\", \"A nap of 20 minutes helped the memory of 40 students.\"),\n    (\"coffee\", \"sleep-lab\", \"Coffee after 4 pm made the sleep 40 minutes shorter.\"),\n    (\"holidays\", \"everybody\", \"Everybody has 30 days of vacation.\"),\n]\n",
+    "load.py": "from pathlib import Path\n\nimport psycopg\nfrom data import PAPERS\nfrom main import ADMIN, embed\n\nwith psycopg.connect(ADMIN) as db:\n    db.execute(Path(\"setup.sql\").read_text())\n    for paper, team, text in PAPERS:\n        vector = embed(f\"search_document: {text}\")\n        db.execute(\"INSERT INTO chunks (paper, text, embedding) VALUES (%s, %s, %s)\", [paper, text, vector])\n        db.execute(\"INSERT INTO access VALUES (%s, %s)\", [paper, team])\n",
+    "main.py": "import sys\n\nimport psycopg\nfrom openai import OpenAI\n\nADMIN = \"postgresql://postgres:only-for-development@localhost:5433/postgres\"\nAPP = \"postgresql://assistant:only-for-development@localhost:5433/postgres\"\nTEAMS = {\"Jonas\": [\"everybody\", \"sleep-lab\"], \"Maria\": [\"everybody\", \"sleep-lab\", \"management\"]}\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\n\ndef embed(text: str) -> str:\n    return str(client.embeddings.create(model=\"nomic-embed-text\", input=text).data[0].embedding)\n\n\ndef nearest(db: psycopg.Connection, question: str) -> list[tuple[str, str]]:\n    query = \"SELECT paper, text FROM chunks ORDER BY embedding <=> %s::vector LIMIT 3\"\n    return db.execute(query, [embed(f\"search_query: {question}\")]).fetchall()\n\n\ndef filter_after(db: psycopg.Connection, question: str, teams: list[str]) -> list[tuple[str, str]]:\n    rows = db.execute(\"SELECT paper FROM access WHERE team = ANY(%s)\", [teams]).fetchall()\n    mine = {paper for (paper,) in rows}\n    return [found for found in nearest(db, question) if found[0] in mine]\n\n\ndef filter_inside(db: psycopg.Connection, question: str, teams: list[str]) -> list[tuple[str, str]]:\n    query = \"\"\"\n        SELECT paper, text FROM chunks\n        WHERE paper IN (SELECT paper FROM access WHERE team = ANY(%s))\n        ORDER BY embedding <=> %s::vector LIMIT 3\"\"\"\n    return db.execute(query, [teams, embed(f\"search_query: {question}\")]).fetchall()\n\n\ndef with_policy(db: psycopg.Connection, question: str, teams: list[str]) -> list[tuple[str, str]]:\n    with db.transaction():\n        db.execute(\"SELECT set_config('app.teams', %s, true)\", [\",\".join(teams)])\n        return nearest(db, question)\n\n\nif __name__ == \"__main__\":\n    way, person, question = sys.argv[1:]\n    with psycopg.connect(APP) as db:\n        match way:\n            case \"nearest\":\n                found = nearest(db, question)\n            case \"after\":\n                found = filter_after(db, question, TEAMS[person])\n            case \"inside\":\n                found = filter_inside(db, question, TEAMS[person])\n            case \"policy\":\n                found = with_policy(db, question, TEAMS[person])\n    for paper, text in found:\n        print(f\"{paper:12} {text}\")\n    print(f\"{len(found)} found\")\n",
+    "policy.sql": "ALTER TABLE chunks ENABLE ROW LEVEL SECURITY;\n\nCREATE POLICY only_my_teams ON chunks FOR SELECT USING (\n    paper IN (\n        SELECT paper FROM access\n        WHERE team = ANY (string_to_array(current_setting('app.teams', true), ','))\n    )\n);\n",
+    "pyproject.toml": "[project]\nname = \"assistant\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [\"openai>=3.76.0\", \"psycopg[binary]>=3.3.0\"]\n",
+    "setup.sql": "CREATE EXTENSION vector;\nCREATE TABLE chunks (id serial PRIMARY KEY, paper text, text text, embedding vector(768));\nCREATE TABLE access (paper text, team text);\n\nCREATE ROLE assistant LOGIN PASSWORD 'only-for-development';\nGRANT SELECT ON chunks, access TO assistant;\n"
   },
   "sessions": {
-    "run": [
+    "leak": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
-        "output": "",
+        "input": "uv run main.py nearest Jonas 'Who gets a raise?'",
+        "output": "handbook     A raise is discussed once a year, in the talk with your boss.\nbudget       The money for raises and new people is 80,000 euros next year.\nraises-2027  In 2027, Lena gets a raise of 9 percent, and Jonas gets 2 percent.\n3 found\n",
+        "exitCode": 0
+      }
+    ],
+    "after": [
+      {
+        "kind": "shell",
+        "input": "uv run main.py after Jonas 'Who gets a raise?'",
+        "output": "handbook     A raise is discussed once a year, in the talk with your boss.\n1 found\n",
+        "exitCode": 0
+      }
+    ],
+    "inside": [
+      {
+        "kind": "shell",
+        "input": "uv run main.py inside Jonas 'Who gets a raise?'",
+        "output": "handbook     A raise is discussed once a year, in the talk with your boss.\nnap          A nap of 20 minutes helped the memory of 40 students.\nholidays     Everybody has 30 days of vacation.\n3 found\n",
+        "exitCode": 0
+      }
+    ],
+    "policy": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -U postgres < policy.sql",
+        "output": "ALTER TABLE\nCREATE POLICY\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run main.py nearest Jonas 'Who gets a raise?'",
+        "output": "0 found\n",
+        "exitCode": 0
+      }
+    ],
+    "both": [
+      {
+        "kind": "shell",
+        "input": "uv run main.py policy Jonas 'Who gets a raise?'",
+        "output": "handbook     A raise is discussed once a year, in the talk with your boss.\nnap          A nap of 20 minutes helped the memory of 40 students.\nholidays     Everybody has 30 days of vacation.\n3 found\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run main.py policy Maria 'Who gets a raise?'",
+        "output": "handbook     A raise is discussed once a year, in the talk with your boss.\nbudget       The money for raises and new people is 80,000 euros next year.\nraises-2027  In 2027, Lena gets a raise of 9 percent, and Jonas gets 2 percent.\n3 found\n",
         "exitCode": 0
       }
     ]
