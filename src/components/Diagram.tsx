@@ -100,6 +100,7 @@ export const Diagram = ({ width, height, nodes, edges, children }: Props) => {
           const id = `${edge.from}-${edge.to}-${shift}`;
           const angle = { left: 0, right: 180, top: 90, bottom: 270 }[enter];
           const middle = cubic(a, b, c, d, 0.5);
+          const flat = [exit, enter].every((side) => side === "left" || side === "right");
           const [flowFrom, flowTo] = edge.flow ?? [Infinity, Infinity];
           const path = `M${a.x} ${a.y} C${b.x} ${b.y} ${c.x} ${c.y} ${d.x} ${d.y}`;
           return (
@@ -154,9 +155,14 @@ export const Diagram = ({ width, height, nodes, edges, children }: Props) => {
               {edge.label ? (
                 <text
                   x={middle.x}
-                  y={middle.y - 20}
+                  // Beside a flat line there's room above it. A curve would cross the text, so the text interrupts it.
+                  y={flat ? middle.y - 20 : middle.y + 8}
                   textAnchor="middle"
                   fill={color.textSoft}
+                  stroke={flat ? undefined : color.bg}
+                  strokeWidth={flat ? undefined : 16}
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
                   fontFamily={font.sans}
                   fontSize={24}
                   opacity={ramp(frame, edge.at + 10)}
