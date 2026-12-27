@@ -1,0 +1,307 @@
+{
+  "id": "p10e02",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Foundation and data model",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "An empty folder. In this episode, we don't write one line about language models. We pour the foundation: the project, the database, and the lock on the door."
+        },
+        {
+          "id": "i-late",
+          "text": "Why the lock first? Because it's almost impossible to add it later. If a hundred queries have already been written, one of them will always forget it."
+        },
+        {
+          "id": "i-today",
+          "text": "And at the end, there's a test that tries to break in. After every change, and automatically."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "What we put together",
+      "beats": [
+        {
+          "id": "c-known",
+          "text": "There's nothing new today. You know every single part. What's new is the order, and how they fit together."
+        },
+        {
+          "id": "c-settings",
+          "text": "From phase two, the project with {uv,|you vee,} and the settings."
+        },
+        {
+          "id": "c-tables",
+          "text": "From phase three, the tables, and the migrations with Alembic."
+        },
+        {
+          "id": "c-lock",
+          "text": "From phase nine, the lock: row-level security. And from phase seven, a pipeline that checks everything."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why the boring part first?",
+      "beats": [
+        {
+          "id": "w-early",
+          "text": "Because everything else stands on it. The search, the agent, the API: they all open the same door. If the door is right, nobody has to think of it anymore."
+        },
+        {
+          "id": "w-fast",
+          "text": "And because it's fast now. An empty database can be changed in a minute. With twelve thousand papers in it, you need a plan, and a free weekend."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Pipes in the wall",
+      "beats": [
+        {
+          "id": "a-pipes",
+          "text": "When you build a house, the water pipes go in first. Nobody will ever praise them. But try to put them in when the walls are already painted."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Five tables",
+      "beats": [
+        {
+          "id": "d-papers",
+          "text": "Here's our data model. A paper has a name, and it belongs to a team."
+        },
+        {
+          "id": "d-chunks",
+          "text": "A paper has many chunks, with their text and their vector. If the paper goes, they go with it."
+        },
+        {
+          "id": "d-jobs",
+          "text": "The jobs are the to-do list for the worker."
+        },
+        {
+          "id": "d-research",
+          "text": "A research belongs to a person: the question, and later the report."
+        },
+        {
+          "id": "d-audit",
+          "text": "And the audit log. We may write in it, but we can't read it, and we can't delete anything."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "The lock",
+      "beats": [
+        {
+          "id": "k-policy",
+          "text": "The first migration only creates the tables. The interesting one is number two. A paper can be seen by those who are in its team. You know this from phase nine."
+        },
+        {
+          "id": "k-chunks",
+          "text": "But look at the chunks. We don't repeat the rule. We just say: only chunks of papers that you can see. The database asks the first lock, and there's only one rule to get wrong."
+        },
+        {
+          "id": "k-grants",
+          "text": "And here, our program gets its rights. Everything it needs, and not more. For the audit log: only insert."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "One door for everybody",
+      "beats": [
+        {
+          "id": "l-person",
+          "text": "Now the Python side. This function is the only door to our papers. And it doesn't open without a person."
+        },
+        {
+          "id": "l-set",
+          "text": "First, it tells the database who is asking: the teams, and the name. Only for this transaction, so nothing is left over for the next one."
+        },
+        {
+          "id": "l-begin",
+          "text": "And begin means: if everything is fine, it's saved at the end. If there's an error, nothing is saved."
+        },
+        {
+          "id": "l-rule",
+          "text": "From now on, there's a rule in our project: whoever wants to read papers uses session for. If somebody forgets it, they see nothing. They don't see everything."
+        }
+      ]
+    },
+    {
+      "id": "migrate",
+      "section": "code",
+      "heading": "Two different users",
+      "beats": [
+        {
+          "id": "g-owner",
+          "text": "One small thing with a big effect. The migrations run as the owner of the tables. Our program runs as the user assistant."
+        },
+        {
+          "id": "g-reason",
+          "text": "The owner isn't stopped by the lock. So if our program were the owner, the whole lock would be only decoration."
+        }
+      ]
+    },
+    {
+      "id": "terminal-up",
+      "section": "terminal",
+      "heading": "The first start",
+      "beats": [
+        {
+          "id": "t-up",
+          "text": "Let's go. The database starts, and the two migrations run."
+        },
+        {
+          "id": "t-tables",
+          "text": "And here are our tables. All of them belong to postgres, and not to our program."
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "section": "terminal",
+      "heading": "Trying to break in",
+      "beats": [
+        {
+          "id": "v-teams",
+          "text": "And now the most important file of today. It isn't a test for features, it's a burglar. Jonas sees the nap paper, and Maria sees both."
+        },
+        {
+          "id": "v-nobody",
+          "text": "Without a person, there's nothing. And nobody can sneak a paper into another team."
+        },
+        {
+          "id": "v-run",
+          "text": "Four attempts, four times no luck. Green."
+        }
+      ]
+    },
+    {
+      "id": "terminal-off",
+      "section": "terminal",
+      "heading": "Can the test fail?",
+      "beats": [
+        {
+          "id": "r-off",
+          "text": "But be careful with green tests. Maybe they'd be green without a lock, too? So we do something bad, and switch the lock off."
+        },
+        {
+          "id": "r-red",
+          "text": "Three of four are red. Good! Now we know that they really look. And if somebody ever switches it off by accident, the pipeline stops."
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "section": "terminal",
+      "heading": "After every push",
+      "beats": [
+        {
+          "id": "p-steps",
+          "text": "The pipeline does the same thing that we've just done by hand: a real database, the migrations, the tests. Not a fake database. A fake one doesn't have a lock."
+        }
+      ]
+    },
+    {
+      "id": "mistake-later",
+      "section": "mistakes",
+      "heading": "Mistake 1: permissions later",
+      "beats": [
+        {
+          "id": "m-later",
+          "text": "The first mistake: first the features, and the permissions before the launch. Then you search for the hole in a hundred places, and you have to find all of them. The attacker only needs one."
+        }
+      ]
+    },
+    {
+      "id": "mistake-owner",
+      "section": "mistakes",
+      "heading": "Mistake 2: always the owner",
+      "beats": [
+        {
+          "id": "m-owner",
+          "text": "The second one is so comfortable that almost everybody makes it: the program connects as postgres, because then everything works. Yes. Really everything."
+        }
+      ]
+    },
+    {
+      "id": "mistake-hand",
+      "section": "mistakes",
+      "heading": "Mistake 3: changed by hand",
+      "beats": [
+        {
+          "id": "m-hand",
+          "text": "And the third one: a column is missing, and somebody quickly adds it by hand on the server. From then on, your migrations are lying. Every change is a file, even the smallest."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. One table still has no lock: the research. Maria could read which questions Jonas asks. Write a third migration, so that everybody sees only their own research. And a test that tries to read someone else's."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here. The name of the person is already set in our door."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-policy",
+          "text": "Here it is. The same idea, but with the person instead of the team."
+        },
+        {
+          "id": "o-test",
+          "text": "And the test: Jonas asks a very private question. Maria looks for it, and finds nothing. Jonas finds it."
+        },
+        {
+          "id": "o-run",
+          "text": "The migration runs, and five tests are green. This stays in our project from now on."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "z-one",
+          "text": "The lock comes first, and it's in the database."
+        },
+        {
+          "id": "z-two",
+          "text": "There's one door, and it doesn't open without a person."
+        },
+        {
+          "id": "z-three",
+          "text": "A test has to be able to fail. Try it."
+        },
+        {
+          "id": "z-next",
+          "text": "The house has walls and a lock, but it's still empty. Next time, the papers move in: ingestion and search."
+        }
+      ]
+    }
+  ]
+}

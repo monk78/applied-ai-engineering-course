@@ -19,8 +19,8 @@
       },
       {
         "kind": "shell",
-        "input": "MODEL=qwen4:8b uv run main.py",
-        "output": "STOP: nobody has approved qwen4:8b\n",
+        "input": "MODEL=shiny-new:8b uv run main.py",
+        "output": "STOP: nobody has approved shiny-new:8b\n",
         "exitCode": 1
       },
       {

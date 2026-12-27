@@ -1,0 +1,8 @@
+{"_up":[{"cmd":"cp .env.example .env; uv lock -q; uv sync -q; docker compose down -v"}],
+"up":[{"cmd":"docker compose --progress quiet up -d --wait"},{"cmd":"bash migrate.sh"}],
+"tables":[{"cmd":"docker compose exec db psql -U postgres -c '\\dt'"}],
+"test":[{"cmd":"uv run pytest -q"}],
+"off":[{"cmd":"docker compose exec db psql -U postgres -c 'ALTER TABLE papers DISABLE ROW LEVEL SECURITY'"},{"cmd":"uv run pytest -q --tb=no"}],
+"_on":[{"cmd":"docker compose exec db psql -U postgres -c 'ALTER TABLE papers ENABLE ROW LEVEL SECURITY'; cp solution/0003_my_research.py migrations/versions/; cp solution/test_my_research.py tests/"}],
+"solution":[{"cmd":"bash migrate.sh"},{"cmd":"uv run pytest -q"}],
+"_down":[{"cmd":"docker compose down -v"}]}
