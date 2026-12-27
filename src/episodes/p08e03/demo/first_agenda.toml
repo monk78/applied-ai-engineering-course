@@ -1,0 +1,21 @@
+minutes = 90
+
+[[block]]
+title = "Welcome, and who we are"
+minutes = 20
+who = "us"
+
+[[block]]
+title = "Demo of our product"
+minutes = 40
+who = "us"
+
+[[block]]
+title = "Technology and roadmap"
+minutes = 25
+who = "us"
+
+[[block]]
+title = "Questions"
+minutes = 15
+who = "all"

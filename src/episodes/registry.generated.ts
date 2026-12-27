@@ -71,6 +71,9 @@ import { episode as p07e07 } from "./p07e07";
 import { episode as p07e08 } from "./p07e08";
 import { episode as p07e09 } from "./p07e09";
 import { episode as p07e10 } from "./p07e10";
+import { episode as p08e01 } from "./p08e01";
+import { episode as p08e02 } from "./p08e02";
+import { episode as p08e03 } from "./p08e03";
 
 export const episodes: Record<string, EpisodeDefinition> = {
   p01e01,
@@ -144,4 +147,7 @@ export const episodes: Record<string, EpisodeDefinition> = {
   p07e08,
   p07e09,
   p07e10,
+  p08e01,
+  p08e02,
+  p08e03,
 };

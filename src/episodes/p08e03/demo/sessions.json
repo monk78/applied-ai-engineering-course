@@ -1,0 +1,4 @@
+{"_setup":[{"cmd":"uv sync -q"}],
+"first":[{"cmd":"uv run check.py first_agenda.toml"}],
+"second":[{"cmd":"uv run check.py agenda.toml"}],
+"log":[{"cmd":"uv run log.py"}]}

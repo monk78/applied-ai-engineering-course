@@ -1,0 +1,295 @@
+{
+  "id": "p08e01",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "What a forward deployed engineer does",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "You've built an assistant that works. Now imagine that you sit in the office of a customer. They have twenty thousand papers, three systems that don't talk to each other, and a problem that nobody can describe exactly."
+        },
+        {
+          "id": "i-role",
+          "text": "The person who solves that is called a forward deployed engineer. It's a developer who works directly with a customer, until the software is really used."
+        },
+        {
+          "id": "i-phase",
+          "text": "In this phase, you'll learn this work, with one customer from the first day to the handover."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three jobs that look alike",
+      "beats": [
+        {
+          "id": "c-product",
+          "text": "A product engineer builds one product for many customers. They want everything to work in general."
+        },
+        {
+          "id": "c-consult",
+          "text": "A consultant gives advice. At the end, there's often a report, and somebody else has to build it."
+        },
+        {
+          "id": "c-fde",
+          "text": "A forward deployed engineer builds, but for one customer at a time, with their data, and on their systems. And they bring back what they've learned, so that the product gets better for everybody."
+        },
+        {
+          "id": "c-military",
+          "text": "The word comes from the military. Forward deployed means: out there, where it happens, and not at the headquarters."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why does AI need this job?",
+      "beats": [
+        {
+          "id": "w-demo",
+          "text": "With AI, a demo is quick. An afternoon, and everybody is impressed. But between a demo and a tool that people trust, there's a long way."
+        },
+        {
+          "id": "w-data",
+          "text": "The data is in a mess. The rules are only in people's heads. And nobody knows how good is good enough."
+        },
+        {
+          "id": "w-near",
+          "text": "You can't find out any of that from far away. You have to sit next to the people who do the work."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The kitchen fitter",
+      "beats": [
+        {
+          "id": "a-factory",
+          "text": "A factory makes good kitchen cupboards. But in an old house, no wall is straight."
+        },
+        {
+          "id": "a-fit",
+          "text": "A good fitter first measures the room, and asks who cooks here, and how. Then they cut and adjust, until every door closes."
+        },
+        {
+          "id": "a-back",
+          "text": "And they call the factory: this hinge breaks every time. That's exactly our job."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "One project, five steps",
+      "beats": [
+        {
+          "id": "d-discover",
+          "text": "This is how a project goes. First you discover: what's the real problem?"
+        },
+        {
+          "id": "d-scope",
+          "text": "Then you agree on something small that can be measured. That's the pilot."
+        },
+        {
+          "id": "d-build",
+          "text": "Then you build it, in the customer's environment. That's where the surprises are."
+        },
+        {
+          "id": "d-prove",
+          "text": "You prove that it helps, with numbers. And if it doesn't, you say that, too."
+        },
+        {
+          "id": "d-hand",
+          "text": "And at the end, you hand it over, so that it works without you. What you've learned goes back into the product."
+        }
+      ]
+    },
+    {
+      "id": "customer",
+      "section": "architecture",
+      "heading": "Our customer",
+      "beats": [
+        {
+          "id": "h-who",
+          "text": "Now meet our customer. Halden Biolabs is invented, but the problems are real. Eighty people do research on sleep there."
+        },
+        {
+          "id": "h-maria",
+          "text": "Maria leads the research. She has the budget, and she says: make our research faster."
+        },
+        {
+          "id": "h-jonas",
+          "text": "Jonas is a researcher. He'd use the assistant every day, and he doesn't believe in it yet."
+        },
+        {
+          "id": "h-priya",
+          "text": "And Priya is responsible for IT. Nothing runs in this house without her. You need all three of them."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "The first look",
+      "beats": [
+        {
+          "id": "k-why",
+          "text": "What do you do on the first day? You don't build. You look at the real data. Maria has told you: we have twenty papers for the test, all of them PDFs."
+        },
+        {
+          "id": "k-kind",
+          "text": "So we write a small script. It takes every file, and says what kind of file it is."
+        },
+        {
+          "id": "k-copy",
+          "text": "Is it a PDF? Have we seen exactly the same content before? For that, we make a fingerprint of the file. The same content always gives the same one."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Can we read it?",
+      "beats": [
+        {
+          "id": "l-lock",
+          "text": "Then we open it. Some files need a password. We can't read them, and maybe we aren't even allowed to."
+        },
+        {
+          "id": "l-scan",
+          "text": "And some are scans. A scan is only a photo of a page. You see words, but the program finds none."
+        },
+        {
+          "id": "l-count",
+          "text": "At the end, we count. One line for each kind, and the share that's ready to use."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "What they said, and what's there",
+      "beats": [
+        {
+          "id": "t-claim",
+          "text": "Let's check. Maria said twenty PDFs, and that's correct. So everything is fine?"
+        },
+        {
+          "id": "t-names",
+          "text": "Look at the names. Final, two. Read this first. Scans from two thousand nine."
+        },
+        {
+          "id": "t-look",
+          "text": "And now our script. Only six files are ready. Five are copies. Seven are scans, two need a password, and three aren't PDFs at all."
+        },
+        {
+          "id": "t-worth",
+          "text": "That's not bad news. You've learned it on the first day, and not in week six, when the assistant doesn't find anything."
+        }
+      ]
+    },
+    {
+      "id": "mistake-build",
+      "section": "mistakes",
+      "heading": "Mistake 1: building at once",
+      "beats": [
+        {
+          "id": "m-build",
+          "text": "The first mistake: you hear the wish, and start to build. After four weeks, you show something beautiful that nobody needed."
+        },
+        {
+          "id": "m-watch",
+          "text": "First watch how people work today. One hour next to Jonas is worth more than ten meetings."
+        }
+      ]
+    },
+    {
+      "id": "mistake-yes",
+      "section": "mistakes",
+      "heading": "Mistake 2: always saying yes",
+      "beats": [
+        {
+          "id": "m-yes",
+          "text": "The second one: you say yes to everything, because the customer is sitting next to you. Then you own a special version that nobody can maintain."
+        },
+        {
+          "id": "m-no",
+          "text": "A friendly no, with a reason and another idea, builds more trust than a yes that you can't keep."
+        }
+      ]
+    },
+    {
+      "id": "mistake-one",
+      "section": "mistakes",
+      "heading": "Mistake 3: only one person",
+      "beats": [
+        {
+          "id": "m-boss",
+          "text": "And the third one: you only talk to the boss. Maria pays, but Jonas has to use it, and Priya has to run it. If one of them is missing, the project stops."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Six of twenty-three files are ready. What do you tell Maria tomorrow? Write three sentences: what you've found, what it means, and what you suggest."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and write them down.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-found",
+          "text": "Here's mine. We've found six papers that we can use at once, and seven scans that need one more step to become readable."
+        },
+        {
+          "id": "o-means",
+          "text": "If we start with all of them, the assistant wouldn't know the old studies, and nobody would notice."
+        },
+        {
+          "id": "o-suggest",
+          "text": "I suggest that we start with the six, and Jonas tells us which scans are really important. No blame, no technical words, and a next step."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "A forward deployed engineer builds at the customer, until the software is really used."
+        },
+        {
+          "id": "s-two",
+          "text": "You need the person who pays, the one who uses it, and the one who runs it."
+        },
+        {
+          "id": "s-three",
+          "text": "And on the first day, you look at the real data."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, we sit down next to Jonas, and find the problem behind the wish."
+        }
+      ]
+    }
+  ]
+}

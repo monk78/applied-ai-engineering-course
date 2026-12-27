@@ -1,0 +1,4 @@
+{"_setup":[{"cmd":"uv sync -q"}],
+"see":[{"cmd":"head -6 observed.csv"}],
+"where":[{"cmd":"uv run where.py"}],
+"what_if":[{"cmd":"uv run what_if.py | grep twice"}]}

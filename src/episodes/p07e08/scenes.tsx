@@ -122,11 +122,11 @@ export const Architecture = () => {
       width={STAGE.width}
       height={520}
       nodes={[
-        { id: "q", x: 0, y: 180, w: 260, h: 150, tone: "blue", at: at("d-cache"), title: "Question" },
+        { id: "q", x: 0, y: 40, w: 260, h: 150, tone: "blue", at: at("d-cache"), title: "Question" },
         {
           id: "c",
           x: 400,
-          y: 180,
+          y: 40,
           w: 320,
           h: 150,
           tone: "green",
@@ -137,7 +137,7 @@ export const Architecture = () => {
         {
           id: "s",
           x: 860,
-          y: 180,
+          y: 40,
           w: 320,
           h: 150,
           tone: "blue",
@@ -148,7 +148,7 @@ export const Architecture = () => {
         {
           id: "m",
           x: 1320,
-          y: 180,
+          y: 40,
           w: 360,
           h: 150,
           tone: "violet",
@@ -174,8 +174,8 @@ export const Code = () => {
       <Layer at={0} until={at("k-price")}>
         <Demo
           filename="assistant/llm.py"
-          from={29}
-          to={43}
+          from={30}
+          to={42}
           focus={[
             { lines: [35], at: at("k-usage", "usage."), tone: "violet" },
             { lines: [39, 40, 41], at: at("k-usage", "numbers:"), tone: "blue" },
@@ -425,7 +425,7 @@ export const Summary = () => {
       points={[
         { at: at("s-one"), text: "Look at p50 and p95, not at the average" },
         { at: at("s-two"), text: "Don't ask twice, read less, same things first" },
-        { at: at("s-three"), text: "Many small things go into one batch" },
+        { at: at("s-three"), text: "Measure it, even what everybody recommends" },
       ]}
       next="Security for LLM applications"
       nextAt={at("s-next", "attacks")}

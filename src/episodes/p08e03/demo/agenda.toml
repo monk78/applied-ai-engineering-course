@@ -1,0 +1,35 @@
+minutes = 90
+
+[[block]]
+title = "What we have seen: 98 minutes per question"
+minutes = 10
+who = "us"
+result = "Everybody knows the numbers"
+
+[[block]]
+title = "Which step hurts most? Notes, then votes"
+minutes = 20
+who = "them"
+result = "One step that we work on"
+
+[[block]]
+title = "Break"
+minutes = 5
+
+[[block]]
+title = "What must never happen?"
+minutes = 15
+who = "them"
+result = "A list of limits"
+
+[[block]]
+title = "Sketch the pilot: who, what, how long?"
+minutes = 25
+who = "them"
+result = "Names, papers, and a date"
+
+[[block]]
+title = "Read the decisions aloud"
+minutes = 10
+who = "all"
+result = "Decision log, with owners"

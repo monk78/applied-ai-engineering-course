@@ -1,0 +1,267 @@
+{
+  "id": "p08e03",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Running a customer workshop",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Fourteen people sit in one room, for ninety minutes. That's very expensive. And at the end, everybody says: that was interesting. And nothing happens."
+        },
+        {
+          "id": "i-today",
+          "text": "A good workshop ends with decisions, and not with notes. Today, you'll plan one, and lead it."
+        },
+        {
+          "id": "i-stage",
+          "text": "You don't have to be a great speaker for that. The best leader of a workshop talks the least."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three tools",
+      "beats": [
+        {
+          "id": "c-map",
+          "text": "Before the workshop, you need a stakeholder map. A stakeholder is everybody who can help your project, stop it, or has to live with it."
+        },
+        {
+          "id": "c-agenda",
+          "text": "For the workshop, you need an agenda. But not a list of topics. For every block, you write down what should exist at the end of it."
+        },
+        {
+          "id": "c-log",
+          "text": "And after the workshop, there's the decision log. A list of what was decided, why, and who does the next step."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not just send emails?",
+      "beats": [
+        {
+          "id": "w-hear",
+          "text": "In emails, everybody only answers you. In a room, they hear each other. Priya hears for the first time how often Jonas looks for the same place."
+        },
+        {
+          "id": "w-conflict",
+          "text": "And conflicts become visible early. Maria wants to be quick, and Priya wants to be careful. You want to know that now, and not on the day of the release."
+        },
+        {
+          "id": "w-own",
+          "text": "And the most important reason: what people have decided themselves, they'll support later."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The hiking guide",
+      "beats": [
+        {
+          "id": "a-guide",
+          "text": "Think of a mountain guide. They know the way, and they watch the time. But the others have to walk themselves."
+        },
+        {
+          "id": "a-stop",
+          "text": "And at every crossing, they stop, and ask: is everybody still here? That's all you do in a workshop."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Who has to be there?",
+      "beats": [
+        {
+          "id": "d-axes",
+          "text": "Let's draw our map. How much can this person decide? And how much does the project change their day?"
+        },
+        {
+          "id": "d-maria",
+          "text": "Maria decides a lot. She has to be in the room, at least at the beginning and at the end."
+        },
+        {
+          "id": "d-priya",
+          "text": "Priya can stop everything. So talk to her before the workshop, and ask what worries her. Nobody likes surprises in front of others."
+        },
+        {
+          "id": "d-jonas",
+          "text": "Jonas can't decide much, but his day changes the most. He and his colleagues are the heart of the workshop."
+        },
+        {
+          "id": "d-legal",
+          "text": "And there's somebody whom everybody forgets: the person for data protection. Ask them early, with one short question."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "An agenda with results",
+      "beats": [
+        {
+          "id": "k-block",
+          "text": "Here's our agenda, as a simple file. Every block has a title, a time, and somebody who does most of the talking."
+        },
+        {
+          "id": "k-result",
+          "text": "And the most important line is the result. At the end of this block, there's one step that we work on. If you can't write this line, you don't need the block."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Checking the plan",
+      "beats": [
+        {
+          "id": "l-result",
+          "text": "I check my agendas with a small script. First, it looks for blocks without a result."
+        },
+        {
+          "id": "l-time",
+          "text": "Then, it adds up the minutes. Five of them have to stay free, because something always takes longer."
+        },
+        {
+          "id": "l-talk",
+          "text": "And it counts how long we talk ourselves. More than a third is too much."
+        }
+      ]
+    },
+    {
+      "id": "terminal-first",
+      "section": "terminal",
+      "heading": "Two agendas",
+      "beats": [
+        {
+          "id": "t-first",
+          "text": "This was my first idea. It looks very normal. But we'd talk for eighty-five percent of the time, there isn't a single result, and it's too long, too."
+        },
+        {
+          "id": "t-second",
+          "text": "And here's the second one. It starts with their numbers, and not with our product. Then they write notes, everybody alone and in silence. And then they vote."
+        },
+        {
+          "id": "t-silent",
+          "text": "Silence is important. If people speak at once, the loudest one decides, or the boss. On paper, everybody has the same voice."
+        }
+      ]
+    },
+    {
+      "id": "terminal-log",
+      "section": "terminal",
+      "heading": "The decision log",
+      "beats": [
+        {
+          "id": "g-never",
+          "text": "One question was worth more than all the others: what must never happen? Priya said: papers may never leave our building. This one sentence changes our whole design."
+        },
+        {
+          "id": "g-log",
+          "text": "At the end, we read the decisions aloud. And here they are. Two of them are still open, because an owner or a date is missing."
+        },
+        {
+          "id": "g-send",
+          "text": "On the same day, everybody gets this list. If somebody understood something differently, you'll hear it tomorrow, and not in two months."
+        }
+      ]
+    },
+    {
+      "id": "mistake-demo",
+      "section": "mistakes",
+      "heading": "Mistake 1: the big demo",
+      "beats": [
+        {
+          "id": "m-demo",
+          "text": "The first mistake: you start with a long demo. Then everybody talks about buttons and colors."
+        },
+        {
+          "id": "m-later",
+          "text": "Show your product at the end, or in another meeting. And then with their own papers."
+        }
+      ]
+    },
+    {
+      "id": "mistake-boss",
+      "section": "mistakes",
+      "heading": "Mistake 2: the boss speaks first",
+      "beats": [
+        {
+          "id": "m-boss",
+          "text": "The second one: Maria says her opinion first. From now on, everybody agrees with her. So ask her before the workshop whether she'd speak last. Most bosses like this idea."
+        }
+      ]
+    },
+    {
+      "id": "mistake-fight",
+      "section": "mistakes",
+      "heading": "Mistake 3: solving everything",
+      "beats": [
+        {
+          "id": "m-fight",
+          "text": "And the third one: two people discuss a detail for twenty minutes. Write it down on a separate list, for everybody to see, and go on. It isn't lost, but it's not for today."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. It's minute sixty, and Priya says: I think this whole project is too dangerous. The room is quiet. What do you say?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and say it aloud.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-thanks",
+          "text": "Don't defend yourself. Say: thank you, that's important. What exactly could happen? And then listen, and write it down, with her words."
+        },
+        {
+          "id": "o-turn",
+          "text": "Then ask: what would have to be true, so that you'd feel good about it? Now a no has become a list of requirements. And Priya has helped to build the project."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "Talk to the important people before the workshop."
+        },
+        {
+          "id": "s-two",
+          "text": "Every block needs a result, and the others do the talking."
+        },
+        {
+          "id": "s-three",
+          "text": "And a decision needs an owner, and a date."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, we take the sentence, make research faster, and turn it into something that we can test."
+        }
+      ]
+    }
+  ]
+}

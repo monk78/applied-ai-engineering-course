@@ -16,7 +16,7 @@
         },
         {
           "id": "i-plan",
-          "text": "First we measure. Then we try four ways to save. And then we measure again."
+          "text": "First we measure. Then we try some ways to save. And then we measure again."
         }
       ]
     },
@@ -180,7 +180,7 @@
         },
         {
           "id": "t-p95",
-          "text": "That's why p fifty and p ninety-five are so far apart."
+          "text": "P fifty is nine seconds, and p ninety-five is seventeen. So here's our budget: p ninety-five below twelve seconds, and less than fifty cents for a thousand questions."
         }
       ]
     },
@@ -214,11 +214,11 @@
         },
         {
           "id": "f-result",
-          "text": "The first word comes much earlier, and we pay less than half. But look closely. The cache helps with questions that came before. Only shorter prompts help everybody."
+          "text": "Eleven seconds, and twenty-nine cents. Both are inside our budget. But look closely. The cache helps with questions that came before. Only shorter prompts help everybody."
         },
         {
           "id": "f-batch",
-          "text": "And the batch? When we read in new papers, we need a vector for every chunk. One by one, that's many calls. In one batch, it's only one, and it's faster."
+          "text": "And the batch? For new papers, we need a vector for every chunk. Forty-seven calls, or only one. And here, it isn't faster at all. This computer can't calculate many things at once. A graphics card can, and with a server far away, you'd save forty-six trips. That's why we measure."
         }
       ]
     },
@@ -313,7 +313,7 @@
         },
         {
           "id": "s-three",
-          "text": "Many small things go into one batch."
+          "text": "And measure everything, even what everybody recommends."
         },
         {
           "id": "s-next",

@@ -1,0 +1,282 @@
+{
+  "id": "p08e02",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Discovery",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Maria says: make our research faster, the search is too slow. So we could build a better search tomorrow. And it would be the wrong thing."
+        },
+        {
+          "id": "i-why",
+          "text": "How do we know? We don't, yet. So far, we've only heard a wish. And a wish is often already a solution that somebody has thought of."
+        },
+        {
+          "id": "i-today",
+          "text": "Today we find the problem behind it. With a good conversation, a chair next to Jonas, and a simple list of minutes."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three tools",
+      "beats": [
+        {
+          "id": "c-interview",
+          "text": "The first tool is the discovery interview. It's a conversation in which you want to learn something, and not sell something. You ask, and you're mostly quiet."
+        },
+        {
+          "id": "c-map",
+          "text": "The second one is a workflow map. You write down every step that somebody does today, in the right order, and how long it takes."
+        },
+        {
+          "id": "c-metric",
+          "text": "And the third one is the success metric. One number that says, at the end, whether the work has really become better."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not simply ask what they want?",
+      "beats": [
+        {
+          "id": "w-polite",
+          "text": "Ask people: would you use an assistant? Almost everybody says yes. They're polite, and saying yes costs nothing."
+        },
+        {
+          "id": "w-habit",
+          "text": "And they forget half of what they do. What you do every day, you don't notice anymore."
+        },
+        {
+          "id": "w-past",
+          "text": "So don't ask about the future. Ask about the last time. When did you last look for something in a paper? Show me how you did it."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The doctor",
+      "beats": [
+        {
+          "id": "a-pill",
+          "text": "You go to a doctor and say: I need a pill for my back. A bad doctor gives you the pill."
+        },
+        {
+          "id": "a-ask",
+          "text": "A good one asks: where exactly does it hurt? Since when? What were you doing? And maybe, the reason is your chair."
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "section": "architecture",
+      "heading": "Good and bad questions",
+      "beats": [
+        {
+          "id": "q-bad",
+          "text": "Let's look at some questions. Would a faster search help you? That's a bad one. The answer is already in it."
+        },
+        {
+          "id": "q-last",
+          "text": "Better: tell me about the last question that you had to answer. Now you hear a real story, and not an opinion."
+        },
+        {
+          "id": "q-show",
+          "text": "Can you show me that? Now you see the screen, the thirty open windows, and the paper with the yellow notes."
+        },
+        {
+          "id": "q-hard",
+          "text": "What was the hardest part? And then the most important thing: wait. Count to five. The best sentences come after a pause."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "What Jonas really does",
+      "beats": [
+        {
+          "id": "d-search",
+          "text": "So we sit next to Jonas for one morning. Somebody has asked him whether a nap helps the memory. First, he searches, and finds eight papers."
+        },
+        {
+          "id": "d-read",
+          "text": "Then he opens them all, and skims them."
+        },
+        {
+          "id": "d-again",
+          "text": "And now it gets interesting. He says: I've read that number somewhere. And he opens all of them again, to find the exact place."
+        },
+        {
+          "id": "d-copy",
+          "text": "At the end, he copies the sentence, with the source, into his report. And when he doesn't find it, he asks a colleague."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "A list of minutes",
+      "beats": [
+        {
+          "id": "k-list",
+          "text": "While he works, we write down every step, with the minutes. We do that with three people, and four tasks. It's a simple file, and everybody can read it."
+        },
+        {
+          "id": "k-ask",
+          "text": "Always say why you're doing this. We measure the work, not the person. Otherwise, everybody works differently than usual."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Where does the time go?",
+      "beats": [
+        {
+          "id": "l-add",
+          "text": "And a short script adds it up. Once for every step, and once for every task."
+        },
+        {
+          "id": "l-sort",
+          "text": "Then it sorts the steps, the longest one first, and draws a bar for each."
+        },
+        {
+          "id": "l-median",
+          "text": "And at the end, the median. That's the value in the middle, the same as p fifty in the last phase. That's our success metric: minutes from a question to an answer with its source."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "The surprise",
+      "beats": [
+        {
+          "id": "t-see",
+          "text": "Here's our list. Jonas, and his question about the nap."
+        },
+        {
+          "id": "t-where",
+          "text": "And now the sum. The search takes nine percent. Nine. What takes the most time is something that nobody has mentioned: finding a place again that they've already read."
+        },
+        {
+          "id": "t-metric",
+          "text": "And a task takes about ninety-eight minutes. That's our starting point. Without this number, we could never prove later that we've helped."
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "section": "terminal",
+      "heading": "Back to Maria",
+      "beats": [
+        {
+          "id": "b-say",
+          "text": "So we go back to Maria. We don't say: you were wrong. We say: we've watched three people, and this is what we've seen. May we show you the list?"
+        },
+        {
+          "id": "b-fit",
+          "text": "And our assistant fits very well to it. It answers a question, and shows the exact place in the paper. That's what they're missing."
+        }
+      ]
+    },
+    {
+      "id": "mistake-solution",
+      "section": "mistakes",
+      "heading": "Mistake 1: presenting your solution",
+      "beats": [
+        {
+          "id": "m-talk",
+          "text": "The first mistake: you show your product in the first minutes. From then on, everybody only talks about your product, and not about their work."
+        }
+      ]
+    },
+    {
+      "id": "mistake-one",
+      "section": "mistakes",
+      "heading": "Mistake 2: only one interview",
+      "beats": [
+        {
+          "id": "m-one",
+          "text": "The second one: you talk to one person, and build for this person. Three to five people from different places are a good start. When you hear the same things again, you know enough to begin."
+        }
+      ]
+    },
+    {
+      "id": "mistake-metric",
+      "section": "mistakes",
+      "heading": "Mistake 3: a number that's easy",
+      "beats": [
+        {
+          "id": "m-easy",
+          "text": "And the third one: you count what's easy to count. Number of questions per day, for example. It can go up because the answers are bad, and people have to ask twice."
+        },
+        {
+          "id": "m-real",
+          "text": "A good metric gets better only when the work gets better."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Maria still wants a faster search. Imagine that it were twice as fast. How much of the whole time would that save? And which step would you work on?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and calculate it from our list.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-calc",
+          "text": "Here's the calculation, for every step. A search that's twice as fast saves five percent. Finding the place again saves twenty-two."
+        },
+        {
+          "id": "o-same",
+          "text": "The same effort, but more than four times the effect. And that's a reason that Maria understands at once."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "A wish is often a solution. Look for the problem behind it."
+        },
+        {
+          "id": "s-two",
+          "text": "Ask about the last time, let them show you, and wait."
+        },
+        {
+          "id": "s-three",
+          "text": "Measure how it is today, before you change anything."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, we bring everybody into one room, and lead a workshop that ends with decisions."
+        }
+      ]
+    }
+  ]
+}

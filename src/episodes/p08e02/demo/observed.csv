@@ -1,0 +1,19 @@
+task,step,minutes,who
+nap study,search for papers,9,Jonas
+nap study,open and skim papers,31,Jonas
+nap study,find the exact place again,42,Jonas
+nap study,copy it with the source,8,Jonas
+coffee and sleep,search for papers,12,Jonas
+coffee and sleep,open and skim papers,24,Jonas
+coffee and sleep,ask a colleague,6,Jonas
+coffee and sleep,find the exact place again,55,Jonas
+coffee and sleep,copy it with the source,11,Jonas
+night shifts,search for papers,7,Lena
+night shifts,open and skim papers,38,Lena
+night shifts,find the exact place again,29,Lena
+night shifts,copy it with the source,9,Lena
+light at night,search for papers,10,Tom
+light at night,open and skim papers,27,Tom
+light at night,ask a colleague,14,Tom
+light at night,find the exact place again,47,Tom
+light at night,copy it with the source,7,Tom

@@ -242,7 +242,7 @@ export const TerminalTest = () => {
   const { at } = useCues();
   return (
     <Terminals
-      height={400}
+      height={600}
       panes={[
         {
           title: "Terminal",

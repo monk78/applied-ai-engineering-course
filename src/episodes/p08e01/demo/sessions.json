@@ -1,0 +1,3 @@
+{"_setup":[{"cmd":"uv sync -q; uv run make_folder.py; rm -rf papers"}],
+"claim":[{"cmd":"find shared-folder -name '*.pdf' | wc -l"},{"cmd":"ls shared-folder shared-folder/*"}],
+"look":[{"cmd":"uv run look.py shared-folder"}]}

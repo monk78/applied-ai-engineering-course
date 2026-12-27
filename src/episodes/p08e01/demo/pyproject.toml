@@ -1,0 +1,5 @@
+[project]
+name = "first-look"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = ["pypdf>=7.4.0"]
