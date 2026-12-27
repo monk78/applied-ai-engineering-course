@@ -7,118 +7,285 @@
       "heading": "The research agent",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-hook",
+          "text": "Until now, our assistant can find passages. Today, it starts to work: it makes a plan, waits for a yes, reads, and writes a report."
+        },
+        {
+          "id": "i-parts",
+          "text": "You've built such an agent in phase six. But that one had a comfortable life. One user, and all papers for everybody."
+        },
+        {
+          "id": "i-today",
+          "text": "Today, it works for a certain person. It may only read what this person may read. And every sentence in the report needs a source."
         }
       ]
     },
     {
-      "id": "concept",
+      "id": "idea",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "What comes together",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-graph",
+          "text": "The graph from phase six: steps, with arrows between them."
+        },
+        {
+          "id": "c-interrupt",
+          "text": "The interrupt: the agent stops, and waits for a person."
+        },
+        {
+          "id": "c-memory",
+          "text": "The checkpointer: it saves every step, now in our own database."
+        },
+        {
+          "id": "c-person",
+          "text": "And one question is new: how does the agent know who it's working for?"
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why not in the prompt?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-prompt",
+          "text": "The first idea is often: we tell the model. “You're working for Jonas. Don't show him anything from the management.” That's a request, and not a lock."
+        },
+        {
+          "id": "w-code",
+          "text": "So we don't tell the model anything about permissions. It simply never gets the forbidden texts. What it doesn't know, it can't give away."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The assistant with a borrowed card",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-card",
+          "text": "Imagine a new assistant in the library. They don't get their own key for all rooms. They borrow the card of the person they're working for."
+        },
+        {
+          "id": "a-door",
+          "text": "If they work for Jonas, the doors open that open for Jonas. And if somebody talks them into something, the door to the management still stays closed."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Plan, approve, read, write",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "d-plan",
+          "text": "First, the agent makes a plan: three smaller questions."
+        },
+        {
+          "id": "d-approve",
+          "text": "Then it stops. A person says yes, or changes the plan. That can take a minute, or a weekend."
+        },
+        {
+          "id": "d-read",
+          "text": "For each question, there's a search, and a note. They run side by side."
+        },
+        {
+          "id": "d-write",
+          "text": "And from the notes comes the report. At the end, plain code checks the sources."
+        },
+        {
+          "id": "d-card",
+          "text": "The card of the person goes only to the search. Neither the plan nor the report knows about it."
         }
       ]
     },
     {
       "id": "code",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Reading with a borrowed card",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-config",
+          "text": "Here's the step that reads. The person doesn't come from the state, but from the config. That's the part that our program sets with every call, and no model can change it."
+        },
+        {
+          "id": "k-search",
+          "text": "Then the door that you know: session for this person. And the search inside."
+        },
+        {
+          "id": "k-audit",
+          "text": "Before the model sees a word, we write into the audit log: this person has read this paper."
+        },
+        {
+          "id": "k-note",
+          "text": "Only then does the model write its note. And we keep the source ourselves, next to it. So the model can't invent a page number."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "No source, no sentence",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-split",
+          "text": "And here's my favourite function. It takes the report, and cuts it into sentences."
+        },
+        {
+          "id": "l-check",
+          "text": "Is there a number at the end? And does a note with this number exist? Only then may the sentence stay."
+        },
+        {
+          "id": "l-drop",
+          "text": "If nothing is left, we say so honestly: I can't find that in your papers."
+        },
+        {
+          "id": "l-code",
+          "text": "There's no model in here, only plain code. So we can test it, and it takes no time."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "terminal-test",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Three small tests",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-tests",
+          "text": "A sentence without a source goes. An invented source goes, too. And without any source, there's no report. Three tests, without a language model."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-ask",
+      "section": "terminal",
+      "heading": "Jonas asks",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "q-ask",
+          "text": "Now for real. Jonas wants to know if a short nap helps the memory. Here's the plan: three questions. And now, the program has ended! There's nothing running anymore."
+        },
+        {
+          "id": "q-lena",
+          "text": "Lena tries to approve his plan. There's no such research, says the database. That's the lock from episode two."
+        },
+        {
+          "id": "q-approve",
+          "text": "Now Jonas approves it himself. The agent finds its memory in the database, and goes on."
+        },
+        {
+          "id": "q-report",
+          "text": "And here's the report. Every sentence with a number. And look at the second one: it says openly what the paper doesn't answer."
+        }
+      ]
+    },
+    {
+      "id": "terminal-lena",
+      "section": "terminal",
+      "heading": "The same question, another person",
+      "beats": [
+        {
+          "id": "r-lena",
+          "text": "Now Lena asks exactly the same question. She isn't in the sleep lab."
+        },
+        {
+          "id": "r-nothing",
+          "text": "She gets an honest: I can't find that in your papers. No hint that there would be something."
+        },
+        {
+          "id": "r-audit",
+          "text": "And the audit log shows it: for Lena, the agent only looked at papers that are for everybody. They didn't fit, so there was no report."
+        }
+      ]
+    },
+    {
+      "id": "mistake-state",
+      "section": "mistakes",
+      "heading": "Mistake 1: the person in the state",
+      "beats": [
+        {
+          "id": "m-state",
+          "text": "The first mistake: putting the person and their teams into the state of the graph. The state is saved. If Jonas leaves the team on Friday, an old research still has his old permissions on Monday. So pass them in fresh, with every call."
+        }
+      ]
+    },
+    {
+      "id": "mistake-super",
+      "section": "mistakes",
+      "heading": "Mistake 2: one agent with all rights",
+      "beats": [
+        {
+          "id": "m-super",
+          "text": "The second one: the agent has its own account that can read everything, and afterwards, it's supposed to be careful. Then one clever sentence in a PDF is enough, and it isn't careful anymore."
+        }
+      ]
+    },
+    {
+      "id": "mistake-trust",
+      "section": "mistakes",
+      "heading": "Mistake 3: a source is not a proof",
+      "beats": [
+        {
+          "id": "m-trust",
+          "text": "And the third one: there's a number, so it must be true. No. Our check only knows that the source exists. If it really says that, a person has to look. That's why the page is there."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. Not every question in a plan is a good one. Change the program, so that Jonas can leave questions out when he approves. For example: without number two and three."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here. It takes only two changed lines."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-code",
+          "text": "Here they are. The numbers come from the command line, and these questions fall out of the plan."
+        },
+        {
+          "id": "o-run",
+          "text": "Jonas asks how long a nap should be. He leaves out number two and three, so only one search runs. That's faster, and cheaper."
+        },
+        {
+          "id": "o-look",
+          "text": "And there's our third mistake, live! “The recommended duration is twenty minutes.” The study only tested twenty minutes. It never compared anything. So the source exists, but the sentence says too much."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "z-one",
+          "text": "The agent borrows the permissions of the person."
+        },
+        {
+          "id": "z-two",
+          "text": "The person comes from our program, with every call, and never from the model."
+        },
+        {
+          "id": "z-three",
+          "text": "No sentence without a source. But a person still has to look."
+        },
+        {
+          "id": "z-next",
+          "text": "Nobody at Halden wants to type commands. Next time, the agent gets a door for everybody: the API, with live updates, and an exam before every release."
         }
       ]
     }
