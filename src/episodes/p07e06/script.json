@@ -180,7 +180,7 @@
         },
         {
           "id": "t-failed",
-          "text": "Look at the first line. More than a hundred requests failed."
+          "text": "Look at the first line. More than four hundred requests failed."
         },
         {
           "id": "t-rolling",
@@ -282,6 +282,7 @@
         },
         {
           "id": "o-scale",
+          "holdSec": 2.5,
           "text": "So one option is enough. Scale worker equals three. And a moment later, there are three."
         }
       ]

@@ -21,7 +21,9 @@ def setup(app: FastAPI) -> None:
     provider = TracerProvider()
     provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
     trace.set_tracer_provider(provider)
-    FastAPIInstrumentor.instrument_app(app, excluded_urls="health,metrics")
+    FastAPIInstrumentor.instrument_app(
+        app, excluded_urls="health,metrics", exclude_spans=["send", "receive"]
+    )
     HTTPXClientInstrumentor().instrument()
     SQLAlchemyInstrumentor().instrument(engine=engine)
     structlog.configure(
