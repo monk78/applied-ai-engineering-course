@@ -1,0 +1,336 @@
+{
+  "id": "p04e10",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "A provider-neutral LLM layer",
+      "beats": [
+        {
+          "id": "i-now",
+          "text": "We have two kinds of models now. One on our own machine, and one from a company, somewhere on the internet."
+        },
+        {
+          "id": "i-change",
+          "text": "And this will change. Prices change, models disappear, and a customer says: our data must not leave the house."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we build our app in a way that it doesn't care. Changing the model should be one line in the settings."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Two new words",
+      "beats": [
+        {
+          "id": "c-adapter",
+          "text": "The idea behind it is called the adapter pattern. An adapter is a small class that translates. On one side, it has the shape that we want. On the other side, it speaks the language of the provider."
+        },
+        {
+          "id": "c-protocol",
+          "text": "And how do we describe the shape that we want? In Python, with a Protocol. It lists the methods that a class must have. If you know TypeScript, it's like an interface."
+        },
+        {
+          "id": "c-ours",
+          "text": "And here's the important part. We decide on this shape, and not the provider."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "What happens without it?",
+      "beats": [
+        {
+          "id": "w-spread",
+          "text": "Without an adapter, the provider is everywhere. Its client, its error classes, its answer format, in twenty files."
+        },
+        {
+          "id": "w-swap",
+          "text": "Then a new provider means twenty changes. And you'll forget one."
+        },
+        {
+          "id": "w-test",
+          "text": "And your tests need a real model. So they're slow, and they cost money."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The travel plug",
+      "beats": [
+        {
+          "id": "a-plug",
+          "text": "You know adapters from travelling. Your laptop has one plug, and every country has another socket."
+        },
+        {
+          "id": "a-between",
+          "text": "You don't buy a new laptop for each country. You put a small adapter in between."
+        },
+        {
+          "id": "a-new",
+          "text": "And if you go to a new country, then you only need a new adapter. The laptop stays the same."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "One shape, many models",
+      "beats": [
+        {
+          "id": "r-app",
+          "text": "On the left, there's our app. It only knows one thing: something that can answer."
+        },
+        {
+          "id": "r-local",
+          "text": "The first adapter talks to {Ollama.|oh-llama.} In the format of {Ollama.|oh-llama.}"
+        },
+        {
+          "id": "r-hosted",
+          "text": "The second one talks to a hosted provider, in its format."
+        },
+        {
+          "id": "r-fake",
+          "text": "And the third one isn't a model at all. It always says the same thing. That's for our tests."
+        },
+        {
+          "id": "r-choose",
+          "text": "One function reads the settings, and picks one of them. Nobody else knows which one."
+        }
+      ]
+    },
+    {
+      "id": "code-shape",
+      "section": "code",
+      "heading": "The shape that we want",
+      "beats": [
+        {
+          "id": "k-answer",
+          "text": "We start with our own shape. An answer has a text, a number of tokens, and the name of the model."
+        },
+        {
+          "id": "k-protocol",
+          "text": "Then the Protocol. Everything that has this method is an LLM for us. The three dots mean: there's no code here."
+        },
+        {
+          "id": "k-error",
+          "text": "And we need our own error, too. It says: there's no answer. Whoever the provider is."
+        }
+      ]
+    },
+    {
+      "id": "lines-local",
+      "section": "line-by-line",
+      "heading": "The adapter for Ollama",
+      "beats": [
+        {
+          "id": "l-init",
+          "text": "Here's the adapter for {Ollama.|oh-llama.} When we create it, it remembers the model."
+        },
+        {
+          "id": "l-body",
+          "text": "The method builds the request in the format of {Ollama.|oh-llama.} The rules are called system there, and the question is called prompt."
+        },
+        {
+          "id": "l-error",
+          "text": "If something goes wrong, we catch the error of {httpx,|H T T P X,} and raise our own."
+        },
+        {
+          "id": "l-from",
+          "text": "The word from keeps the original error. So in the log, you can still see what really happened."
+        },
+        {
+          "id": "l-tokens",
+          "text": "And here we translate the answer. {Ollama|oh-llama} counts the tokens in two parts, so we add them up."
+        }
+      ]
+    },
+    {
+      "id": "lines-hosted",
+      "section": "line-by-line",
+      "heading": "The adapter for a hosted model",
+      "beats": [
+        {
+          "id": "m-same",
+          "text": "The hosted one looks different inside. There's a key, a list of messages, and another kind of answer."
+        },
+        {
+          "id": "m-out",
+          "text": "But look at the first and the last line. The same method, and the same result. That's the whole trick."
+        }
+      ]
+    },
+    {
+      "id": "lines-choose",
+      "section": "line-by-line",
+      "heading": "Choose in one place",
+      "beats": [
+        {
+          "id": "n-get",
+          "text": "This function reads the settings, and returns the right adapter."
+        },
+        {
+          "id": "n-app",
+          "text": "And our endpoint gets it with Depends. You know that from the database. It doesn't import OpenAI, and it doesn't know {Ollama.|oh-llama.}"
+        },
+        {
+          "id": "n-503",
+          "text": "If there's no answer, the user gets a {503,|five oh three,} and a friendly sentence."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "One line in the settings",
+      "beats": [
+        {
+          "id": "t-local",
+          "text": "Let's try it. The provider is {Ollama,|oh-llama,} and our summary comes from {Qwen.|choowen.}"
+        },
+        {
+          "id": "t-hosted",
+          "text": "Now I change one line. I don't even restart the server. And the answer comes from the other provider. It's my practice server, so its answer is made up. With a real one, you'd only enter the address and your key."
+        },
+        {
+          "id": "t-imports",
+          "text": "And who knows the library of the provider? One file. Everything else is free of it."
+        }
+      ]
+    },
+    {
+      "id": "tests",
+      "section": "terminal",
+      "heading": "Tests without a model",
+      "beats": [
+        {
+          "id": "f-fake",
+          "text": "The nicest part is testing. This fake model is one line long. It fits, because it has the right method. It doesn't have to inherit from anything."
+        },
+        {
+          "id": "f-override",
+          "text": "We put it in with dependency overrides. And a second one always fails, so we can test the bad day, too."
+        },
+        {
+          "id": "f-run",
+          "text": "Two tests, and no model was running for them."
+        }
+      ]
+    },
+    {
+      "id": "mistake-leak",
+      "section": "mistakes",
+      "heading": "Mistake 1: the provider leaks out",
+      "beats": [
+        {
+          "id": "x-leak",
+          "text": "Mistake one. The adapter returns the original answer of the provider, or lets its errors through."
+        },
+        {
+          "id": "x-then",
+          "text": "Then the rest of the app depends on it again, and the adapter is only decoration."
+        }
+      ]
+    },
+    {
+      "id": "mistake-all",
+      "section": "mistakes",
+      "heading": "Mistake 2: covering everything",
+      "beats": [
+        {
+          "id": "y-all",
+          "text": "Mistake two. You try to support every feature of every provider. Pictures, voices, fifty settings."
+        },
+        {
+          "id": "y-need",
+          "text": "Your shape only needs what your app really uses. Today, that's one method. Add the next one when you need it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-same",
+      "section": "mistakes",
+      "heading": "Mistake 3: believing they're equal",
+      "beats": [
+        {
+          "id": "z-same",
+          "text": "And mistake three. The code can swap models. But that doesn't mean that they answer equally well. A prompt that works with one can fail with the other."
+        },
+        {
+          "id": "z-test",
+          "text": "So after each change, run your comparison from two episodes ago."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Sometimes, a provider is down. Write a class with two models: a first one, and a second one."
+        },
+        {
+          "id": "e-do",
+          "text": "It asks the first one. And if that fails, it asks the second."
+        },
+        {
+          "id": "e-hint",
+          "text": "One hint: this class is an LLM, too. So it needs the same method."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here's mine. It tries the first model. If our own error comes, it asks the second."
+        },
+        {
+          "id": "s-any",
+          "text": "And because it has the right shape, the app can use it like any other model."
+        },
+        {
+          "id": "s-out",
+          "text": "Here, the first address is wrong on purpose. So the local model answers. That's called a fallback."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "Your app decides on the shape, and the adapters translate."
+        },
+        {
+          "id": "u-two",
+          "text": "Translate the errors, too."
+        },
+        {
+          "id": "u-three",
+          "text": "And with a fake model, your tests are fast and free."
+        },
+        {
+          "id": "u-next",
+          "text": "That's the end of phase four. Our assistant can talk to any model now. But it can only read what we give it. In the next phase, it learns to search in thousands of pages. It starts with a surprising idea: meaning, as numbers."
+        }
+      ]
+    }
+  ]
+}

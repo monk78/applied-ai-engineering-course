@@ -1,0 +1,79 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "SOURCES.md": "# Sources\n\n- `paper.txt` is the text of \"Fast, Consistent Tokenization of Natural Language Text\" by Lincoln A. Mullen,\n  Kenneth Benoit, Os Keyes, Dmitry Selivanov and Jeffrey Arnold, Journal of Open Source Software 3(23), 655 (2018),\n  https://doi.org/10.21105/joss.00655, licensed under CC BY 4.0. Citation keys and links were removed.\n",
+    "choose.py": "from hosted import HostedLLM\nfrom llm import LLM\nfrom local import OllamaLLM\nfrom settings import Settings\n\n\ndef get_llm() -> LLM:\n    s = Settings()\n    if s.llm_provider == \"ollama\":\n        return OllamaLLM(s.ollama_model)\n    return HostedLLM(s.hosted_url, s.hosted_key.get_secret_value(), s.hosted_model)\n",
+    "example.env": "LLM_PROVIDER=ollama\nOLLAMA_MODEL=qwen3:4b-instruct\nHOSTED_URL=http://localhost:9000/v1\nHOSTED_KEY=practice-key\nHOSTED_MODEL=practice-1\n",
+    "fallback.py": "from llm import LLM, Answer, LLMError\n\n\nclass FallbackLLM:\n    def __init__(self, first: LLM, second: LLM) -> None:\n        self.first = first\n        self.second = second\n\n    def answer(self, rules: str, question: str) -> Answer:\n        try:\n            return self.first.answer(rules, question)\n        except LLMError as error:\n            print(f\"First model failed: {error}\")\n            return self.second.answer(rules, question)\n",
+    "hosted.py": "from openai import OpenAI, OpenAIError\n\nfrom llm import Answer, LLMError\n\n\nclass HostedLLM:\n    def __init__(self, url: str, key: str, model: str) -> None:\n        self.client = OpenAI(base_url=url, api_key=key, timeout=20)\n        self.model = model\n\n    def answer(self, rules: str, question: str) -> Answer:\n        messages = [{\"role\": \"system\", \"content\": rules}, {\"role\": \"user\", \"content\": question}]\n        try:\n            response = self.client.chat.completions.create(model=self.model, messages=messages)\n        except OpenAIError as error:\n            raise LLMError(str(error)) from error\n        text = response.choices[0].message.content\n        return Answer(text, response.usage.total_tokens, self.model)\n",
+    "llm.py": "from dataclasses import dataclass\nfrom typing import Protocol\n\n\n@dataclass\nclass Answer:\n    text: str\n    tokens: int\n    model: str\n\n\nclass LLM(Protocol):\n    def answer(self, rules: str, question: str) -> Answer: ...\n\n\nclass LLMError(Exception):\n    \"\"\"The model gave no answer, whoever runs it.\"\"\"\n",
+    "local.py": "import httpx\n\nfrom llm import Answer, LLMError\n\n\nclass OllamaLLM:\n    def __init__(self, model: str, url: str = \"http://localhost:11434\") -> None:\n        self.client = httpx.Client(base_url=url, timeout=120)\n        self.model = model\n\n    def answer(self, rules: str, question: str) -> Answer:\n        body = {\"model\": self.model, \"system\": rules, \"prompt\": question, \"stream\": False}\n        try:\n            response = self.client.post(\"/api/generate\", json=body).raise_for_status()\n        except httpx.HTTPError as error:\n            raise LLMError(str(error)) from error\n        data = response.json()\n        tokens = data[\"prompt_eval_count\"] + data[\"eval_count\"]\n        return Answer(data[\"response\"], tokens, self.model)\n",
+    "main.py": "from pathlib import Path\nfrom typing import Annotated\n\nfrom fastapi import Depends, FastAPI, HTTPException\n\nfrom choose import get_llm\nfrom llm import LLM, Answer, LLMError\n\napp = FastAPI()\nPAPER = Path(\"paper.txt\").read_text()\n\n\n@app.get(\"/summary\")\ndef summary(llm: Annotated[LLM, Depends(get_llm)]) -> Answer:\n    try:\n        return llm.answer(\"Summarise this paper in one short sentence.\", PAPER)\n    except LLMError:\n        raise HTTPException(503, \"The model is not available, please try again later\")\n",
+    "paper.txt": "Fast, Consistent Tokenization of Natural Language Text\n\nLincoln A. Mullen, Kenneth Benoit, Os Keyes, Dmitry Selivanov, Jeffrey Arnold\n\nComputational text analysis usually proceeds according to a series of well-defined steps. After importing texts, the usual next step is to turn the human-readable text into machine-readable tokens. Tokens are defined as segments of a text identified as meaningful units for the purpose of analyzing the text. They may consist of individual words or of larger or smaller segments, such as word sequences, word subsequences, paragraphs, sentences, or lines. Tokenization is the process of splitting the text into these smaller pieces, and it often involves preprocessing the text to remove punctuation and transform all tokens into lowercase. Decisions made during tokenization have a significant effect on subsequent analysis. Especially for large corpora, tokenization can be computationally expensive, and tokenization is highly language dependent. Efficiency and correctness are therefore paramount concerns for tokenization.\n\nThe tokenizers package for R provides fast, consistent tokenization for natural language text. (The package is available on GitHub and archived on Zenodo.) Each of the tokenizers expects a consistent input and returns a consistent output, so that the tokenizers can be used interchangeably with one another or relied on in other packages. To ensure the correctness of output, the package depends on the stringi package, which implements Unicode support for R. To ensure the speed of tokenization, key components such as the n-gram and skip n-gram tokenizers are written using the Rcpp package. The tokenizers package is part of the rOpenSci project.\n\nThe most important tokenizers in the current version of the package can be grouped as follows:\n\n- tokenizers for characters and shingled characters\n- tokenizers for words and word stems, as well as for Penn Treebank tokens\n- tokenizers n-grams and skip n-grams\n- tokenizers for tweets, which preserve formatting of usernames and hashtags\n\nIn addition the package provides functions for splitting longer documents into sentences and paragraphs, or for splitting a long text into smaller chunks each with the same number of words. This allows users to treat parts of very long texts as documents in their own right. The package also provides functions for counting words, characters, and sentences.\n\nThe tokenizers in this package can be used on their own, or they can be wrapped by higher-level R packages. For instance, the tokenizers package is a dependency for the tidytext, text2vec, and textreuse packages. More broadly, the output of the tokenization functions follows the guidelines set by the text-interchange format defined at an rOpenSci Text Workshop in 2017. Other packages which buy into the text-interchange format can thus use the tokenizers package interchangeably.\n\nThe tokenizers package has research applications in any discipline which uses computational text analysis. The package was originally created for historical research into the use of the Bible in American newspapers and into the borrowing of legal codes of civil procedure in the nineteenth-century United States. The tokenizers package underlies the tidytext package, and via that package tokenizers has been used in disciplines such as political science, social science, communication studies, English, and the digital humanities more generally.\n",
+    "provider.py": "\"\"\"A practice provider. It speaks the usual interface, but only pretends to think.\"\"\"\n\nfrom fastapi import FastAPI, Request\n\napp = FastAPI()\n\n\n@app.post(\"/v1/chat/completions\")\nasync def complete(request: Request) -> dict:\n    body = await request.json()\n    message = {\"role\": \"assistant\", \"content\": \"A practice summary from the hosted model.\"}\n    return {\n        \"id\": \"practice\",\n        \"object\": \"chat.completion\",\n        \"created\": 0,\n        \"model\": body[\"model\"],\n        \"choices\": [{\"index\": 0, \"message\": message, \"finish_reason\": \"stop\"}],\n        \"usage\": {\"prompt_tokens\": 40, \"completion_tokens\": 8, \"total_tokens\": 48},\n    }\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"fastapi[standard]>=0.139.0\",\n    \"httpx>=0.29.0\",\n    \"openai>=3.76.0\",\n    \"pydantic-settings>=2.14.0\",\n    \"pytest>=9.0.0\",\n]\n",
+    "settings.py": "from typing import Literal\n\nfrom pydantic import SecretStr\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_file=\".env\")\n\n    llm_provider: Literal[\"ollama\", \"hosted\"]\n    ollama_model: str\n    hosted_url: str\n    hosted_key: SecretStr\n    hosted_model: str\n",
+    "solution.py": "from fallback import FallbackLLM\nfrom hosted import HostedLLM\nfrom local import OllamaLLM\n\nllm = FallbackLLM(\n    HostedLLM(\"http://localhost:1/v1\", \"wrong-address\", \"practice-1\"),\n    OllamaLLM(\"qwen3:4b-instruct\"),\n)\nprint(llm.answer(\"Answer in one short sentence.\", \"What is a library?\"))\n",
+    "test_summary.py": "from fastapi.testclient import TestClient\n\nfrom choose import get_llm\nfrom llm import Answer, LLMError\nfrom main import app\n\n\nclass FakeLLM:\n    def answer(self, rules: str, question: str) -> Answer:\n        return Answer(\"A short summary.\", 7, \"fake\")\n\n\nclass BrokenLLM:\n    def answer(self, rules: str, question: str) -> Answer:\n        raise LLMError(\"no connection\")\n\n\nclient = TestClient(app)\n\n\ndef test_summary() -> None:\n    app.dependency_overrides[get_llm] = FakeLLM\n    assert client.get(\"/summary\").json()[\"text\"] == \"A short summary.\"\n\n\ndef test_model_is_down() -> None:\n    app.dependency_overrides[get_llm] = BrokenLLM\n    assert client.get(\"/summary\").status_code == 503\n"
+  },
+  "sessions": {
+    "imports": [
+      {
+        "kind": "shell",
+        "input": "grep -l openai *.py",
+        "output": "hosted.py\n",
+        "exitCode": 0
+      }
+    ],
+    "tests": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest -q",
+        "output": "..                                                                       [100%]\n2 passed in 1.11s\n",
+        "exitCode": 0
+      }
+    ],
+    "local": [
+      {
+        "kind": "shell",
+        "input": "grep PROVIDER .env",
+        "output": "LLM_PROVIDER=ollama\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/summary | jq",
+        "output": "{\n  \"text\": \"The *tokenizers* R package provides fast, consistent, and language-agnostic tokenization of natural language text, enabling reliable and efficient text analysis across disciplines through standardized, Unicode-aware processing and integration with other R text analysis tools.\",\n  \"tokens\": 729,\n  \"model\": \"qwen3:4b-instruct\"\n}\n",
+        "exitCode": 0
+      }
+    ],
+    "hosted": [
+      {
+        "kind": "shell",
+        "input": "sed -i 's/PROVIDER=ollama/PROVIDER=hosted/' .env",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "grep PROVIDER .env",
+        "output": "LLM_PROVIDER=hosted\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "curl -s localhost:8000/summary | jq",
+        "output": "{\n  \"text\": \"A practice summary from the hosted model.\",\n  \"tokens\": 48,\n  \"model\": \"practice-1\"\n}\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py",
+        "output": "First model failed: Connection error.\nAnswer(text='A library is a collection of books, media, and resources organized for easy access and use by the public or a specific group.', tokens=51, model='qwen3:4b-instruct')\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

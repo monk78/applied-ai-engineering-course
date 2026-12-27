@@ -1,0 +1,57 @@
+{
+  "_setup": [
+    {
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "uv sync -q"
+    },
+    {
+      "start": {
+        "cmd": "uv run uvicorn provider:app --port 9000",
+        "ready": "startup complete",
+        "name": "provider"
+      }
+    },
+    {
+      "start": {
+        "cmd": "uv run uvicorn main:app",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "imports": [
+    {
+      "cmd": "grep -l openai *.py"
+    }
+  ],
+  "tests": [
+    {
+      "cmd": "uv run pytest -q"
+    }
+  ],
+  "local": [
+    {
+      "cmd": "grep PROVIDER .env"
+    },
+    {
+      "cmd": "curl -s localhost:8000/summary | jq"
+    }
+  ],
+  "hosted": [
+    {
+      "cmd": "sed -i 's/PROVIDER=ollama/PROVIDER=hosted/' .env"
+    },
+    {
+      "cmd": "grep PROVIDER .env"
+    },
+    {
+      "cmd": "curl -s localhost:8000/summary | jq"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
+    }
+  ]
+}

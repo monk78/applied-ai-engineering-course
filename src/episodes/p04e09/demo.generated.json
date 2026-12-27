@@ -1,0 +1,119 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "Modelfile": "FROM qwen3:4b-instruct\nPARAMETER num_ctx 8192\nPARAMETER temperature 0\n",
+    "SOURCES.md": "# Sources\n\n- `paper.txt` is the text of \"Fast, Consistent Tokenization of Natural Language Text\" by Lincoln A. Mullen,\n  Kenneth Benoit, Os Keyes, Dmitry Selivanov and Jeffrey Arnold, Journal of Open Source Software 3(23), 655 (2018),\n  https://doi.org/10.21105/joss.00655, licensed under CC BY 4.0. Citation keys and links were removed.\n- Qwen3 4B Instruct 2507 and SmolLM2 1.7B Instruct: Apache License 2.0.\n",
+    "Tutor": "FROM qwen3:4b-instruct\nPARAMETER temperature 0\nSYSTEM \"\"\"\nYou explain technical words to beginners.\nAlways use one example from daily life. At most two sentences.\n\"\"\"\n",
+    "example.env": "LLM_BASE_URL=http://localhost:11434/v1\nLLM_API_KEY=ollama\nLLM_MODEL=qwen3:4b-instruct\n",
+    "llm.py": "from openai import OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n)\n",
+    "long.py": "import sys\nfrom pathlib import Path\n\nfrom openai import BadRequestError\n\nfrom llm import client\n\npapers = Path(\"paper.txt\").read_text() * 8  # as long as eight papers\n\ntry:\n    response = client.chat.completions.create(\n        model=sys.argv[1],\n        messages=[{\"role\": \"user\", \"content\": f\"{papers}\\n\\nWho is the first author?\"}],\n    )\n    print(response.choices[0].message.content)\nexcept BadRequestError as error:\n    print(error.body[\"message\"])\n",
+    "memory.py": "def gigabytes(billion_parameters: float, bits: int) -> float:\n    return billion_parameters * bits / 8\n\n\nprint(\"parameters  16 bits   8 bits   4 bits\")\nfor size in (1.7, 4, 8, 70):\n    row = [f\"{gigabytes(size, bits):6.1f} GB\" for bits in (16, 8, 4)]\n    print(f\"{size:9}B\", *row)\n",
+    "paper.txt": "Fast, Consistent Tokenization of Natural Language Text\n\nLincoln A. Mullen, Kenneth Benoit, Os Keyes, Dmitry Selivanov, Jeffrey Arnold\n\nComputational text analysis usually proceeds according to a series of well-defined steps. After importing texts, the usual next step is to turn the human-readable text into machine-readable tokens. Tokens are defined as segments of a text identified as meaningful units for the purpose of analyzing the text. They may consist of individual words or of larger or smaller segments, such as word sequences, word subsequences, paragraphs, sentences, or lines. Tokenization is the process of splitting the text into these smaller pieces, and it often involves preprocessing the text to remove punctuation and transform all tokens into lowercase. Decisions made during tokenization have a significant effect on subsequent analysis. Especially for large corpora, tokenization can be computationally expensive, and tokenization is highly language dependent. Efficiency and correctness are therefore paramount concerns for tokenization.\n\nThe tokenizers package for R provides fast, consistent tokenization for natural language text. (The package is available on GitHub and archived on Zenodo.) Each of the tokenizers expects a consistent input and returns a consistent output, so that the tokenizers can be used interchangeably with one another or relied on in other packages. To ensure the correctness of output, the package depends on the stringi package, which implements Unicode support for R. To ensure the speed of tokenization, key components such as the n-gram and skip n-gram tokenizers are written using the Rcpp package. The tokenizers package is part of the rOpenSci project.\n\nThe most important tokenizers in the current version of the package can be grouped as follows:\n\n- tokenizers for characters and shingled characters\n- tokenizers for words and word stems, as well as for Penn Treebank tokens\n- tokenizers n-grams and skip n-grams\n- tokenizers for tweets, which preserve formatting of usernames and hashtags\n\nIn addition the package provides functions for splitting longer documents into sentences and paragraphs, or for splitting a long text into smaller chunks each with the same number of words. This allows users to treat parts of very long texts as documents in their own right. The package also provides functions for counting words, characters, and sentences.\n\nThe tokenizers in this package can be used on their own, or they can be wrapped by higher-level R packages. For instance, the tokenizers package is a dependency for the tidytext, text2vec, and textreuse packages. More broadly, the output of the tokenization functions follows the guidelines set by the text-interchange format defined at an rOpenSci Text Workshop in 2017. Other packages which buy into the text-interchange format can thus use the tokenizers package interchangeably.\n\nThe tokenizers package has research applications in any discipline which uses computational text analysis. The package was originally created for historical research into the use of the Bible in American newspapers and into the borrowing of legal codes of civil procedure in the nineteenth-century United States. The tokenizers package underlies the tidytext package, and via that package tokenizers has been used in disciplines such as political science, social science, communication studies, English, and the digital humanities more generally.\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"httpx==0.29.0\",\n    \"openai>=3.76.0\",\n    \"pydantic-settings>=2.14.0\",\n]\n",
+    "rounding.py": "weights = [0.0213, -0.4711, 0.1832, 0.3307]\nstep = 1 / 16  # 4 bits: only sixteen different steps\n\nfor weight in weights:\n    number = round(weight / step)\n    print(f\"{weight:8} is stored as {number:3}, and read as {number * step:8}\")\n",
+    "settings.py": "from pydantic import SecretStr\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_file=\".env\")\n\n    llm_base_url: str\n    llm_api_key: SecretStr\n    llm_model: str\n\n\nsettings = Settings()\n",
+    "setup.sh": "# 1. Install Ollama from https://ollama.com/download\n# 2. Download the model, about 2.5 GB. You only do this once\nollama pull qwen3:4b-instruct\n# 3. Try it\nollama run qwen3:4b-instruct \"Say hello\"\n",
+    "speed.py": "import sys\n\nimport httpx\n\nOLLAMA = \"http://localhost:11434/api\"\n\n\ndef answer(model: str, prompt: str) -> dict:\n    options = {\"temperature\": 0, \"num_predict\": 60}\n    body = {\"model\": model, \"prompt\": prompt, \"stream\": False, \"options\": options}\n    return httpx.post(f\"{OLLAMA}/generate\", json=body, timeout=300).json()\n\n\ndef memory(model: str) -> float:\n    loaded = httpx.get(f\"{OLLAMA}/ps\").json()[\"models\"]\n    return next(m[\"size\"] for m in loaded if m[\"name\"] == model) / 1e9\n\n\nfor model in sys.argv[1:]:\n    answer(model, \"Hello\")  # loads the model\n    result = answer(model, \"What is a museum?\")\n    speed = result[\"eval_count\"] / result[\"eval_duration\"] * 1e9\n    print(f\"{model:12} {memory(model):.1f} GB of memory, {speed:4.1f} tokens per second\")\n    httpx.post(f\"{OLLAMA}/generate\", json={\"model\": model, \"keep_alive\": 0})  # unload\n",
+    "summary.py": "from pathlib import Path\n\nfrom llm import client\nfrom settings import settings\n\nRULE = \"Summarise the paper in two short sentences for a software engineer.\"\npaper = Path(\"paper.txt\").read_text()\n\nresponse = client.chat.completions.create(\n    model=settings.llm_model,\n    messages=[{\"role\": \"system\", \"content\": RULE}, {\"role\": \"user\", \"content\": paper}],\n)\nprint(response.choices[0].message.content)\n"
+  },
+  "sessions": {
+    "list": [
+      {
+        "kind": "shell",
+        "input": "ollama list | grep qwen",
+        "output": "qwen3:4b-instruct    d30ab41a7fc4    2.5 GB    31 minutes ago    \n",
+        "exitCode": 0
+      }
+    ],
+    "run": [
+      {
+        "kind": "shell",
+        "input": "ollama run qwen3:4b-instruct \"What is a language model? One sentence.\"",
+        "output": "A language model is a type of artificial intelligence that predicts the next word or sequence of words in a sentence based on the context of previous words.\n\n",
+        "exitCode": 0
+      }
+    ],
+    "memory": [
+      {
+        "kind": "shell",
+        "input": "uv run memory.py",
+        "output": "parameters  16 bits   8 bits   4 bits\n      1.7B    3.4 GB    1.7 GB    0.8 GB\n        4B    8.0 GB    4.0 GB    2.0 GB\n        8B   16.0 GB    8.0 GB    4.0 GB\n       70B  140.0 GB   70.0 GB   35.0 GB\n",
+        "exitCode": 0
+      }
+    ],
+    "rounding": [
+      {
+        "kind": "shell",
+        "input": "uv run rounding.py",
+        "output": "  0.0213 is stored as   0, and read as      0.0\n -0.4711 is stored as  -8, and read as     -0.5\n  0.1832 is stored as   3, and read as   0.1875\n  0.3307 is stored as   5, and read as   0.3125\n",
+        "exitCode": 0
+      }
+    ],
+    "files": [
+      {
+        "kind": "shell",
+        "input": "ollama list | grep smollm2",
+        "output": "smollm2:q4           b4ee90f88c6a    1.1 GB    2 minutes ago     \nsmollm2:q8           0470c41d52f0    1.8 GB    2 minutes ago     \nsmollm2:f16          3bcc9bc72d21    3.4 GB    3 minutes ago     \n",
+        "exitCode": 0
+      }
+    ],
+    "speed": [
+      {
+        "kind": "shell",
+        "input": "uv run speed.py smollm2:f16 smollm2:q8 smollm2:q4",
+        "output": "smollm2:f16  4.5 GB of memory,  8.1 tokens per second\nsmollm2:q8   3.0 GB of memory, 16.1 tokens per second\nsmollm2:q4   2.0 GB of memory, 14.6 tokens per second\n",
+        "exitCode": 0
+      }
+    ],
+    "long": [
+      {
+        "kind": "shell",
+        "input": "uv run long.py qwen3:4b-instruct",
+        "output": "request (5286 tokens) exceeds the available context size (4096 tokens), try increasing it\n",
+        "exitCode": 0
+      }
+    ],
+    "create": [
+      {
+        "kind": "shell",
+        "input": "ollama create assistant -f Modelfile",
+        "output": "gathering model components\nusing existing layer sha256:3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597\nusing existing layer sha256:e0b94dd2f8bada5064b6e1a5a46d99e56bad06ce37c9b8b95fcdc1b61d6330dc\nusing existing layer sha256:9124bac6c6b2d6726a801f2008d1ee6f0690215c718af4c6fc85b6f6dda831b6\nwriting manifest\nsuccess\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run long.py assistant",
+        "output": "The first author is **Lincoln A. Mullen**.\n",
+        "exitCode": 0
+      }
+    ],
+    "summary": [
+      {
+        "kind": "shell",
+        "input": "grep LLM_ .env",
+        "output": "LLM_BASE_URL=http://localhost:11434/v1\nLLM_API_KEY=ollama\nLLM_MODEL=qwen3:4b-instruct\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run summary.py",
+        "output": "The `tokenizers` R package provides fast, consistent, and language-agnostic tokenization of text, using Rcpp for speed and stringi for Unicode support, enabling reliable and interchangeable tokenization across applications. It powers popular packages like `tidytext` and supports common token types (words, n-grams, tweets) and text splitting, making it essential for computational text analysis in fields like social science, digital humanities, and historical research.\n",
+        "exitCode": 0
+      }
+    ],
+    "tutor": [
+      {
+        "kind": "shell",
+        "input": "ollama create tutor -f Tutor",
+        "output": "gathering model components\nusing existing layer sha256:3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597\nusing existing layer sha256:e0b94dd2f8bada5064b6e1a5a46d99e56bad06ce37c9b8b95fcdc1b61d6330dc\nusing existing layer sha256:e99e721e9191c27e5e2101c89da44939446bc3d9f7992b641e4c0c4ba9c3063f\nusing existing layer sha256:0320ff9792ff8d65fa85dcbd9d0525ee22560216670159cc9975ba3db76e173c\nwriting manifest\nsuccess\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "ollama run tutor \"What is a database index?\"",
+        "output": "A database index is like a book's index that helps you quickly find a specific topic without reading every page. For example, if you're looking for \"apples\" in a huge cookbook, an index lets you jump straight to the page with that recipe instead of flipping through all the pages.\n\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

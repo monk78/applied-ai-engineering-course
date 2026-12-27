@@ -235,6 +235,24 @@ type Step = {
   wait?: string;
 };
 
+/** Plays cursor movements, so that a progress line that was redrawn appears once, as it does on a screen. */
+const settle = (text: string) => {
+  if (!text.includes("\x1b[")) return text;
+  const rows: string[][] = [[]];
+  let [row, column] = [0, 0];
+  for (const [part, count, letter] of text.matchAll(/\x1b\[\??([\d;]*)([A-Za-z])|\n|\r|[^\x1b]/gu)) {
+    if (part === "\n") {
+      rows[++row] ??= [];
+      column = 0;
+    } else if (part === "\r") column = 0;
+    else if (letter === "A") row = Math.max(0, row - Number(count || 1));
+    else if (letter === "G") column = Number(count || 1) - 1;
+    else if (letter === "K") rows[row] = count === "2" ? [] : rows[row]!.slice(0, column);
+    else if (!letter) rows[row]![column++] = part;
+  }
+  return rows.map((line) => Array.from(line, (c) => c ?? " ").join("").trimEnd()).join("\n");
+};
+
 /** Runs the episode's real commands and records what they print. */
 const capture = (id: string) => {
   // The commands run in a copy, so files that they create don't end up in the lesson.
@@ -271,7 +289,7 @@ const capture = (id: string) => {
   };
   // In a terminal, curl shows no progress for a short answer. Here it would, because its output is recorded.
   writeFileSync(join(scratch, ".curlrc"), "silent\nshow-error\n");
-  const clean = (s: string) => shownHome(s.replaceAll(demoDir, SHOWN_DIR));
+  const clean = (s: string) => shownHome(settle(s).replaceAll(demoDir, SHOWN_DIR));
   const plan = read(join(demoDir, "sessions.json")) as Record<string, Step[]>;
   rmSync(join(demoDir, "sessions.json"));
   const sessions: Demo["sessions"] = {};

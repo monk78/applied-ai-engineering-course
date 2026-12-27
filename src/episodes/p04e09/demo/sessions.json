@@ -1,0 +1,69 @@
+{
+  "_setup": [
+    {
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "list": [
+    {
+      "cmd": "ollama list | grep qwen"
+    }
+  ],
+  "run": [
+    {
+      "cmd": "ollama run qwen3:4b-instruct \"What is a language model? One sentence.\""
+    }
+  ],
+  "memory": [
+    {
+      "cmd": "uv run memory.py"
+    }
+  ],
+  "rounding": [
+    {
+      "cmd": "uv run rounding.py"
+    }
+  ],
+  "files": [
+    {
+      "cmd": "ollama list | grep smollm2"
+    }
+  ],
+  "speed": [
+    {
+      "cmd": "uv run speed.py smollm2:f16 smollm2:q8 smollm2:q4"
+    }
+  ],
+  "long": [
+    {
+      "cmd": "uv run long.py qwen3:4b-instruct"
+    }
+  ],
+  "create": [
+    {
+      "cmd": "ollama create assistant -f Modelfile"
+    },
+    {
+      "cmd": "uv run long.py assistant"
+    }
+  ],
+  "summary": [
+    {
+      "cmd": "grep LLM_ .env"
+    },
+    {
+      "cmd": "uv run summary.py"
+    }
+  ],
+  "tutor": [
+    {
+      "cmd": "ollama create tutor -f Tutor"
+    },
+    {
+      "cmd": "ollama run tutor \"What is a database index?\""
+    }
+  ]
+}

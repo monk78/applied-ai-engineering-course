@@ -1,0 +1,325 @@
+{
+  "id": "p04e09",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Local inference with Ollama",
+      "beats": [
+        {
+          "id": "i-far",
+          "text": "Until now, the language model was just an address in our settings. But where does it really live? And what does it do to your computer?"
+        },
+        {
+          "id": "i-need",
+          "text": "Can your machine run it at all? How much memory does it need? And why is it sometimes so slow?"
+        },
+        {
+          "id": "i-plan",
+          "text": "Today, we look inside. After this episode, you can say which model fits on which machine, before you download it."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four new words",
+      "beats": [
+        {
+          "id": "c-inference",
+          "text": "Running a model is called inference. Local inference simply means: it runs on your own machine."
+        },
+        {
+          "id": "c-ollama",
+          "text": "{Ollama|oh-llama} is a free program for that. It downloads models, loads them, and answers over H T T P."
+        },
+        {
+          "id": "c-gpu",
+          "text": "Then there's the GPU, the graphics processor. It does thousands of simple calculations at the same time, and that's exactly what a model needs. It works without one, too. But slower."
+        },
+        {
+          "id": "c-quant",
+          "text": "And the last one is quantisation. It means that each number is stored with fewer bits. So the file gets smaller."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why run it yourself?",
+      "beats": [
+        {
+          "id": "w-private",
+          "text": "Why would you do that? Some texts must not leave the building. Patient files, contracts, or a customer's secret plans."
+        },
+        {
+          "id": "w-cost",
+          "text": "Then there's money. Ten thousand test questions cost nothing extra on your own machine."
+        },
+        {
+          "id": "w-offline",
+          "text": "And it works without the internet. But you pay with something else: memory, and time."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A photo in fewer colours",
+      "beats": [
+        {
+          "id": "a-photo",
+          "text": "Quantisation is like saving a photo with fewer colours. The file is much smaller, and you still see the same picture."
+        },
+        {
+          "id": "a-far",
+          "text": "But if you go too far, the sky gets stripes, and small details are gone."
+        },
+        {
+          "id": "a-model",
+          "text": "With models, it's the same. Four bits are usually fine. With two, you notice it."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "What happens with a question",
+      "beats": [
+        {
+          "id": "r-disk",
+          "text": "Here's what happens. The model is a file on your disk. That costs only space."
+        },
+        {
+          "id": "r-load",
+          "text": "With the first question, {Ollama|oh-llama} loads the whole file into memory. That's why the first answer takes so long."
+        },
+        {
+          "id": "r-loop",
+          "text": "And then, for every single token, it calculates with all of these numbers. All two and a half gigabytes, again and again."
+        },
+        {
+          "id": "r-gpu",
+          "text": "That's why the memory has to be fast. A graphics card has its own, very fast memory. But the model must fit into it."
+        },
+        {
+          "id": "r-half",
+          "text": "And if it doesn't fit, a part stays in the normal memory, and everything gets slower."
+        }
+      ]
+    },
+    {
+      "id": "code-setup",
+      "section": "code",
+      "heading": "From download to answer",
+      "beats": [
+        {
+          "id": "k-pull",
+          "text": "Setting it up takes three steps. You install {Ollama.|oh-llama.} You pull a model, that's the download. And you run it."
+        },
+        {
+          "id": "k-list",
+          "text": "Here's our model from the last episodes. Two and a half gigabytes on the disk."
+        },
+        {
+          "id": "k-run",
+          "text": "And ollama run asks it a question, right in the terminal."
+        }
+      ]
+    },
+    {
+      "id": "lines-memory",
+      "section": "line-by-line",
+      "heading": "Will it fit?",
+      "beats": [
+        {
+          "id": "l-rule",
+          "text": "Now the most useful formula of this episode. The number of parameters, times the bits, divided by eight. Because eight bits are one byte."
+        },
+        {
+          "id": "l-ours",
+          "text": "For our model, with four billion parameters and sixteen bits, that's eight gigabytes. With four bits, it's only two."
+        },
+        {
+          "id": "l-big",
+          "text": "And a big one, with seventy billion? Even with four bits, that's thirty-five gigabytes. My computer can't do that."
+        },
+        {
+          "id": "l-more",
+          "text": "The real files are a bit bigger, because some numbers are stored more exactly. And the conversation needs memory, too. So plan for one or two gigabytes more."
+        }
+      ]
+    },
+    {
+      "id": "lines-rounding",
+      "section": "line-by-line",
+      "heading": "How do you store a number in four bits?",
+      "beats": [
+        {
+          "id": "m-steps",
+          "text": "But how can you store a number in just four bits? With four bits, you can count sixteen different steps. So we round every weight to the nearest step."
+        },
+        {
+          "id": "m-out",
+          "text": "Look at the last one. {0.33|zero point three three} becomes {0.31.|zero point three one.} That's close."
+        },
+        {
+          "id": "m-zero",
+          "text": "But the first one was very small, and now it's zero. That's the price. Real methods are cleverer, and use a different step size for each small group of numbers."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "The same model, three sizes",
+      "beats": [
+        {
+          "id": "t-files",
+          "text": "Let's measure it. This is the same small model, in three files. Sixteen bits, eight bits, and four."
+        },
+        {
+          "id": "t-speed",
+          "text": "The four-bit version needs less than half the memory. And the sixteen-bit version is only about half as fast."
+        },
+        {
+          "id": "t-same",
+          "text": "Between eight and four bits, there's hardly any difference here. So don't guess. Measure on your own machine."
+        }
+      ]
+    },
+    {
+      "id": "summary-feature",
+      "section": "terminal",
+      "heading": "Our summary, without a provider",
+      "beats": [
+        {
+          "id": "f-env",
+          "text": "And now the payoff. Here are the settings of our assistant. The address is our own machine."
+        },
+        {
+          "id": "f-run",
+          "text": "The code of our summary hasn't changed at all. But the paper never leaves this machine."
+        }
+      ]
+    },
+    {
+      "id": "mistake-context",
+      "section": "mistakes",
+      "heading": "Mistake 1: the small window",
+      "beats": [
+        {
+          "id": "x-long",
+          "text": "Mistake one. I send eight papers at once, and I get an error. The request has more than five thousand tokens, but {Ollama|oh-llama} only gave the model a window of four thousand."
+        },
+        {
+          "id": "x-why",
+          "text": "The model could read much more. But a bigger window needs more memory. So {Ollama|oh-llama} starts small."
+        },
+        {
+          "id": "x-file",
+          "text": "You can change that with a {Modelfile.|model file.} It says: take this model, but with a window of eight thousand tokens."
+        },
+        {
+          "id": "x-create",
+          "text": "Then we create our own version, and call it assistant. And now it reads all eight papers."
+        }
+      ]
+    },
+    {
+      "id": "mistake-open",
+      "section": "mistakes",
+      "heading": "Mistake 2: open to everyone",
+      "beats": [
+        {
+          "id": "y-open",
+          "text": "Mistake two. {Ollama|oh-llama} has no password. On your own computer, that's fine, because only you can reach it."
+        },
+        {
+          "id": "y-net",
+          "text": "But if you open it to the whole network, then everybody can use your machine, and even delete your models."
+        },
+        {
+          "id": "y-fix",
+          "text": "So keep it on localhost, and put your own API in front of it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-first",
+      "section": "mistakes",
+      "heading": "Mistake 3: measuring the first answer",
+      "beats": [
+        {
+          "id": "z-first",
+          "text": "And mistake three. You test the first answer, and say: this is far too slow. But most of that time was loading."
+        },
+        {
+          "id": "z-warm",
+          "text": "So send one question first, and then measure. And after a break of five minutes, {Ollama|oh-llama} removes the model from memory. Then it has to load again."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Build a tutor. Write a {Modelfile|model file} that starts from our model."
+        },
+        {
+          "id": "e-system",
+          "text": "With the word SYSTEM, you can give it fixed rules. For example: explain technical words to beginners, with one example from daily life."
+        },
+        {
+          "id": "e-run",
+          "text": "Then create it, and ask: what's a database index?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-file",
+          "text": "Here's mine. The model, the temperature, and the rules, between three quotes."
+        },
+        {
+          "id": "s-out",
+          "text": "And it works. An index is like the one in a book. Exactly what we wanted."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "Parameters times bits, divided by eight. That's the size in gigabytes."
+        },
+        {
+          "id": "u-two",
+          "text": "Quantisation makes a model smaller, and costs a little quality."
+        },
+        {
+          "id": "u-three",
+          "text": "And the window is a setting, that costs memory."
+        },
+        {
+          "id": "u-next",
+          "text": "So now we have a hosted model and a local one. In the next episode, our app won't even notice which one it's talking to."
+        }
+      ]
+    }
+  ]
+}
