@@ -23,5 +23,5 @@ jobs:
       - run: echo ${{ secrets.REGISTRY_TOKEN }} | docker login git.example.com:3000 -u anna --password-stdin
       - run: docker build -t $IMAGE .
       - run: docker push $IMAGE
-      - run: scp -r compose.yaml nginx.conf web release.sh server:
+      - run: scp -r compose.yaml nginx.conf web release.sh server:~
       - run: ssh server bash release.sh $IMAGE
