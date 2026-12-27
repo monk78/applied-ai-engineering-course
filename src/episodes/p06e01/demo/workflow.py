@@ -15,4 +15,4 @@ response = client.chat.completions.create(
     ],
 )
 print(response.choices[0].message.content)
-print("model calls: 1")
+print(f"1 model call, {response.usage.total_tokens} tokens")

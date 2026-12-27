@@ -1,7 +1,22 @@
 {
-  "run": [
+  "_setup": [
     {
-      "cmd": "python3 main.py"
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q; uv run ingest.py"
+    }
+  ],
+  "workflow": [
+    {
+      "cmd": "uv run workflow.py 'Which file formats does ArviZ use, and which error bars does seaborn show?'"
+    }
+  ],
+  "agent": [
+    {
+      "cmd": "uv run agent.py 'Which file formats does ArviZ use, and which error bars does seaborn show?'"
+    }
+  ],
+  "simple": [
+    {
+      "cmd": "uv run agent.py 'What is two plus two?'"
     }
   ]
 }

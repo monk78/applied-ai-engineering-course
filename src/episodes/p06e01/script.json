@@ -7,118 +7,309 @@
       "heading": "What an agent is",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-word",
+          "text": "Welcome to phase six. Everybody talks about agents. And almost everybody means something different."
+        },
+        {
+          "id": "i-clear",
+          "text": "Some call every chatbot an agent. Others think of a robot that does your job alone. Neither one helps you to build something."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we make it clear. What is an agent? What is not? And when do you really need one?"
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-flow",
+          "text": "In a workflow, your code decides what happens next. First search, then write. It's always the same path."
+        },
+        {
+          "id": "c-agent",
+          "text": "In an agent, the model decides what happens next. Your code only offers tools, and carries out what the model asks for."
+        },
+        {
+          "id": "c-loop",
+          "text": "It does that in a loop. The model chooses a tool, sees the result, and decides again. Until it's done. This is called the agent loop."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Who makes the plan?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-both",
+          "text": "Both of them can use a language model. Both can search, and both can write. So what's the difference?"
+        },
+        {
+          "id": "w-who",
+          "text": "It's only one question. Who decides about the next step? You, when you write the code? Or the model, while it's running?"
+        },
+        {
+          "id": "w-price",
+          "text": "If the model decides, your system can do things that you didn't plan. That's the strength. And it's also the danger."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The train and the taxi",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-train",
+          "text": "A workflow is like a train. It's fast, it's cheap, and you know exactly where it goes. But it only goes there."
+        },
+        {
+          "id": "a-taxi",
+          "text": "An agent is like a taxi. You only say where you want to go, and the driver finds the way. That's flexible, but it costs more. And sometimes, the driver takes a strange route."
+        },
+        {
+          "id": "a-walk",
+          "text": "And if it's just across the street? Then you walk. You need neither one."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Two pictures",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-flow",
+          "text": "Here's our {RAG|rag} pipeline from last time. Question, search, write, answer. It's a straight line, so it's a workflow."
+        },
+        {
+          "id": "r-agent",
+          "text": "And here's an agent. The model stands in the middle. It can call a tool, and the result comes back to the model."
+        },
+        {
+          "id": "r-loop",
+          "text": "Then it thinks again. Do I know enough? If not, it calls another tool. How many rounds? Nobody knows before."
+        },
+        {
+          "id": "r-exit",
+          "text": "And only the model decides when it leaves the loop."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-flow",
       "section": "code",
-      "heading": "TODO",
+      "heading": "The workflow",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-flow",
+          "text": "Let's look at both in code. First, the workflow. We search with the question of the user, and give the result to the model."
+        },
+        {
+          "id": "k-one",
+          "text": "There's one search, and one model call. Always."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-agent",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "The agent",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-rules",
+          "text": "Now the agent. The rules only say what its job is: search the papers first, one search for each topic."
+        },
+        {
+          "id": "l-loop",
+          "text": "Then comes the loop. We ask the model, and give it the tool."
+        },
+        {
+          "id": "l-done",
+          "text": "If it doesn't want a tool, it's done. We print the answer, and leave the loop."
+        },
+        {
+          "id": "l-tool",
+          "text": "And if it wants to search, we do that, and put the result into the messages. Then the loop starts again."
+        },
+        {
+          "id": "l-five",
+          "text": "But never more than five times. We'll talk about this limit next time."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "One question with two topics",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-ask",
+          "text": "Let's ask both of them the same question. It has two parts: which file formats does {ArviZ|arviz} use, and which error bars does seaborn show?"
+        },
+        {
+          "id": "t-flow",
+          "text": "The workflow searches once, with the whole question. It finds the error bars. But it says nothing about the file formats, except that it couldn't find them."
+        },
+        {
+          "id": "t-agent",
+          "text": "And the agent? It searches twice, with two better queries. That was its own idea, we didn't write that code. And now, both parts are answered."
+        },
+        {
+          "id": "t-cost",
+          "text": "But look at the last line. Two model calls instead of one, and more than twice as many tokens."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-simple",
+      "section": "terminal",
+      "heading": "No search at all",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "s-two",
+          "text": "One more question. What is two plus two? The agent answers directly, without a search. A workflow would have searched the papers for that."
+        }
+      ]
+    },
+    {
+      "id": "decide",
+      "section": "terminal",
+      "heading": "Which one do we need?",
+      "beats": [
+        {
+          "id": "d-none",
+          "text": "So when do we use what? If you can write normal code for it, write normal code. Sorting papers by year needs no model."
+        },
+        {
+          "id": "d-one",
+          "text": "If you need the model just once, for example to summarise one paper, one call is enough."
+        },
+        {
+          "id": "d-flow",
+          "text": "If the steps are always the same, build a workflow. That's our questions and answers."
+        },
+        {
+          "id": "d-agent",
+          "text": "And only if the steps depend on what we find, we need an agent. Comparing papers, or researching a topic. That's what we build in this phase."
+        }
+      ]
+    },
+    {
+      "id": "mistake-all",
+      "section": "mistakes",
+      "heading": "Mistake 1: an agent for everything",
+      "beats": [
+        {
+          "id": "x-all",
+          "text": "Mistake one: you build an agent because it sounds modern. But it's slower, it costs more, and it's harder to test."
+        },
+        {
+          "id": "x-first",
+          "text": "So start with the simplest thing that works. You can always add more freedom later."
+        }
+      ]
+    },
+    {
+      "id": "mistake-memory",
+      "section": "mistakes",
+      "heading": "Mistake 2: hoping that it searches",
+      "beats": [
+        {
+          "id": "y-lazy",
+          "text": "Mistake two: you give the agent a tool, and expect that it uses it. In my first version, the rule was: search when you need facts."
+        },
+        {
+          "id": "y-wrong",
+          "text": "And what did the model do? It didn't search at all. It thought that it knew the answer, and invented file formats."
+        },
+        {
+          "id": "y-rule",
+          "text": "So say clearly when it must use the tool. And check that it does."
+        }
+      ]
+    },
+    {
+      "id": "mistake-power",
+      "section": "mistakes",
+      "heading": "Mistake 3: too much power",
+      "beats": [
+        {
+          "id": "z-power",
+          "text": "And mistake three: too many tools. If your agent can delete files and send emails, then one day, it will do that at the wrong moment."
+        },
+        {
+          "id": "z-small",
+          "text": "So give it only what it needs for its job."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn, this time without code. Here are four tasks. Normal code, one model call, a workflow, or an agent?"
+        },
+        {
+          "id": "e-one",
+          "text": "One: translate a summary into French. Two: count the papers from this year."
+        },
+        {
+          "id": "e-three",
+          "text": "Three: when a new paper arrives, read it, summarise it, and send an email. And four: find out why two papers have different results."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and decide."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-one",
+          "text": "Translating is one model call. And counting is normal code. Never let a model count."
+        },
+        {
+          "id": "o-three",
+          "text": "The new paper is a workflow. There are many steps, but they're always the same."
+        },
+        {
+          "id": "o-four",
+          "text": "And the last one is an agent. You don't know what you have to look for, before you've read the first paper."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "u-one",
+          "text": "In a workflow, your code decides about the next step. In an agent, the model does."
+        },
+        {
+          "id": "u-two",
+          "text": "An agent is more flexible, but it's slower, more expensive, and harder to test."
+        },
+        {
+          "id": "u-three",
+          "text": "So take the simplest thing that does the job."
+        },
+        {
+          "id": "u-next",
+          "text": "Next, we build a real agent by hand. With limits, and with errors, so that nothing about it is magic."
         }
       ]
     }

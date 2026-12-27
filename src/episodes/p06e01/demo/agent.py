@@ -9,10 +9,12 @@ messages = [
     {"role": "system", "content": RULES},
     {"role": "user", "content": sys.argv[1]},
 ]
+tokens = 0
 for calls in range(1, 6):
     response = client.chat.completions.create(
         model=MODEL, temperature=0, messages=messages, tools=TOOLS
     )
+    tokens += response.usage.total_tokens
     message = response.choices[0].message
     if not message.tool_calls:
         print(message.content)
@@ -23,4 +25,4 @@ for calls in range(1, 6):
         print("-> search_papers", query)
         result = {"role": "tool", "tool_call_id": call.id, "content": search_papers(query)}
         messages.append(result)
-print("model calls:", calls)
+print(f"{calls} model calls, {tokens} tokens")

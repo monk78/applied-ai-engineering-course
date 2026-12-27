@@ -313,20 +313,30 @@ export const LinesAgain = () => {
 
 export const Terminal = () => {
   const { at } = useCues();
+  const status = at("t-status");
   return (
-    <Terminals
-      height={600}
-      panes={[
-        {
-          title: "Terminal",
-          plays: [
-            { session: "queue", at: at("t-queue") },
-            { session: "crash", at: at("t-crash") },
-            { session: "status", at: at("t-status") - 10 },
-          ],
-        },
-      ]}
-    />
+    <>
+      <Layer at={4} until={status}>
+        <Terminals
+          height={330}
+          panes={[
+            {
+              title: "Terminal",
+              plays: [
+                { session: "queue", at: at("t-queue") },
+                { session: "crash", at: at("t-crash") },
+              ],
+            },
+          ]}
+        />
+      </Layer>
+      <Layer at={status}>
+        <Terminals
+          height={560}
+          panes={[{ title: "Terminal", plays: [{ session: "status", at: status - 30 }] }]}
+        />
+      </Layer>
+    </>
   );
 };
 
