@@ -1,0 +1,307 @@
+{
+  "id": "p10e06",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Launch and review",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "This is it. Episode ninety-three, the last one. Today, our assistant goes live at Halden Biolabs."
+        },
+        {
+          "id": "i-monday",
+          "text": "But before that, there's one question that no test has answered yet: what happens on Monday at nine, when everybody comes at the same time?"
+        },
+        {
+          "id": "i-plan",
+          "text": "So we start it, we nearly break it, we repair it, and we give it a number: one point zero."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "The last new word",
+      "beats": [
+        {
+          "id": "c-load",
+          "text": "The last new word in this course is load test. A program plays many people at once, and measures how long they have to wait."
+        },
+        {
+          "id": "c-calm",
+          "text": "First, a normal day. That has to feel good."
+        },
+        {
+          "id": "c-storm",
+          "text": "Then a storm, far more than we expect. We don't want to survive everything. We want to know how it breaks."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "How something breaks",
+      "beats": [
+        {
+          "id": "w-everything",
+          "text": "Everything breaks at some point. The question is only how. If a lift is too full, it doesn't fall down. It beeps, and it stays where it is."
+        },
+        {
+          "id": "w-software",
+          "text": "Software without a limit is a lift that doesn't beep. Everybody gets in, and then nobody moves anymore."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The full restaurant",
+      "beats": [
+        {
+          "id": "a-full",
+          "text": "Think of a small restaurant. If it's full, a good waiter says at the door: sorry, please come back in ten minutes."
+        },
+        {
+          "id": "a-bad",
+          "text": "A bad one lets everybody in. Then two hundred people sit there, and nobody gets any food. Not even those who came first."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "What goes live today",
+      "beats": [
+        {
+          "id": "d-setup",
+          "text": "Here's everything that we start. First the database, and then the migrations. They run once, and stop."
+        },
+        {
+          "id": "d-api",
+          "text": "Only then do the API and the worker start. It's the same image, with two different jobs."
+        },
+        {
+          "id": "d-model",
+          "text": "The model runs next to them, on the same server."
+        },
+        {
+          "id": "d-front",
+          "text": "And at Halden, Nginx stands in front, with HTTPS and the company's login. You've built that in phases seven and nine."
+        }
+      ]
+    },
+    {
+      "id": "load-code",
+      "section": "code",
+      "heading": "A program that plays people",
+      "beats": [
+        {
+          "id": "l-people",
+          "text": "Before we start, let's look at who will come. Our people don't exist. They're called Researcher, and a tool called Locust makes as many of them as we like."
+        },
+        {
+          "id": "l-task",
+          "text": "Each one searches, then reads for half a minute, and searches again. And we write down how long the answer took."
+        }
+      ]
+    },
+    {
+      "id": "doctor",
+      "section": "line-by-line",
+      "heading": "The most important visitor",
+      "beats": [
+        {
+          "id": "l-doctor",
+          "text": "And one visitor is special: the doctor. There's exactly one. Every second, they ask only: are you still alive?"
+        },
+        {
+          "id": "l-remember",
+          "text": "That's what a server is asked in production, too. And if it doesn't answer, it's restarted. Remember this one."
+        }
+      ]
+    },
+    {
+      "id": "deploy",
+      "section": "terminal",
+      "heading": "One command",
+      "beats": [
+        {
+          "id": "t-up",
+          "text": "One command, and everything starts in the right order. Everything's running."
+        },
+        {
+          "id": "t-upload",
+          "text": "Jonas uploads his paper. It's queued. And three seconds later, the worker says: done."
+        },
+        {
+          "id": "t-ask",
+          "text": "And now the first real question. From the plan to the report. Halden needed ten minutes, before that it was ninety-eight. Here, it's not even one. Reading and thinking come on top, of course, and that's how it should be."
+        }
+      ]
+    },
+    {
+      "id": "calm",
+      "section": "terminal",
+      "heading": "A normal day",
+      "beats": [
+        {
+          "id": "q-calm",
+          "text": "First a normal day: eighty people, that's all of Halden. Half of the answers come in a fraction of a second. Perfect."
+        }
+      ]
+    },
+    {
+      "id": "storm",
+      "section": "terminal",
+      "heading": "The storm",
+      "beats": [
+        {
+          "id": "s-storm",
+          "text": "And now the storm. Six hundred people, within a few seconds. Halden doesn't even have that many."
+        },
+        {
+          "id": "s-slow",
+          "text": "Ouch. Those who got an answer waited for a very long time. And many got none at all."
+        },
+        {
+          "id": "s-doctor",
+          "text": "But the worst line is the last one. The doctor had to wait for seconds, too. In production, that means: this server is dead, restart it! And then it starts all over again."
+        },
+        {
+          "id": "s-why",
+          "text": "What's slow? Not the database, that takes ten milliseconds. Each question has to become a vector first, and our model does about eighteen of them per second. All the others stand in line, and block the door for everybody."
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "section": "terminal",
+      "heading": "A waiter at the door",
+      "beats": [
+        {
+          "id": "f-places",
+          "text": "So we hire a waiter. There are twenty places. If they're all taken, we say so at once: too many people, please try again in a moment."
+        },
+        {
+          "id": "f-return",
+          "text": "And whoever is done gives their place back. Always, even after an error."
+        },
+        {
+          "id": "f-run",
+          "text": "The same storm again. The people inside get their answer quickly. The others hear within a moment that it's full. That's not nice, but it's honest."
+        },
+        {
+          "id": "f-doctor",
+          "text": "And the doctor is happy: there's always an answer, at once. The server lives."
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "section": "terminal",
+      "heading": "One point zero",
+      "beats": [
+        {
+          "id": "v-review",
+          "text": "Before we give it a number, we go back to the first page. Five things that Halden needs. And next to each one, how we know that it's true. Not “we think so”, but a test, or a number."
+        },
+        {
+          "id": "v-open",
+          "text": "Below, it says what isn't solved. Honestly, and before the customer finds it."
+        },
+        {
+          "id": "v-tag",
+          "text": "The tests are green. And then, a small line for Git, but a big one for us: version one point zero."
+        }
+      ]
+    },
+    {
+      "id": "mistake-end",
+      "section": "mistakes",
+      "heading": "Mistake 1: the launch is the end",
+      "beats": [
+        {
+          "id": "m-end",
+          "text": "The first mistake: thinking that the launch is the end. On Monday, the real questions come. So look at the numbers every day in the first week, and talk to the people."
+        }
+      ]
+    },
+    {
+      "id": "mistake-far",
+      "section": "mistakes",
+      "heading": "Mistake 2: load test against production",
+      "beats": [
+        {
+          "id": "m-far",
+          "text": "The second one: a load test against the real system, in the middle of the day. That's not a test, that's an attack. Use a copy, or do it at night, and tell everybody."
+        }
+      ]
+    },
+    {
+      "id": "mistake-more",
+      "section": "mistakes",
+      "heading": "Mistake 3: only a bigger server",
+      "beats": [
+        {
+          "id": "m-more",
+          "text": "And the third one: “We'll just buy a bigger server.” Then it breaks at forty instead of eighteen, but it still breaks badly. First the limit, then the server."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn, for real",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "And now, your last exercise. This time, without me. Find a real problem, in your company or your club. Something where people search, read, and write for too long."
+        },
+        {
+          "id": "e-first",
+          "text": "And then start as we did: not with code. Talk to them, and measure how long it takes today. Write five requirements on one page."
+        },
+        {
+          "id": "e-pause",
+          "text": "Take your time for this one. Not a minute. A week."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "How you know that it's good",
+      "beats": [
+        {
+          "id": "o-solution",
+          "text": "There's no solution from me. But there are three signs. Somebody uses it without being asked. You can say with a number what's better. And you know what it can't do."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you've learned",
+      "beats": [
+        {
+          "id": "z-start",
+          "text": "Do you remember the first episode? We ran one line of Python, and asked what a program even is."
+        },
+        {
+          "id": "z-now",
+          "text": "Now you've built an assistant that reads, plans, asks for permission, shows its sources, and keeps secrets. And it runs in production."
+        },
+        {
+          "id": "z-more",
+          "text": "The tools will change. There'll be new models, probably next week. But this stays: understand the problem, measure, start small, and be honest about what doesn't work."
+        },
+        {
+          "id": "z-bye",
+          "text": "That's what an applied AI engineer does. That's what you do now. Thank you for staying until the end. And now, build something!"
+        }
+      ]
+    }
+  ]
+}

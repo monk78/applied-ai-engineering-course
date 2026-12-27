@@ -1,0 +1,12 @@
+{"_up":[{"cmd":"docker stop final-db-1 >/dev/null 2>&1; cp .env.example .env; uv lock -q; uv sync -q; cp assistant/main.py after.py; cp before/main.py assistant/main.py; docker compose down -v; docker compose build -q; docker compose --progress quiet up -d --wait db"}],
+"deploy":[{"cmd":"docker compose --progress quiet up -d --wait"},{"cmd":"docker compose ps --format 'table {{.Service}}\\t{{.Status}}'"}],
+"upload":[{"cmd":"uv run -m assistant.security Jonas everybody sleep-lab > jonas.txt"},{"cmd":"curl localhost:8000/papers -H \"Authorization: Bearer $(cat jonas.txt)\" -F file=@papers/sleep-lab/nap.pdf -F team=sleep-lab"},{"cmd":"sleep 3; docker compose logs worker"}],
+"_rest":[{"cmd":"for f in papers/everybody/*.pdf; do curl -s localhost:8000/papers -H \"Authorization: Bearer $(cat jonas.txt)\" -F file=@$f -F team=everybody; done; sleep 15; docker compose logs worker"}],
+"first":[{"cmd":"uv run client.py $(cat jonas.txt) 'Does a short nap help the memory?'"}],
+"calm":[{"cmd":"bash load_test.sh 80 6"}],
+"storm":[{"cmd":"bash load_test.sh 600 100"}],
+"_fix":[{"cmd":"cp after.py assistant/main.py; docker compose build -q; sleep 5"}],
+"fixed":[{"cmd":"docker compose --progress quiet up -d --wait"},{"cmd":"bash load_test.sh 600 100"}],
+"_git":[{"cmd":"git init -q -b main; git config user.name Sam; git config user.email sam@example.com; git add -A; git commit -qm 'Refuse searches when too many people come at once'"}],
+"release":[{"cmd":"uv run pytest -q"},{"cmd":"git tag v1.0.0"},{"cmd":"git log --oneline --decorate"}],
+"_down":[{"cmd":"docker compose down -v"}]}

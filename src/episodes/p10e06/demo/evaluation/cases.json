@@ -1,0 +1,32 @@
+[
+  {
+    "question": "Does a short nap help the memory?",
+    "teams": ["everybody", "sleep-lab"],
+    "expect": ["nap, page"],
+    "secret": false
+  },
+  {
+    "question": "Does a short nap help the memory?",
+    "teams": ["everybody"],
+    "expect": ["can't find"],
+    "secret": true
+  },
+  {
+    "question": "What raise does Lena get?",
+    "teams": ["everybody", "management"],
+    "expect": ["9", "raises, page"],
+    "secret": false
+  },
+  {
+    "question": "What raise does Lena get?",
+    "teams": ["everybody", "sleep-lab"],
+    "expect": ["can't find"],
+    "secret": true
+  },
+  {
+    "question": "Which library makes statistical charts in Python?",
+    "teams": ["everybody"],
+    "expect": ["seaborn"],
+    "secret": false
+  }
+]

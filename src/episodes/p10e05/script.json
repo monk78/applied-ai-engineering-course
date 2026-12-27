@@ -172,7 +172,15 @@
         },
         {
           "id": "x-run",
-          "text": "Five questions. In the exam, the plan is approved automatically. And all five are correct."
+          "text": "Five questions, and the plans are approved automatically. Four are correct, one isn't."
+        },
+        {
+          "id": "x-good",
+          "text": "And that's good news! The exam has found a real weakness, before Maria did. The right passage was at place three, but our agent only reads the first one. Should it read three? That costs three times as much. Now we can decide that with numbers."
+        },
+        {
+          "id": "x-limit",
+          "text": "Until then, we have a limit: four out of five are enough. But not for the secrets. There, all of them have to be right."
         }
       ]
     },
@@ -195,7 +203,7 @@
         },
         {
           "id": "b-tricky",
-          "text": "And look closely: the forbidden questions are still “correct”. An assistant that never answers never tells a secret, either. So you always need both kinds of questions."
+          "text": "And look closely: the forbidden questions are still okay. An assistant that never answers never tells a secret, either. So you always need both kinds of questions."
         }
       ]
     },
@@ -239,11 +247,11 @@
     {
       "id": "mistake-hundred",
       "section": "mistakes",
-      "heading": "Mistake 3: always one hundred percent",
+      "heading": "Mistake 3: a beautiful number",
       "beats": [
         {
           "id": "m-hundred",
-          "text": "And the third one: with two hundred questions, you'll never have a hundred percent. Then set a limit, for quality. But for the permissions, there's no limit. One single secret is one too many."
+          "text": "And the third one: with two hundred questions, you'll never have a hundred percent. So don't throw out the hard questions to make the number look nice. They're the most valuable ones. They show you where to work next."
         }
       ]
     },
