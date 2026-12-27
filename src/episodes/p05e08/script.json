@@ -1,0 +1,335 @@
+{
+  "id": "p05e08",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "An ingestion pipeline",
+      "beats": [
+        {
+          "id": "i-six",
+          "text": "Until now, we've read six papers, with a script. It ran for a few seconds, and everything was fine."
+        },
+        {
+          "id": "i-many",
+          "text": "But a real customer comes with ten thousand documents. That takes hours. And in these hours, something will go wrong. A broken file, a restart, a power cut."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we build a system that works in the background, and that continues where it stopped."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-pipe",
+          "text": "An ingestion pipeline is the whole way from a file to searchable chunks. Read, cut, embed, and save."
+        },
+        {
+          "id": "c-queue",
+          "text": "A job queue is a list of work that still has to be done. One job for each document."
+        },
+        {
+          "id": "c-worker",
+          "text": "And a worker is a program that does nothing else. It takes a job from the queue, does it, and takes the next one."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not in the request?",
+      "beats": [
+        {
+          "id": "w-wait",
+          "text": "Why don't we just do it when the user uploads a file? Because it takes too long. The user waits, and the browser gives up."
+        },
+        {
+          "id": "w-lost",
+          "text": "And if our server restarts in the middle, the work is lost, and nobody knows which files are missing."
+        },
+        {
+          "id": "w-now",
+          "text": "With a queue, we answer at once: thank you, we've got it. And the work happens later."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The kitchen again",
+      "beats": [
+        {
+          "id": "a-order",
+          "text": "Think of a restaurant. The waiter doesn't cook. The waiter writes your order on a piece of paper, and hangs it up in the kitchen."
+        },
+        {
+          "id": "a-cook",
+          "text": "The cooks take one order after the other. If there's a lot to do, you add a second cook."
+        },
+        {
+          "id": "a-paper",
+          "text": "And if a cook gets sick, the paper is still hanging there. Somebody else can take it."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Two programs, one table",
+      "beats": [
+        {
+          "id": "r-api",
+          "text": "Here's our design. The API saves the file, and adds a row to a table called jobs. That's the queue. We don't need a new system, {PostgreSQL|post-gress Q L} is enough."
+        },
+        {
+          "id": "r-worker",
+          "text": "Then there's a second program, the worker. It looks into the table, and takes the oldest open job."
+        },
+        {
+          "id": "r-ingest",
+          "text": "It does the slow work, and saves the chunks."
+        },
+        {
+          "id": "r-done",
+          "text": "And then it writes into the table: done."
+        },
+        {
+          "id": "r-second",
+          "text": "If that's too slow, we start a second worker, with the same code."
+        }
+      ]
+    },
+    {
+      "id": "code-job",
+      "section": "code",
+      "heading": "One row for each job",
+      "beats": [
+        {
+          "id": "k-table",
+          "text": "This is our table. A paper, and a status. It starts as queued. Then it's running. And at the end, it's done, or failed."
+        },
+        {
+          "id": "k-attempts",
+          "text": "We also count the attempts, save the last error, and remember when it started. We'll need all three."
+        }
+      ]
+    },
+    {
+      "id": "lines-claim",
+      "section": "line-by-line",
+      "heading": "Take a job",
+      "beats": [
+        {
+          "id": "l-oldest",
+          "text": "Now the most important part: how does a worker take a job? It looks for the oldest one that is queued."
+        },
+        {
+          "id": "l-lock",
+          "text": "{with_for_update|with for update} locks this row. Nobody else can take it now."
+        },
+        {
+          "id": "l-skip",
+          "text": "But a second worker shouldn't wait, either. So we skip locked rows, and it simply takes the next one."
+        },
+        {
+          "id": "l-run",
+          "text": "Then we write: running, with the time, and one more attempt. And we commit, so everybody can see it."
+        }
+      ]
+    },
+    {
+      "id": "lines-run",
+      "section": "line-by-line",
+      "heading": "Do the work",
+      "beats": [
+        {
+          "id": "m-try",
+          "text": "Then we do the work. If everything goes well, the job is done."
+        },
+        {
+          "id": "m-commit",
+          "text": "And look, there's one commit for both, the chunks and the word done. So either we have both, or nothing."
+        },
+        {
+          "id": "m-error",
+          "text": "If there's an error, we roll back. The job goes back into the queue. But after three attempts, we give up, and it's failed."
+        }
+      ]
+    },
+    {
+      "id": "lines-again",
+      "section": "line-by-line",
+      "heading": "Safe to repeat",
+      "beats": [
+        {
+          "id": "n-again",
+          "text": "One more thing. A job can run twice. So before we save the chunks of a paper, we delete its old ones."
+        },
+        {
+          "id": "n-idem",
+          "text": "Then it doesn't matter how often it runs. The result is always the same."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "A power cut",
+      "beats": [
+        {
+          "id": "t-queue",
+          "text": "Let's try it. Seven jobs, and one of the files is broken."
+        },
+        {
+          "id": "t-crash",
+          "text": "Now we start a worker that dies in the middle of its second job. Just like in a power cut."
+        },
+        {
+          "id": "t-status",
+          "text": "And in the table, we see exactly what happened. The first one is done, the second one is still running. And all the others are waiting."
+        }
+      ]
+    },
+    {
+      "id": "terminal-resume",
+      "section": "terminal",
+      "heading": "And it continues",
+      "beats": [
+        {
+          "id": "o-start",
+          "text": "So we just start the worker again. It does the open jobs, one after the other."
+        },
+        {
+          "id": "o-broken",
+          "text": "The broken file fails three times. But it doesn't stop the others."
+        },
+        {
+          "id": "o-lost",
+          "text": "And the lost job? After thirty seconds, the worker sees that it has been running for too long. So it takes it again."
+        },
+        {
+          "id": "o-count",
+          "text": "Now let's count. Six papers, with forty-seven chunks. None is missing, and none is there twice."
+        }
+      ]
+    },
+    {
+      "id": "upload",
+      "section": "terminal",
+      "heading": "Upload, and don't wait",
+      "beats": [
+        {
+          "id": "f-code",
+          "text": "And this is the upload. We save the file, add a job, and answer with two hundred and two. That means: accepted, but not finished yet."
+        },
+        {
+          "id": "f-out",
+          "text": "The answer comes at once, with the number of the job."
+        }
+      ]
+    },
+    {
+      "id": "mistake-mark",
+      "section": "mistakes",
+      "heading": "Mistake 1: done too early",
+      "beats": [
+        {
+          "id": "x-early",
+          "text": "Mistake one: you mark the job as done first, and then save the chunks. If the program dies in between, the paper is missing forever. And the table says that everything is fine."
+        },
+        {
+          "id": "x-fix",
+          "text": "So do both in the same transaction."
+        }
+      ]
+    },
+    {
+      "id": "mistake-forever",
+      "section": "mistakes",
+      "heading": "Mistake 2: trying forever",
+      "beats": [
+        {
+          "id": "y-forever",
+          "text": "Mistake two: no limit for the attempts. A broken file will never work. Without a limit, your worker tries it all night, and does nothing else."
+        }
+      ]
+    },
+    {
+      "id": "mistake-time",
+      "section": "mistakes",
+      "heading": "Mistake 3: a timeout that's too short",
+      "beats": [
+        {
+          "id": "z-short",
+          "text": "And mistake three. We say that a job is lost after thirty seconds. But if a big document takes a minute, a second worker starts the same job again."
+        },
+        {
+          "id": "z-long",
+          "text": "So choose a time that's much longer than your slowest job."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. The user has uploaded a file, and got a number. Now they want to know: is it ready?"
+        },
+        {
+          "id": "e-do",
+          "text": "So write an endpoint that returns the status of a job. And if there's no such job, return a {404.|four oh four.}"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "We get the job from the database, and return its status, and its error."
+        },
+        {
+          "id": "s-out",
+          "text": "Job seven is done. And job four has failed, and we can also see why."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "Slow work belongs into a queue, and not into a request."
+        },
+        {
+          "id": "u-two",
+          "text": "A worker takes jobs with a lock, and commits the result and the status together."
+        },
+        {
+          "id": "u-three",
+          "text": "Every job can fail, and every job can run twice. So plan for both."
+        },
+        {
+          "id": "u-next",
+          "text": "That's the end of phase five. Our assistant can read, search, and answer. In the next phase, it learns to act on its own. We build agents."
+        }
+      ]
+    }
+  ]
+}

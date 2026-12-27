@@ -7,118 +7,301 @@
       "heading": "Evaluating RAG",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-feel",
+          "text": "Last time, we improved our search, and it felt better. But did it really get better? Honestly, we don't know. We've only looked at three questions."
+        },
+        {
+          "id": "i-change",
+          "text": "And you'll change this system again and again. Another chunk size. Another model. A new prompt. Every time, something can break, and nobody notices."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we measure. First the search, then the answers."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Four new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-set",
+          "text": "An evaluation set is a list of questions, together with what we expect. It's like a test suite, but for the quality of an AI system."
+        },
+        {
+          "id": "c-recall",
+          "text": "Recall answers one question: how often did the search find the right text? If it finds nine out of ten, recall is ninety percent."
+        },
+        {
+          "id": "c-faith",
+          "text": "Faithfulness is about the answer. Is everything in it supported by the sources? Or did the model add something?"
+        },
+        {
+          "id": "c-judge",
+          "text": "And who checks that? Another language model. We call this LLM as judge."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Which part is broken?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-two",
+          "text": "Why two numbers, and not one? Because there are two parts that can fail."
+        },
+        {
+          "id": "w-search",
+          "text": "If the recall is low, then the search is bad. A better prompt won't help you."
+        },
+        {
+          "id": "w-model",
+          "text": "But if the recall is good, and the faithfulness is low, then the search is fine. And the model invents things."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "A restaurant kitchen",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-cook",
+          "text": "Think of a restaurant. A dish tastes bad. Is it the cook, or the ingredients?"
+        },
+        {
+          "id": "a-both",
+          "text": "If you only taste the dish, you don't know. So you check both. First, what comes into the kitchen. And then, what comes out."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Two places to measure",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-set",
+          "text": "Here's our evaluation set: twelve questions."
+        },
+        {
+          "id": "r-search",
+          "text": "Each question goes to the search, and we get four chunks."
+        },
+        {
+          "id": "r-recall",
+          "text": "Here we measure for the first time. Is the right text in there? That's the recall. It needs no language model, so it's fast and free."
+        },
+        {
+          "id": "r-answer",
+          "text": "Then the model writes its answer."
+        },
+        {
+          "id": "r-judge",
+          "text": "And here we measure again. The judge gets the sources and the answer, and says yes or no."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-set",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Twelve questions",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-file",
+          "text": "This is our evaluation set. It's just a file. For each question, we write down a few words that must appear in the text that we find."
+        },
+        {
+          "id": "k-real",
+          "text": "Take questions that real users ask. Not only easy ones. And write them with your own words, not with the words from the paper."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-recall",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Measuring the search",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-ask",
+          "text": "For each question, we search."
+        },
+        {
+          "id": "l-any",
+          "text": "Then we check: is our evidence in at least one of the four chunks? If not, we remember the question."
+        },
+        {
+          "id": "l-share",
+          "text": "And from that, we get the recall: one, minus the share of the missed questions."
+        },
+        {
+          "id": "l-param",
+          "text": "And notice that the search itself is a parameter. So we can compare three of them, with the same questions."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "lines-judge",
+      "section": "line-by-line",
+      "heading": "A judge for the answers",
+      "beats": [
+        {
+          "id": "m-rules",
+          "text": "Now the answers. These are the rules for our judge. Is every claim supported by the sources? And: your own knowledge does not count."
+        },
+        {
+          "id": "m-reason",
+          "text": "First, the judge gives a reason, and only then the result. That helps the model to think before it decides."
+        },
+        {
+          "id": "m-try",
+          "text": "Let's test the judge. Seaborn is built on {matplotlib|mat plot lib}: yes, that's in the sources. Seaborn is free: no. It may be true, but the sources don't say so."
+        }
+      ]
+    },
+    {
+      "id": "terminal-recall",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Now we know",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-numbers",
+          "text": "So let's run it. First, the search. Only meaning: fifty-eight percent. Almost every second question goes wrong! Only words: ninety-two. And both together: also ninety-two."
+        },
+        {
+          "id": "t-surprise",
+          "text": "That's a surprise. In our small collection, the simple old search is as good as the hybrid one. You only learn such things when you measure."
+        },
+        {
+          "id": "t-missed",
+          "text": "And we also see what was missed. The hybrid search misses one question. It's the one about bootstrapping."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-judge",
+      "section": "terminal",
+      "heading": "Six answers",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "n-run",
+          "text": "And now the judge, on six questions. One question gets no answer. That's the one that the search has missed. Better no answer than a wrong one."
+        },
+        {
+          "id": "n-result",
+          "text": "And four of five answers are faithful. But one is bad. Let's look at it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-judge",
+      "section": "mistakes",
+      "heading": "Mistake 1: trusting the judge",
+      "beats": [
+        {
+          "id": "x-says",
+          "text": "The answer says that the UMAP paper mentions {scikit-learn.|sigh kit learn.} The judge says: no, it does not. But look at the source. It's right there."
+        },
+        {
+          "id": "x-wrong",
+          "text": "So the answer is fine, and the judge is wrong. A judge is also just a language model, and ours is a small one."
+        },
+        {
+          "id": "x-check",
+          "text": "So check some of its decisions by hand. And use the best model that you can get for the judge."
+        }
+      ]
+    },
+    {
+      "id": "mistake-few",
+      "section": "mistakes",
+      "heading": "Mistake 2: too few questions",
+      "beats": [
+        {
+          "id": "y-few",
+          "text": "Mistake two: our twelve questions. One question more or less already changes the result by eight percent."
+        },
+        {
+          "id": "y-grow",
+          "text": "That's fine for the beginning. But let the list grow. Every time a user complains about an answer, add that question."
+        }
+      ]
+    },
+    {
+      "id": "mistake-once",
+      "section": "mistakes",
+      "heading": "Mistake 3: measuring once",
+      "beats": [
+        {
+          "id": "z-once",
+          "text": "And mistake three: you measure once, write the number into a presentation, and never do it again."
+        },
+        {
+          "id": "z-every",
+          "text": "Run it after every change, just like your tests. The recall alone takes only seconds."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. One question was missed. But last time, we also built a reranker."
+        },
+        {
+          "id": "e-do",
+          "text": "So measure that one, too. Write a small function that searches with hybrid, then reranks. And give it to our recall function."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "The function has the same shape as the others, a question and a limit. So we can just pass it in."
+        },
+        {
+          "id": "s-out",
+          "text": "And the result? Eighty-three percent. It's worse! The reranker finds our missing question, but it loses two others."
+        },
+        {
+          "id": "s-why",
+          "text": "It keeps only three chunks, and our small model sometimes picks the wrong three. Last time, with one example, it looked perfect. Without measuring, we'd have made our system worse, and nobody would know."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "u-one",
+          "text": "An evaluation set is a test suite for quality."
+        },
+        {
+          "id": "u-two",
+          "text": "Recall measures the search, and faithfulness measures the answer."
+        },
+        {
+          "id": "u-three",
+          "text": "A judge can be wrong, so check it. And measure after every change."
+        },
+        {
+          "id": "u-next",
+          "text": "Next, we bring many documents into the system, in the background, and without losing any."
         }
       ]
     }

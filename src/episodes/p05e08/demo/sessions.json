@@ -1,0 +1,53 @@
+{
+  "_setup": [
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q"
+    }
+  ],
+  "queue": [
+    {
+      "cmd": "uv run enqueue.py"
+    }
+  ],
+  "crash": [
+    {
+      "cmd": "uv run crash.py"
+    }
+  ],
+  "status": [
+    {
+      "cmd": "docker compose exec -T db psql -U assistant -c 'SELECT paper, status, attempts FROM jobs ORDER BY id'"
+    }
+  ],
+  "resume": [
+    {
+      "cmd": "uv run worker.py --stop-when-empty"
+    }
+  ],
+  "count": [
+    {
+      "cmd": "docker compose exec -T db psql -U assistant -c 'SELECT paper, count(*) FROM chunks GROUP BY paper ORDER BY paper'"
+    }
+  ],
+  "_server": [
+    {
+      "start": {
+        "cmd": "uv run uvicorn solution:app",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "upload": [
+    {
+      "cmd": "curl -i -s -F file=@papers/umap.pdf localhost:8000/papers | grep 'HTTP\\|{'"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "curl -s localhost:8000/jobs/7"
+    },
+    {
+      "cmd": "curl -s localhost:8000/jobs/4"
+    }
+  ]
+}

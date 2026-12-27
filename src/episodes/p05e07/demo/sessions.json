@@ -1,7 +1,32 @@
 {
-  "run": [
+  "_setup": [
     {
-      "cmd": "python3 main.py"
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q; uv run ingest.py"
+    }
+  ],
+  "recall": [
+    {
+      "cmd": "uv run recall.py"
+    }
+  ],
+  "judge": [
+    {
+      "cmd": "uv run try_judge.py"
+    }
+  ],
+  "evaluate": [
+    {
+      "cmd": "uv run evaluate.py"
+    }
+  ],
+  "why": [
+    {
+      "cmd": "uv run why.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
     }
   ]
 }
