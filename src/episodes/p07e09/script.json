@@ -113,7 +113,7 @@
     },
     {
       "id": "terminal-paper",
-      "section": "terminal",
+      "section": "code",
       "heading": "A harmless paper?",
       "beats": [
         {
@@ -128,7 +128,7 @@
     },
     {
       "id": "terminal-attack",
-      "section": "terminal",
+      "section": "code",
       "heading": "The attack",
       "beats": [
         {

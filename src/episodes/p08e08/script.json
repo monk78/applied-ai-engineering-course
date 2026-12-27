@@ -1,0 +1,317 @@
+{
+  "id": "p08e08",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Handling a production incident",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Your phone rings. It's Lena, from Halden Biolabs. The assistant doesn't answer anymore. For nobody."
+        },
+        {
+          "id": "i-feel",
+          "text": "Your heart beats faster. You want to open the code, and look for the bug. And that's exactly what you shouldn't do now."
+        },
+        {
+          "id": "i-today",
+          "text": "Today we break our own assistant, bring it back in a few minutes, and learn from it. This outage is simulated, but the bug in it is a real one."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Five new words",
+      "beats": [
+        {
+          "id": "c-incident",
+          "text": "An incident is when users can't do their work, because of our system. A small bug that nobody notices isn't one."
+        },
+        {
+          "id": "c-severity",
+          "text": "The severity says how bad it is. One, nobody can work. Two, something important is broken. Three, it's annoying. It decides if you get up at night."
+        },
+        {
+          "id": "c-mitigate",
+          "text": "To mitigate means: make the pain stop. It doesn't mean: understand the reason."
+        },
+        {
+          "id": "c-runbook",
+          "text": "A runbook is a list of steps for such a moment. You write it when you're calm, and read it when you're not."
+        },
+        {
+          "id": "c-blameless",
+          "text": "And after it, there's a blameless review. You ask what happened, and why. But not whose fault it was."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why mitigation first?",
+      "beats": [
+        {
+          "id": "w-time",
+          "text": "Finding the reason can take ten minutes, or two days. Going back to yesterday's version takes one minute. And yesterday, it worked."
+        },
+        {
+          "id": "w-people",
+          "text": "While you're reading code, fourteen people are waiting. For them, it doesn't matter why it's broken."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Water in the kitchen",
+      "beats": [
+        {
+          "id": "a-water",
+          "text": "There's water on the floor in the kitchen. Do you first look for the hole in the pipe? No. You turn off the water. Then you tell the neighbors downstairs."
+        },
+        {
+          "id": "a-hole",
+          "text": "And then, with dry feet, you look for the hole. A few days later, you ask: why did the pipe break, and which other pipes are just as old?"
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The way of an incident",
+      "beats": [
+        {
+          "id": "d-notice",
+          "text": "So the order is always the same. Somebody notices it. Then you say how severe it is."
+        },
+        {
+          "id": "d-tell",
+          "text": "You tell the users, right away. And you make it stop."
+        },
+        {
+          "id": "d-check",
+          "text": "Then you check that it's really over. Not on your screen, but with somebody who had the problem."
+        },
+        {
+          "id": "d-learn",
+          "text": "And only now comes the cause. And at the end, the review. From it, you get a better runbook, and better tests."
+        }
+      ]
+    },
+    {
+      "id": "communicate",
+      "section": "architecture",
+      "heading": "What do you write?",
+      "beats": [
+        {
+          "id": "u-first",
+          "text": "The first message can go out before you know anything. We see that nobody gets an answer. We're working on it. The next news comes at eleven o'clock."
+        },
+        {
+          "id": "u-next",
+          "text": "At eleven, you write again, even if there's nothing new. Silence is worse than bad news."
+        },
+        {
+          "id": "u-guess",
+          "text": "And don't guess. If you say “in five minutes”, and it takes an hour, nobody believes the next message."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Our runbook",
+      "beats": [
+        {
+          "id": "k-look",
+          "text": "Here's our runbook. The first step is to look. Is it really broken, and for everybody?"
+        },
+        {
+          "id": "k-tell",
+          "text": "The second one is to tell the users. And the third one asks the most useful question of all: what has changed? Most outages come right after a change."
+        },
+        {
+          "id": "k-last",
+          "text": "And the cause comes last. The program writes one log file per version. So we can go back, and don't lose the traces."
+        }
+      ]
+    },
+    {
+      "id": "terminal-stop",
+      "section": "code",
+      "heading": "Making it stop",
+      "beats": [
+        {
+          "id": "t-see",
+          "text": "Now it's getting serious. Our little check asks five questions, and waits one second for each. Zero of five. That's severity one."
+        },
+        {
+          "id": "t-changed",
+          "text": "Has anything changed? Yes. Version one point five is new, since this morning."
+        },
+        {
+          "id": "t-back",
+          "text": "So we go back to one point four. No discussion."
+        },
+        {
+          "id": "t-over",
+          "text": "And we look again. Five of five. The pain has stopped. And we still don't know why it was there. That's fine."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Now the cause",
+      "beats": [
+        {
+          "id": "l-log",
+          "text": "Now we've got time. In the log of the new version, there are three errors. Three people asked a very long question."
+        },
+        {
+          "id": "l-diff",
+          "text": "But why does that stop everybody? Let's compare the two versions. One point five wanted to protect the model: at most three questions at the same time."
+        },
+        {
+          "id": "l-slots",
+          "text": "Think of three parking spaces. Acquire means: drive in. Release means: drive out."
+        },
+        {
+          "id": "l-error",
+          "text": "If the model function raises an error, Python leaves this function at once. And the line with release never runs. Three errors, and all three spaces are taken, by nobody. Everybody else waits at the entrance, forever."
+        },
+        {
+          "id": "l-fix",
+          "text": "The repair is one word: {async|a-sync} with. That's how Python gives the space back in any case, even after an error."
+        }
+      ]
+    },
+    {
+      "id": "terminal-test",
+      "section": "terminal",
+      "heading": "A test, so that it never comes back",
+      "beats": [
+        {
+          "id": "t-red",
+          "text": "First, we write a test that shows the problem. Three errors, then a normal question. With the old version, it fails. Good! So it really finds this bug."
+        },
+        {
+          "id": "t-green",
+          "text": "And with the new one, it passes. Now, one point five point one can go out."
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "section": "terminal",
+      "heading": "The blameless review",
+      "beats": [
+        {
+          "id": "r-impact",
+          "text": "Two days later, we write one page. First, the impact. Fourteen people, twenty-three minutes."
+        },
+        {
+          "id": "r-timeline",
+          "text": "Then the timeline, only with facts. And look at this gap: there were eleven minutes until somebody told us. That's nearly half of the outage!"
+        },
+        {
+          "id": "r-actions",
+          "text": "And the most important part is the next steps. Each one has a person and a date. The page doesn't say who wrote the bug. If one line of code from one person can stop everything, then the test was missing, not the care."
+        }
+      ]
+    },
+    {
+      "id": "mistake-hero",
+      "section": "mistakes",
+      "heading": "Mistake 1: the lonely hero",
+      "beats": [
+        {
+          "id": "m-hero",
+          "text": "The first mistake: you work on it for an hour, and tell nobody. Say it early, and get somebody to help. One repairs, and the other one writes the messages."
+        }
+      ]
+    },
+    {
+      "id": "mistake-live",
+      "section": "mistakes",
+      "heading": "Mistake 2: a quick fix, live",
+      "beats": [
+        {
+          "id": "m-live",
+          "text": "The second one: you change the code right on the server, without a test. Now you've got two problems."
+        }
+      ]
+    },
+    {
+      "id": "mistake-blame",
+      "section": "mistakes",
+      "heading": "Mistake 3: “It was him”",
+      "beats": [
+        {
+          "id": "m-blame",
+          "text": "And the third one: you look for a guilty person. Then next time, people hide their mistakes. And you'll learn nothing from them."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Now you. It's Monday, nine o'clock. The answers come, but every answer takes forty seconds, instead of four. There was no new version. Which severity is it? What do you write to the users? And what could you do, before you know the cause?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and write down your three answers.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-sev",
+          "text": "I'd say two. People can work, but it hurts."
+        },
+        {
+          "id": "o-write",
+          "text": "Then the message. Answers take about forty seconds at the moment. They're still correct. The next news comes at half past nine."
+        },
+        {
+          "id": "o-do",
+          "text": "And to make it better for now, you could use the smaller model, or fewer sources. Both are only settings. After that, you look for what's different on Monday morning. Maybe it's just that everybody starts working at nine."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "Make it stop first, and understand it later."
+        },
+        {
+          "id": "s-two",
+          "text": "Tell people early, and say when they'll hear from you again."
+        },
+        {
+          "id": "s-three",
+          "text": "And after it, write a review without blame, with names and dates for the next steps."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, we show the assistant to the whole company, and hand it over."
+        }
+      ]
+    }
+  ]
+}

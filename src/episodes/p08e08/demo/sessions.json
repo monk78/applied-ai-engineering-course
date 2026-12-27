@@ -1,0 +1,6 @@
+{"_before":[{"cmd":"uv sync -q; bash deploy.sh 1.4; bash deploy.sh 1.5; for i in 1 2 3; do curl -s -o /dev/null \"localhost:8000/ask?question=$(printf 'x%.0s' $(seq 201))\"; done"}],
+"see":[{"cmd":"uv run status.py"}],
+"mitigate":[{"cmd":"tail -2 deployed.txt"},{"cmd":"bash deploy.sh 1.4"},{"cmd":"uv run status.py"}],
+"cause":[{"cmd":"grep ^ValueError server-1.5.log"},{"cmd":"diff releases/1.4/service.py releases/1.5/service.py"}],
+"test":[{"cmd":"PYTHONPATH=releases/1.5 uv run pytest -q --tb=no"},{"cmd":"PYTHONPATH=releases/1.5.1 uv run pytest -q"}],
+"_after":[{"cmd":"kill $(cat server.pid)"}]}

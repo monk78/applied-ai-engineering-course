@@ -1,0 +1,72 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "deploy.sh": "# Usage: bash deploy.sh VERSION\nkill \"$(cat server.pid 2>/dev/null)\" 2>/dev/null\nuv run uvicorn service:app --app-dir \"releases/$1\" --port 8000 > \"server-$1.log\" 2>&1 &\necho $! > server.pid\necho \"$1\" >> deployed.txt\nsleep 3\necho \"version $1 is running\"\n",
+    "pyproject.toml": "[project]\nname = \"assistant\"\nversion = \"1.5.1\"\nrequires-python = \">=3.14\"\ndependencies = [\"fastapi[standard]>=0.168.0\", \"httpx>=0.29.0\"]\n\n[dependency-groups]\ndev = [\"pytest>=9.2.0\"]\n",
+    "releases/1.4/service.py": "import asyncio\n\nfrom fastapi import FastAPI\n\napp = FastAPI()\n\n\nasync def ask_model(question: str) -> str:\n    await asyncio.sleep(0.05)\n    if len(question) > 200:\n        raise ValueError(\"the question is too long\")\n    return \"A nap of 20 minutes helped the memory. [1]\"\n\n\n@app.get(\"/ask\")\nasync def ask(question: str) -> str:\n    return await ask_model(question)\n",
+    "releases/1.5/service.py": "import asyncio\n\nfrom fastapi import FastAPI\n\napp = FastAPI()\nslots = asyncio.Semaphore(3)  # new in 1.5: at most 3 questions at once\n\n\nasync def ask_model(question: str) -> str:\n    await asyncio.sleep(0.05)\n    if len(question) > 200:\n        raise ValueError(\"the question is too long\")\n    return \"A nap of 20 minutes helped the memory. [1]\"\n\n\n@app.get(\"/ask\")\nasync def ask(question: str) -> str:\n    await slots.acquire()\n    answer = await ask_model(question)\n    slots.release()\n    return answer\n",
+    "releases/1.5.1/service.py": "import asyncio\n\nfrom fastapi import FastAPI\n\napp = FastAPI()\nslots = asyncio.Semaphore(3)  # at most 3 questions at once\n\n\nasync def ask_model(question: str) -> str:\n    await asyncio.sleep(0.05)\n    if len(question) > 200:\n        raise ValueError(\"the question is too long\")\n    return \"A nap of 20 minutes helped the memory. [1]\"\n\n\n@app.get(\"/ask\")\nasync def ask(question: str) -> str:\n    async with slots:\n        return await ask_model(question)\n",
+    "review.md": "# Nobody got an answer on 12 January\n\nImpact: 14 people, 23 minutes, no data lost\n\n10:02  Version 1.5 goes live\n10:40  Three long questions end with an error\n10:41  Nobody gets an answer\n10:52  Lena calls us\n10:58  Back to 1.4\n11:04  Checked with Lena, it's over\n\nCause: after an error, a slot was never given back.\n\nNext steps                             who, until\nA test with errors, before a release   you, 14 January\nAn alarm calls us, not Lena            Sam, 15 January\nNew versions go to one team first      Sam, 20 January\n",
+    "runbook.md": "# Nobody gets an answer\n\n1. Look: `uv run status.py`\n2. Tell the users, and say when they hear from us again.\n3. Was there a new version today? `tail -2 deployed.txt`\n   Yes: go back. `bash deploy.sh OLD_VERSION`\n   No: call Priya, the server or the network may be down.\n4. Look again: `uv run status.py`\n5. Only now, look for the cause. The logs are in `server-*.log`.\n",
+    "status.py": "import httpx\n\nanswered = 0\nfor number in range(5):\n    try:\n        reply = httpx.get(\"http://localhost:8000/ask\", params={\"question\": \"Does a nap help?\"}, timeout=1)\n        answered += reply.status_code == 200\n    except httpx.TimeoutException:\n        print(f\"question {number + 1}: no answer after 1 second\")\n\nprint(f\"{answered} of 5 questions were answered\")\n",
+    "test_service.py": "import asyncio\n\nimport pytest\nfrom service import ask\n\n\nasync def three_errors_then_a_question() -> str:\n    for _ in range(3):\n        with pytest.raises(ValueError):\n            await ask(\"x\" * 201)\n    async with asyncio.timeout(1):\n        return await ask(\"Does a nap help?\")\n\n\ndef test_errors_do_not_block_other_people():\n    assert \"nap\" in asyncio.run(three_errors_then_a_question())\n"
+  },
+  "sessions": {
+    "see": [
+      {
+        "kind": "shell",
+        "input": "uv run status.py",
+        "output": "question 1: no answer after 1 second\nquestion 2: no answer after 1 second\nquestion 3: no answer after 1 second\nquestion 4: no answer after 1 second\nquestion 5: no answer after 1 second\n0 of 5 questions were answered\n",
+        "exitCode": 0
+      }
+    ],
+    "mitigate": [
+      {
+        "kind": "shell",
+        "input": "tail -2 deployed.txt",
+        "output": "1.4\n1.5\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "bash deploy.sh 1.4",
+        "output": "version 1.4 is running\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run status.py",
+        "output": "5 of 5 questions were answered\n",
+        "exitCode": 0
+      }
+    ],
+    "cause": [
+      {
+        "kind": "shell",
+        "input": "grep ^ValueError server-1.5.log",
+        "output": "ValueError: the question is too long\nValueError: the question is too long\nValueError: the question is too long\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "diff releases/1.4/service.py releases/1.5/service.py",
+        "output": "5a6\n> slots = asyncio.Semaphore(3)  # new in 1.5: at most 3 questions at once\n17c18,21\n<     return await ask_model(question)\n---\n>     await slots.acquire()\n>     answer = await ask_model(question)\n>     slots.release()\n>     return answer\n",
+        "exitCode": 1
+      }
+    ],
+    "test": [
+      {
+        "kind": "shell",
+        "input": "PYTHONPATH=releases/1.5 uv run pytest -q --tb=no",
+        "output": "F                                                                        [100%]\n=========================== short test summary info ============================\nFAILED test_service.py::test_errors_do_not_block_other_people - TimeoutError\n1 failed in 1.79s\n",
+        "exitCode": 1
+      },
+      {
+        "kind": "shell",
+        "input": "PYTHONPATH=releases/1.5.1 uv run pytest -q",
+        "output": ".                                                                        [100%]\n1 passed in 0.89s\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

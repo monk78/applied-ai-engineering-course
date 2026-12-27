@@ -1,0 +1,17 @@
+import asyncio
+
+from fastapi import FastAPI
+
+app = FastAPI()
+
+
+async def ask_model(question: str) -> str:
+    await asyncio.sleep(0.05)
+    if len(question) > 200:
+        raise ValueError("the question is too long")
+    return "A nap of 20 minutes helped the memory. [1]"
+
+
+@app.get("/ask")
+async def ask(question: str) -> str:
+    return await ask_model(question)
