@@ -8,7 +8,7 @@ server = MCPServer("halden-papers", token_verifier=Tokens(), auth=settings)
 
 @server.tool()
 def search_papers(question: str) -> list[str]:
-    """Search everything Halden Biolabs knows: studies about sleep, rules, people and money."""
+    """Search everything about work at Halden Biolabs: studies, rules, people, raises and money."""
     return search(question, my_teams())
 
 

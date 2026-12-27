@@ -152,8 +152,8 @@ export const Architecture = () => {
         },
         {
           id: "y",
-          x: 1200,
-          y: 390,
+          x: 600,
+          y: 215,
           w: 480,
           h: 130,
           tone: "green",
@@ -164,7 +164,7 @@ export const Architecture = () => {
         {
           id: "d",
           x: 600,
-          y: 390,
+          y: 410,
           w: 480,
           h: 130,
           tone: "amber",
@@ -174,8 +174,8 @@ export const Architecture = () => {
         },
         {
           id: "n",
-          x: 0,
-          y: 390,
+          x: 1200,
+          y: 410,
           w: 480,
           h: 130,
           tone: "neutral",
@@ -186,9 +186,9 @@ export const Architecture = () => {
       ]}
       edges={[
         { from: "s", to: "w", at: at("d-call", "calls"), tone: "violet" },
-        { from: "w", to: "y", at: at("d-ask", "sync"), tone: "green", exit: "bottom", enter: "top" },
+        { from: "w", to: "y", at: at("d-ask", "sync"), tone: "green", exit: "bottom", enter: "right" },
         { from: "y", to: "s", at: at("d-ask", "asks:"), tone: "blue", exit: "left", enter: "bottom" },
-        { from: "y", to: "d", at: at("d-save", "saves"), tone: "amber", exit: "left", enter: "right" },
+        { from: "y", to: "d", at: at("d-save", "saves"), tone: "amber", exit: "bottom", enter: "top" },
       ]}
     />
   );
