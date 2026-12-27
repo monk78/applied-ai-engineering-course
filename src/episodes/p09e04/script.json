@@ -7,118 +7,291 @@
       "heading": "Model Context Protocol",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-hook",
+          "text": "Jonas likes our assistant. But he writes his reports in another program, and that one has an assistant, too. And Lena uses a third one. All of them would like to search our papers."
+        },
+        {
+          "id": "i-many",
+          "text": "Do we build a plug-in for each of these programs? Each one with other rules, and next year, there's a new one?"
+        },
+        {
+          "id": "i-today",
+          "text": "No. There's a standard for that, called Model Context Protocol, or MCP. We build our search once, and every program that knows the standard can use it."
         }
       ]
     },
     {
-      "id": "concept",
+      "id": "idea",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Four new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-mcp",
+          "text": "MCP is a language between AI programs and tools. It's an open standard: anybody may use it."
+        },
+        {
+          "id": "c-server",
+          "text": "An MCP server offers something. In our case, the search in our papers."
+        },
+        {
+          "id": "c-host",
+          "text": "The host is the program that people see. For example, a chat program, or an editor. It has the model."
+        },
+        {
+          "id": "c-client",
+          "text": "And in the host, there's an MCP client for each server. It's the part that speaks the language."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why a standard?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-times",
+          "text": "Five programs, and ten tools. Without a standard, somebody has to build fifty connections. Five times ten."
+        },
+        {
+          "id": "w-plus",
+          "text": "With a standard, each program learns it once, and each tool learns it once. That's five plus ten. Fifteen."
+        },
+        {
+          "id": "w-tools",
+          "text": "And you know the most important part already. It's tool calling, from phase four. Only now, the tool lives in another program, and the host has never seen it before."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The USB port",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-usb",
+          "text": "You know this from your computer. In the past, the printer, the mouse and the camera all had their own plug. Then came USB. One shape, for everything."
+        },
+        {
+          "id": "a-asks",
+          "text": "And if you plug something in, the computer first asks: who are you, and what can you do? That's exactly how MCP works."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "One question, four steps",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "d-list",
+          "text": "Here's the way. The host connects to our server, and first asks for the list of tools."
+        },
+        {
+          "id": "d-model",
+          "text": "It gives this list to its model, together with the question."
+        },
+        {
+          "id": "d-call",
+          "text": "The model wants to search. So the host calls our tool."
+        },
+        {
+          "id": "d-back",
+          "text": "Our server searches in our database, and sends back the result. The model writes the answer."
+        },
+        {
+          "id": "d-http",
+          "text": "The two talk over HTTP, like everything else in our course. If the server runs on the same computer as the host, there's a second way: the host simply starts it as a small program."
         }
       ]
     },
     {
       "id": "code",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Our search as a server",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-server",
+          "text": "And this is a complete MCP server. We give it a name, and a guard for the door. We'll come to the guard in a moment."
+        },
+        {
+          "id": "k-tool",
+          "text": "This line turns a normal Python function into a tool. MCP needs a description of the arguments, and the library makes it from the type hints."
+        },
+        {
+          "id": "k-doc",
+          "text": "And the sentence below isn't a comment for us. The model reads it. It's the only thing that it knows about our tool."
+        },
+        {
+          "id": "k-search",
+          "text": "And inside is our search, with the teams of the person who asks. Just like two episodes ago."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "The other side",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-list",
+          "text": "Now we play the other program. It's a small chat, and it doesn't know anything about papers. It asks the server for its tools, and passes them on to the model."
+        },
+        {
+          "id": "l-loop",
+          "text": "The rest is the loop from phase four. If the model wants a tool, we call it. But here, on this line, the call goes to the server."
+        },
+        {
+          "id": "l-any",
+          "text": "Read it once more: there's no word about Halden's papers in the loop. This chat works with any MCP server."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "terminal-first",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Plugged in",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-no",
+          "text": "Let's start our server, and knock without a token. Authentication required. The guard is awake."
+        },
+        {
+          "id": "t-nap",
+          "text": "Now Jonas asks the other program, and the token says who he is. Does a nap help the memory? The model finds our tool, calls it, and answers with our study."
+        },
+        {
+          "id": "t-clock",
+          "text": "And here's a completely different server. It only knows what day it is. The same chat, not one line changed."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-why",
+      "section": "terminal",
+      "heading": "The sentence for the model",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "s-raise",
+          "text": "Next question: who gets a raise at Halden? The answer: I can't help with that. And look, there's no arrow. The model hasn't even called our tool!"
+        },
+        {
+          "id": "s-reason",
+          "text": "Why? In our description, it says: use it for questions about sleep and studies. A raise is neither. The model has believed us."
+        },
+        {
+          "id": "s-better",
+          "text": "So we change one sentence. Nothing else. All documents: studies, rules, holidays, raises, money."
+        },
+        {
+          "id": "s-jonas",
+          "text": "Now Jonas asks again. This time, the tool is called. And he still doesn't learn anything about Lena, because he may not see that.",
+          "holdSec": 1.5
+        },
+        {
+          "id": "s-maria",
+          "text": "And Maria, with her token? She gets the answer. The same server, two people, two results.",
+          "holdSec": 1.5
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "section": "terminal",
+      "heading": "Who is asking?",
+      "beats": [
+        {
+          "id": "g-verify",
+          "text": "Here's the guard. For each request, the library gives him the token. If he doesn't know it, nobody comes in. In real life, he checks the ID from the company's sign-in here."
+        },
+        {
+          "id": "g-teams",
+          "text": "And the tool asks him for the teams. Not the model! If the teams were an argument of the tool, the model could simply write: management."
+        }
+      ]
+    },
+    {
+      "id": "mistake-words",
+      "section": "mistakes",
+      "heading": "Mistake 1: a careless description",
+      "beats": [
+        {
+          "id": "m-words",
+          "text": "The first mistake, you've just seen. The description decides if your tool is used at all. Small models are very sensitive there. So test it with real questions, like a prompt."
+        }
+      ]
+    },
+    {
+      "id": "mistake-foreign",
+      "section": "mistakes",
+      "heading": "Mistake 2: plugging in anything",
+      "beats": [
+        {
+          "id": "m-foreign",
+          "text": "The second one is on the other side. You connect a server from a stranger. Your model reads its descriptions and its results. There could be an instruction in there, like in phase six. So only connect servers that you trust."
+        }
+      ]
+    },
+    {
+      "id": "mistake-power",
+      "section": "mistakes",
+      "heading": "Mistake 3: too much power",
+      "beats": [
+        {
+          "id": "m-power",
+          "text": "And the third one: you offer everything your API can do, also deleting. You don't know which programs and which models will use it. So begin with tools that only read."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. The search only finds short passages. So we want a second tool, read paper. It gets a name, and returns the whole text. What do you have to check in it, and what do you answer if somebody isn't allowed to read it?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and write the function."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-check",
+          "text": "Here's mine. It has to check the teams once more. You might think: Jonas only gets names from his own search. But a model can also guess a name. Raises, 2027 isn't hard to guess."
+        },
+        {
+          "id": "o-same",
+          "text": "And the answer is always the same: there's no document with this name. No matter if it doesn't exist, or if it's forbidden. Because, not allowed, would already tell him that it exists."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "z-one",
+          "text": "MCP is a standard plug between AI programs and tools."
+        },
+        {
+          "id": "z-two",
+          "text": "The description is for the model. Write it carefully, and test it."
+        },
+        {
+          "id": "z-three",
+          "text": "And the server decides who may see what, never the model."
+        },
+        {
+          "id": "z-next",
+          "text": "Now many people and programs use our assistant. So somebody will ask: who has seen what, and what do you save about me? Next time: privacy, audit and compliance."
         }
       ]
     }
