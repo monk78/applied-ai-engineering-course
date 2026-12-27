@@ -1,0 +1,309 @@
+{
+  "id": "p07e06",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Load balancing and zero-downtime releases",
+      "beats": [
+        {
+          "id": "i-gap",
+          "text": "In our last release, there was a small gap. The old version was already gone, and the new one was still starting. Whoever asked something in this moment, got an error."
+        },
+        {
+          "id": "i-one",
+          "text": "And there's a bigger problem. We only have one API. If it crashes, everything is gone."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we run two of them. And we release a new version, while visitors keep asking, and nobody notices."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four words",
+      "beats": [
+        {
+          "id": "c-horizontal",
+          "text": "Horizontal scaling means: not one bigger computer, but several equal ones, side by side. Each running copy is called an instance."
+        },
+        {
+          "id": "c-balancer",
+          "text": "A load balancer stands in front, and shares the requests between them. And you already have one. Nginx can do that, too."
+        },
+        {
+          "id": "c-rolling",
+          "text": "In a rolling release, we replace one instance after the other. So at least one is always there."
+        },
+        {
+          "id": "c-rollback",
+          "text": "And a rollback is the way back to the version from before. It has to be quick, because you'll need it on a bad day."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why can we do that?",
+      "beats": [
+        {
+          "id": "w-state",
+          "text": "Two instances only work if it doesn't matter which one you meet. So they mustn't remember anything themselves."
+        },
+        {
+          "id": "w-ours",
+          "text": "Ours don't. Papers, jobs and chunks are in the database, and the files in a shared volume."
+        },
+        {
+          "id": "w-server",
+          "text": "On two different servers, this volume wouldn't be enough. Then you'd use a storage service for the files."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Two checkouts",
+      "beats": [
+        {
+          "id": "a-queue",
+          "text": "Think of a supermarket with two checkouts. Somebody at the entrance sends you to the shorter queue."
+        },
+        {
+          "id": "a-change",
+          "text": "Now one cashier goes home. The checkout takes no new customers. But whoever is already there may finish paying."
+        },
+        {
+          "id": "a-new",
+          "text": "Only when the next cashier sits there and is ready, the other one may go. The supermarket never closes."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "One release in four steps",
+      "beats": [
+        {
+          "id": "r-two",
+          "text": "This is our setup. Nginx, and behind it, two instances with version one."
+        },
+        {
+          "id": "r-first",
+          "text": "First, we stop instance one. Nginx notices it, and sends everybody to instance two."
+        },
+        {
+          "id": "r-health",
+          "text": "Then instance one starts with version two. We wait until its health check is green."
+        },
+        {
+          "id": "r-second",
+          "text": "And only then, the same happens with instance two."
+        }
+      ]
+    },
+    {
+      "id": "code-nginx",
+      "section": "code",
+      "heading": "Nginx as a load balancer",
+      "beats": [
+        {
+          "id": "b-upstream",
+          "text": "In Nginx, a group of servers is called an upstream. Here are our two instances."
+        },
+        {
+          "id": "b-least",
+          "text": "Least conn means: take the one with the fewest open connections. That fits language models, because one answer takes a second, and another one takes a minute."
+        },
+        {
+          "id": "b-fail",
+          "text": "If an instance doesn't answer, Nginx leaves it alone for two seconds, and takes the other one."
+        },
+        {
+          "id": "b-resolve",
+          "text": "And a new container can get a new address. So with resolve, Nginx asks for the address again and again."
+        }
+      ]
+    },
+    {
+      "id": "lines-release",
+      "section": "line-by-line",
+      "heading": "The release script",
+      "beats": [
+        {
+          "id": "l-old",
+          "text": "Our release script remembers the old version first. That's our way back."
+        },
+        {
+          "id": "l-loop",
+          "text": "Then it goes through the instances, one by one. Up starts the new version, and waits until it's healthy."
+        },
+        {
+          "id": "l-back",
+          "text": "If it doesn't get healthy, we start the old version again, and stop everything. The second instance was never touched."
+        },
+        {
+          "id": "l-grace",
+          "text": "One more thing is in the compose file. An instance gets two minutes to finish its running answers. Without it, Docker stops the container after ten seconds."
+        }
+      ]
+    },
+    {
+      "id": "lines-load",
+      "section": "line-by-line",
+      "heading": "Five visitors",
+      "beats": [
+        {
+          "id": "m-visitor",
+          "text": "And to see if somebody notices, I wrote five visitors. Each one asks about ten times per second, which version is running."
+        },
+        {
+          "id": "m-count",
+          "text": "They count the answers. And if one goes wrong, they write down: failed."
+        }
+      ]
+    },
+    {
+      "id": "terminal-gap",
+      "section": "terminal",
+      "heading": "With a gap, and without",
+      "beats": [
+        {
+          "id": "t-both",
+          "text": "Four questions, and we meet both instances."
+        },
+        {
+          "id": "t-gap",
+          "text": "Now first the wrong way. I restart both at the same time, while the visitors are asking."
+        },
+        {
+          "id": "t-failed",
+          "text": "Look at the first line. More than a hundred requests failed."
+        },
+        {
+          "id": "t-rolling",
+          "text": "And now one after the other. The answers change from version one to version two. And there isn't a single failed one."
+        }
+      ]
+    },
+    {
+      "id": "terminal-broken",
+      "section": "terminal",
+      "heading": "A broken version",
+      "beats": [
+        {
+          "id": "u-broken",
+          "text": "Version three is broken. It crashes at the start, because a setting is missing. What does our script do?"
+        },
+        {
+          "id": "u-back",
+          "text": "The first instance doesn't get healthy. So it goes back to version two, and stops. And again, no visitor has noticed anything."
+        },
+        {
+          "id": "u-rollback",
+          "text": "And if we notice a mistake only later? Then we release version one again. It's still in the registry, so that only takes some seconds."
+        }
+      ]
+    },
+    {
+      "id": "mistake-health",
+      "section": "mistakes",
+      "heading": "Mistake 1: a health check that asks too much",
+      "beats": [
+        {
+          "id": "x-model",
+          "text": "Mistake one. Your health check also asks the language model. Now the model is slow for a minute, and suddenly, all your instances are unhealthy."
+        },
+        {
+          "id": "x-self",
+          "text": "So ask only for what this instance can do something about itself."
+        }
+      ]
+    },
+    {
+      "id": "mistake-memory",
+      "section": "mistakes",
+      "heading": "Mistake 2: something in memory",
+      "beats": [
+        {
+          "id": "y-memory",
+          "text": "Mistake two. You keep the conversation in a Python variable. The first question goes to instance one, and the second one to instance two. And it doesn't know you."
+        },
+        {
+          "id": "y-db",
+          "text": "Everything that has to survive one request belongs into the database."
+        }
+      ]
+    },
+    {
+      "id": "mistake-back",
+      "section": "mistakes",
+      "heading": "Mistake 3: no way back",
+      "beats": [
+        {
+          "id": "z-back",
+          "text": "Mistake three. The code can go back, but the database can't. The old version doesn't work with the new tables anymore."
+        },
+        {
+          "id": "z-both",
+          "text": "So every migration has to work with both versions, the old one and the new one."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Many people upload papers at the same time, and our worker needs too long. Can we simply start three workers?"
+        },
+        {
+          "id": "e-think",
+          "text": "Think about what happens when two workers look for the next job at the same moment."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-yes",
+          "text": "Yes, we can. In episode fifty-three, our worker got a lock. If one worker takes a job, the others skip it."
+        },
+        {
+          "id": "o-scale",
+          "text": "So one option is enough. Scale worker equals three. And a moment later, there are three."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "v-one",
+          "text": "Several equal instances, and a load balancer in front. They remember nothing themselves."
+        },
+        {
+          "id": "v-two",
+          "text": "Release one after the other, and wait for the health check. And always know your way back."
+        },
+        {
+          "id": "v-next",
+          "text": "But what happens inside? Which request was slow, and why? Next time, we make our application visible."
+        }
+      ]
+    }
+  ]
+}

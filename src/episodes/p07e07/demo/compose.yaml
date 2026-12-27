@@ -1,0 +1,58 @@
+x-app: &app
+  build: .
+  image: assistant
+  environment:
+    DATABASE_URL: postgresql+psycopg://assistant:only-for-development@db:5432/assistant
+    MODEL_URL: http://host.docker.internal:11434/v1
+    OTEL_SERVICE_NAME: assistant
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  volumes:
+    - papers:/app/papers
+
+services:
+  jaeger:
+    image: jaegertracing/jaeger
+    ports:
+      - "16686:16686"
+
+  db:
+    image: pgvector/pgvector:pg19
+    environment:
+      POSTGRES_USER: assistant
+      POSTGRES_PASSWORD: only-for-development
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U assistant
+      interval: 2s
+
+  setup:
+    <<: *app
+    command: python -m assistant.create_tables
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: python -c "import urllib.request as r; r.urlopen('http://localhost:8000/health')"
+      interval: 3s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: python -m assistant.worker
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+volumes:
+  database:
+  papers:

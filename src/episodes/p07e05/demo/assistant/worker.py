@@ -41,6 +41,7 @@ def run_next() -> bool:
             session.rollback()
             job.status = "failed" if job.attempts >= MAX_ATTEMPTS else "queued"
             job.error = str(error)
+        job.finished_at = datetime.now(UTC)
         session.commit()
         print(f"{job.paper:9} attempt {job.attempts}  {job.status}", flush=True)
         return True

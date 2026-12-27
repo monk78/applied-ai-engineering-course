@@ -1,7 +1,14 @@
-{
-  "run": [
-    {
-      "cmd": "python3 main.py"
-    }
-  ]
-}
+{"_setup": [{"cmd": "bash ~/practice/ci-up.sh; bash ~/practice/server-clean.sh"}],
+"init": [{"cmd": "git init -b main"}],
+"_id": [{"cmd": "git config user.name Anna; git config user.email anna@example.com; git config http.proxy ''; git config push.negotiate false; git config core.excludesFile /dev/null; printf 'feature.patch\\nsessions.json\\n' > .git/info/exclude; git apply -R feature.patch"}],
+"commit": [{"cmd": "git add ."}, {"cmd": "git commit -qm 'First version'"}, {"cmd": "git remote add origin http://git.example.com:3000/anna/assistant.git"}, {"cmd": "git push -q origin main"}],
+"_wait1": [{"cmd": "bash ~/practice/ci-wait.sh; node ~/practice/ci-shot.mjs actions/runs/1 $COURSE/public/images/p07e05/green.png"}],
+"release": [{"cmd": "git log --oneline"}, {"cmd": "ssh server \"docker compose ps --format 'table {{.Service}}\\t{{.Image}}'\""}, {"cmd": "curl https://assistant.example.com/api/health"}],
+"mistake": [{"cmd": "sed -i 's/current = current\\[-1:\\]/current = []/' assistant/chunk.py"}, {"cmd": "git commit -qam 'Simplify the chunks'"}, {"cmd": "git push -q origin main"}],
+"_wait2": [{"cmd": "bash ~/practice/ci-wait.sh; node ~/practice/ci-shot.mjs actions/runs/2 $COURSE/public/images/p07e05/red.png"}],
+"still": [{"cmd": "ssh server \"docker compose ps api --format '{{.Image}}  {{.Status}}'\""}],
+"repair": [{"cmd": "git revert --no-edit HEAD | head -1"}],
+"_feature": [{"cmd": "git apply feature.patch; git add ."}],
+"feature": [{"cmd": "git status --short"}, {"cmd": "git commit -qm 'Remember when a job was finished'"}, {"cmd": "git push -q origin main"}],
+"_wait3": [{"cmd": "bash ~/practice/ci-wait.sh; node ~/practice/ci-shot.mjs actions $COURSE/public/images/p07e05/all.png"}],
+"migrated": [{"cmd": "ssh server docker compose logs migrate --no-log-prefix"}, {"cmd": "git log --oneline"}, {"cmd": "ssh server \"docker compose ps api --format '{{.Image}}  {{.Status}}'\""}]}

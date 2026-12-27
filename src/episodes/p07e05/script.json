@@ -7,118 +7,324 @@
       "heading": "CI/CD",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-friday",
+          "text": "It's Friday afternoon. You change one line, and start the deployment by hand. And you forget the tests. Because it's only one line."
+        },
+        {
+          "id": "i-monday",
+          "text": "On Monday, everything is broken. And nobody knows which version is running."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, a machine takes over. It tests every change. And only if everything is green, it brings it to the server."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Four words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-git",
+          "text": "You probably know Git. It remembers every version of our code. One saved step is called a commit, and it has a long number that never changes."
+        },
+        {
+          "id": "c-ci",
+          "text": "CI means continuous integration. After every push, a machine checks our code. Not once a week, but every time."
+        },
+        {
+          "id": "c-cd",
+          "text": "CD means continuous delivery, or continuous deployment. After the checks, the new version goes to the server."
+        },
+        {
+          "id": "c-registry",
+          "text": "And a container registry is a warehouse for images. One machine puts them in, and another one takes them out."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why a machine?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-forget",
+          "text": "A human forgets things. And a human is in a hurry. A machine does all the steps, every time, in the same order."
+        },
+        {
+          "id": "w-small",
+          "text": "And because it's so easy, you release small changes. If something breaks, you only have to look at a few lines."
+        },
+        {
+          "id": "w-who",
+          "text": "And you always know what's running, and which commit it came from."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "An assembly line",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-line",
+          "text": "Think of an assembly line. The part moves from station to station. At each one, somebody checks something."
+        },
+        {
+          "id": "a-stop",
+          "text": "If one check fails, the line stops. The broken part never reaches the customer."
+        },
+        {
+          "id": "a-label",
+          "text": "And every part has a number. With it, you can find out later where it came from."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "The way of a commit",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-push",
+          "text": "It starts with a push. We send our commit to the Git server."
+        },
+        {
+          "id": "r-test",
+          "text": "The server starts the first job, the tests. If they're red, it ends here."
+        },
+        {
+          "id": "r-build",
+          "text": "If they're green, the second job builds an image. Its label is the number of the commit."
+        },
+        {
+          "id": "r-registry",
+          "text": "Then it puts the image into the registry."
+        },
+        {
+          "id": "r-server",
+          "text": "And at last, it tells our server: please get this version. So our server doesn't build anything itself."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-workflow",
       "section": "code",
-      "heading": "TODO",
+      "heading": "The first job",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "b-file",
+          "text": "The whole pipeline is one file in our project. This format comes from GitHub Actions, and others understand it, too."
+        },
+        {
+          "id": "b-on",
+          "text": "At the top, we say when it runs. After every push to the main branch."
+        },
+        {
+          "id": "b-image",
+          "text": "This is the name of our image. The part at the end is the number of the commit. So no two versions have the same name."
+        },
+        {
+          "id": "b-steps",
+          "text": "And our first job has four steps. Get the code, install the libraries, check the style, and run the tests."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-release",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "The second job",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-needs",
+          "text": "The second job needs the first one. Without green tests, it doesn't even start."
+        },
+        {
+          "id": "l-login",
+          "text": "It logs in at the registry. The password is a secret of the Git server, and not in this file."
+        },
+        {
+          "id": "l-build",
+          "text": "It builds the image, and pushes it."
+        },
+        {
+          "id": "l-ssh",
+          "text": "And then it copies our configuration to the server, and starts a small script there."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "lines-server",
+      "section": "line-by-line",
+      "heading": "On the server",
+      "beats": [
+        {
+          "id": "m-remember",
+          "text": "The script writes down which version we want. Then it gets the image, and starts everything."
+        },
+        {
+          "id": "m-migrate",
+          "text": "And the database? One container only does the migrations. You know Alembic from episode thirty-three. The API waits until it's done."
+        }
+      ]
+    },
+    {
+      "id": "terminal-first",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "The first push",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-git",
+          "text": "Let's do it. We make a Git repository, save the first version, and push it."
+        },
+        {
+          "id": "t-place",
+          "text": "My Git server is Gitea, on my own computer. On GitHub, it looks almost the same."
+        },
+        {
+          "id": "t-green",
+          "text": "And now I don't do anything. The tests are green, and the release, too."
+        },
+        {
+          "id": "t-label",
+          "text": "Look at the label. The version on the server has exactly the number of our commit."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-red",
+      "section": "terminal",
+      "heading": "A mistake",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "u-mistake",
+          "text": "Now I make a mistake, on purpose. I throw away the overlap of our chunks, and push it."
+        },
+        {
+          "id": "u-red",
+          "text": "The test is red. And the second job was never started."
+        },
+        {
+          "id": "u-still",
+          "text": "So the server still runs the old version, and no visitor has noticed anything."
+        }
+      ]
+    },
+    {
+      "id": "terminal-migration",
+      "section": "terminal",
+      "heading": "A new column",
+      "beats": [
+        {
+          "id": "v-revert",
+          "text": "I take back the mistake. Git makes a new commit that does the opposite. And then I add something new: a column in the database, with a migration."
+        },
+        {
+          "id": "v-push",
+          "text": "One push, and the rest happens by itself."
+        },
+        {
+          "id": "v-log",
+          "text": "The migration ran first. From version one to version two. And after that, the new version started."
+        }
+      ]
+    },
+    {
+      "id": "mistake-column",
+      "section": "mistakes",
+      "heading": "Mistake 1: removing a column",
+      "beats": [
+        {
+          "id": "x-remove",
+          "text": "Mistake one. Your migration removes a column, and for a moment, the old version is still running. It asks for this column, and crashes."
+        },
+        {
+          "id": "x-steps",
+          "text": "So do it in two releases. First, the code stops using it. And only later, you remove it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-latest",
+      "section": "mistakes",
+      "heading": "Mistake 2: everything is called latest",
+      "beats": [
+        {
+          "id": "y-latest",
+          "text": "Mistake two. Every image has the label latest. Then you don't know what's running, and you can't go back."
+        },
+        {
+          "id": "y-number",
+          "text": "Use the number of the commit. It's always unique."
+        }
+      ]
+    },
+    {
+      "id": "mistake-slow",
+      "section": "mistakes",
+      "heading": "Mistake 3: a slow pipeline",
+      "beats": [
+        {
+          "id": "z-slow",
+          "text": "Mistake three. The pipeline takes forty minutes, so people find ways around it."
+        },
+        {
+          "id": "z-fast",
+          "text": "Keep it under ten minutes. The fast checks come first. And tests with a real model run at night."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. A colleague works on a separate branch. We want to test it, too, but it must never go to the server."
+        },
+        {
+          "id": "e-hint",
+          "text": "Which lines would you change? A hint: the event for a proposed change is called pull request."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-on",
+          "text": "We add a second event, pull request. So the tests also run for proposed changes."
+        },
+        {
+          "id": "o-if",
+          "text": "And the release gets a condition. It only runs if it was a push."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "q-one",
+          "text": "CI checks every change, and CD brings it to the server. A red test stops everything."
+        },
+        {
+          "id": "q-two",
+          "text": "Every image carries the number of its commit. And migrations run before the new version."
+        },
+        {
+          "id": "q-next",
+          "text": "But while the new version starts, our API is gone for some seconds. Next time, we get rid of this gap."
         }
       ]
     }

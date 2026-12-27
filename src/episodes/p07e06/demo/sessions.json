@@ -1,0 +1,7 @@
+{"_setup":[{"cmd":"uv sync -q; echo VERSION=v1 > .env; docker compose down -v; for v in v1 v2; do docker build -q -t assistant:$v .; done; cp -r . /tmp/broken; sed -i '1i raise RuntimeError(\"A setting is missing\")' /tmp/broken/assistant/main.py; docker build -q -t assistant:v3 /tmp/broken; rm -r /tmp/broken; docker compose up -d --wait; sleep 2"}],
+"both":[{"cmd":"for i in 1 2 3 4; do curl localhost:8080/api/version; echo; done"}],
+"gap":[{"cmd":"uv run load.py 15 & sleep 2; docker compose --progress quiet restart api-1 api-2; wait"}],
+"release":[{"cmd":"uv run load.py 25 & sleep 2; bash release.sh v2; wait"}],
+"broken":[{"cmd":"uv run load.py 25 & sleep 2; bash release.sh v3; wait"}],
+"rollback":[{"cmd":"bash release.sh v1"},{"cmd":"curl localhost:8080/api/version"}],
+"workers":[{"cmd":"docker compose --progress quiet up -d --scale worker=3"},{"cmd":"docker compose ps worker --format '{{.Name}}  {{.Status}}'"}]}

@@ -1,0 +1,21 @@
+[project]
+name = "research-assistant"
+version = "0.1.0"
+description = "Finds, stores and summarises research papers"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.168.0",
+    "openai>=3.76.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+    "opentelemetry-instrumentation-fastapi>=0.67b2",
+    "opentelemetry-instrumentation-httpx>=0.67b2",
+    "opentelemetry-instrumentation-sqlalchemy>=0.67b2",
+    "opentelemetry-sdk>=1.46.2",
+    "pgvector>=0.5.0",
+    "prometheus-client>=0.27.0",
+    "psycopg[binary]>=3.3.0",
+    "pydantic-settings>=2.0.0",
+    "pypdf>=7.4.0",
+    "sqlalchemy[asyncio]>=2.1.0",
+    "structlog>=26.1.0",
+]

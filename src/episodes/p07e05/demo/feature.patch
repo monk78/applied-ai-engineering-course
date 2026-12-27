@@ -1,0 +1,35 @@
+--- a/assistant/models.py	2026-12-27 08:38:36.100428518 +0000
++++ a/assistant/models.py	2026-12-27 08:38:36.122882305 +0000
+@@ -33,3 +33,4 @@
+     attempts: Mapped[int] = mapped_column(default=0)
+     error: Mapped[str | None]
+     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
++    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+--- a/assistant/worker.py	2026-12-27 08:38:36.100375497 +0000
++++ a/assistant/worker.py	2026-12-27 08:38:36.123113778 +0000
+@@ -41,6 +41,7 @@
+             session.rollback()
+             job.status = "failed" if job.attempts >= MAX_ATTEMPTS else "queued"
+             job.error = str(error)
++        job.finished_at = datetime.now(UTC)
+         session.commit()
+         print(f"{job.paper:9} attempt {job.attempts}  {job.status}", flush=True)
+         return True
+--- a/migrations/versions/0002_job_finished_at.py	1970-01-01 00:00:00.000000000 +0000
++++ a/migrations/versions/0002_job_finished_at.py	2026-12-27 08:38:36.126833861 +0000
+@@ -0,0 +1,15 @@
++"""when a job was finished"""
++
++import sqlalchemy as sa
++from alembic import op
++
++revision = "0002"
++down_revision = "0001"
++
++
++def upgrade() -> None:
++    op.add_column("jobs", sa.Column("finished_at", sa.DateTime(timezone=True)))
++
++
++def downgrade() -> None:
++    op.drop_column("jobs", "finished_at")
