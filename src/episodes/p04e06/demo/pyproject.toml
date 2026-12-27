@@ -1,0 +1,9 @@
+[project]
+name = "research-assistant"
+version = "0.1.0"
+description = "Finds, stores and summarises research papers"
+requires-python = ">=3.14"
+dependencies = [
+    "openai>=3.76.0",
+    "pydantic-settings>=2.14.0",
+]

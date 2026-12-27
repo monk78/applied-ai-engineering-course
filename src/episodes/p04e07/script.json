@@ -1,0 +1,315 @@
+{
+  "id": "p04e07",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Timeouts, retries and rate limits",
+      "beats": [
+        {
+          "id": "i-works",
+          "text": "On your computer, every call works. Then real users come, and once a day, your app breaks. And nobody can say why."
+        },
+        {
+          "id": "i-net",
+          "text": "Because now, your app depends on somebody else's server. It can be slow. It can be busy. It can fail for two seconds."
+        },
+        {
+          "id": "i-plan",
+          "text": "Today, we make our calls survive that. And we'll practise with a server that fails whenever we want."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four new words",
+      "beats": [
+        {
+          "id": "c-timeout",
+          "text": "A timeout is the longest time that you're willing to wait. After that, you give up."
+        },
+        {
+          "id": "c-limit",
+          "text": "A rate limit says how many requests, or how many tokens, you may send per minute. If you send more, the answer is 429, too many requests."
+        },
+        {
+          "id": "c-retry",
+          "text": "A retry simply means: try again."
+        },
+        {
+          "id": "c-backoff",
+          "text": "And exponential backoff means: wait a bit longer before each new try. One second, two seconds, four, eight."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Some errors go away",
+      "beats": [
+        {
+          "id": "w-away",
+          "text": "Why does trying again help? Because many errors are only about this moment. The server is busy, or it's just being restarted."
+        },
+        {
+          "id": "w-stay",
+          "text": "But others will never go away. A wrong key is still wrong in two seconds."
+        },
+        {
+          "id": "w-so",
+          "text": "So the first question is always: is this error worth another try?"
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Calling a busy doctor",
+      "beats": [
+        {
+          "id": "a-busy",
+          "text": "You call your doctor, and the line is busy. You don't call again every second. You wait a minute, and then you wait a bit longer."
+        },
+        {
+          "id": "a-all",
+          "text": "Now imagine that all patients wait exactly one minute. Then they all call at the same time, and the line is busy again."
+        },
+        {
+          "id": "a-random",
+          "text": "So everybody should wait a slightly different time. That's called jitter. A little bit of chance."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "One question, four tries",
+      "beats": [
+        {
+          "id": "r-first",
+          "text": "Here's one question. The first try fails, so we wait about one second."
+        },
+        {
+          "id": "r-second",
+          "text": "The second one fails, too. Now we wait about two seconds."
+        },
+        {
+          "id": "r-third",
+          "text": "Then about four. The server gets more and more time to recover."
+        },
+        {
+          "id": "r-ok",
+          "text": "And the fourth try works. The user has only seen a slow answer, and not an error."
+        },
+        {
+          "id": "r-stop",
+          "text": "But there must be an end. After a few tries, we give up, and say so."
+        }
+      ]
+    },
+    {
+      "id": "code-naive",
+      "section": "code",
+      "heading": "A server that fails on demand",
+      "beats": [
+        {
+          "id": "k-server",
+          "text": "This is my practice server. If the message is busy, it says no two times, and then yes. And it tells us how long to wait, in a header called retry after."
+        },
+        {
+          "id": "k-crash",
+          "text": "There's a message for a crash, one for a wrong key, and one that takes a whole minute."
+        },
+        {
+          "id": "k-naive",
+          "text": "And here's our client without any protection. A rate limit error, and the program is dead."
+        }
+      ]
+    },
+    {
+      "id": "lines-backoff",
+      "section": "line-by-line",
+      "heading": "Retry by hand",
+      "beats": [
+        {
+          "id": "l-worth",
+          "text": "First, which errors are worth it? 429, and everything from {500.|five hundred.} And no answer at all."
+        },
+        {
+          "id": "l-loop",
+          "text": "Then a loop with at most five attempts."
+        },
+        {
+          "id": "l-ok",
+          "text": "If it works, we return the answer."
+        },
+        {
+          "id": "l-raise",
+          "text": "If this was the last attempt, or if the error won't go away, we raise it. Never hide an error."
+        },
+        {
+          "id": "l-wait",
+          "text": "And here's the backoff. Two to the power of the attempt. That's one, two, four, eight. And then the chance: between half of it, and all of it."
+        },
+        {
+          "id": "l-sleep",
+          "text": "We wait, and the loop tries again."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Watch it survive",
+      "beats": [
+        {
+          "id": "t-backoff",
+          "text": "Let's crash the server on purpose. One, two, three errors, with longer and longer breaks. And then: hello."
+        },
+        {
+          "id": "t-slow",
+          "text": "Now a slow one. With a timeout of three seconds, we give up after three seconds. Without a timeout, you'd wait for the whole minute."
+        },
+        {
+          "id": "t-sdk",
+          "text": "Here's the good news. Our client library can do all of this. You only set two numbers."
+        },
+        {
+          "id": "t-default",
+          "text": "And please do set them. By default, it waits up to ten minutes for an answer. No user will do that."
+        },
+        {
+          "id": "t-log",
+          "text": "Now our busy server is no problem anymore. In its log, you see all three requests. And the program has only seen the last one."
+        }
+      ]
+    },
+    {
+      "id": "mistake-wrong",
+      "section": "mistakes",
+      "heading": "Mistake 1: repeating a hopeless call",
+      "beats": [
+        {
+          "id": "x-wrong",
+          "text": "Mistake one. You catch every error, and try again. But a wrong key never becomes right."
+        },
+        {
+          "id": "x-right",
+          "text": "Our library knows that. It sends one request, gets a {401,|four oh one,} and tells you at once."
+        }
+      ]
+    },
+    {
+      "id": "mistake-twice",
+      "section": "mistakes",
+      "heading": "Mistake 2: doing it twice",
+      "beats": [
+        {
+          "id": "y-story",
+          "text": "Mistake two is a nasty one. We save a paper, and there's no answer. So we try again."
+        },
+        {
+          "id": "y-why",
+          "text": "But the first request had worked. Only its answer got lost. Now the paper is there twice. And imagine that this was a payment."
+        },
+        {
+          "id": "y-key",
+          "text": "The solution is a key. The client invents one number for this action, and sends the same number with every try."
+        },
+        {
+          "id": "y-server",
+          "text": "The server remembers the keys it has seen. So the second request changes nothing."
+        },
+        {
+          "id": "y-word",
+          "text": "That's called idempotency. Doing it twice has the same effect as doing it once."
+        }
+      ]
+    },
+    {
+      "id": "mistake-together",
+      "section": "mistakes",
+      "heading": "Mistake 3: retries on top of retries",
+      "beats": [
+        {
+          "id": "z-stack",
+          "text": "Mistake three. Your function tries three times. Inside, the library tries three times, too. And the page tries three times."
+        },
+        {
+          "id": "z-count",
+          "text": "That's twenty-seven requests for one click, to a server that's already in trouble."
+        },
+        {
+          "id": "z-rule",
+          "text": "So retry in one place only."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Our own backoff guesses how long to wait. But the busy server tells us, in the header, retry after."
+        },
+        {
+          "id": "e-do",
+          "text": "So use that number, if there is one. And if not, use the backoff."
+        },
+        {
+          "id": "e-hint",
+          "text": "The error has a response, and the response has headers."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-header",
+          "text": "Here's mine. This function reads the header, and returns zero, if there's nothing."
+        },
+        {
+          "id": "s-or",
+          "text": "And the word, or, does the rest. A real number wins, and zero means: use the backoff."
+        },
+        {
+          "id": "s-out",
+          "text": "Two seconds, two seconds, hello. Exactly what the server wanted."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "Every call needs a timeout."
+        },
+        {
+          "id": "u-two",
+          "text": "Retry what goes away, with longer and longer breaks. And stop at some point."
+        },
+        {
+          "id": "u-three",
+          "text": "If an action changes something, send an idempotency key."
+        },
+        {
+          "id": "u-next",
+          "text": "Now our calls are robust. But which model should we call? Next, we compare them, with numbers."
+        }
+      ]
+    }
+  ]
+}

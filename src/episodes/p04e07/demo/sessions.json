@@ -1,0 +1,106 @@
+{
+  "_setup": [
+    {
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "uv sync -q"
+    },
+    {
+      "start": {
+        "cmd": "uv run uvicorn provider:app --port 9000",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "naive": [
+    {
+      "cmd": "uv run naive.py 2>&1 | tail -1"
+    }
+  ],
+  "slow": [
+    {
+      "cmd": "uv run slow.py"
+    }
+  ],
+  "_a": [
+    {
+      "stop": "server"
+    },
+    {
+      "start": {
+        "cmd": "uv run uvicorn provider:app --port 9000",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "backoff": [
+    {
+      "cmd": "uv run backoff.py"
+    }
+  ],
+  "_b": [
+    {
+      "stop": "server"
+    },
+    {
+      "start": {
+        "cmd": "uv run uvicorn provider:app --port 9000",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "sdk": [
+    {
+      "cmd": "uv run ask.py busy"
+    }
+  ],
+  "log": [
+    {
+      "log": "server",
+      "match": "POST"
+    }
+  ],
+  "wrong": [
+    {
+      "cmd": "uv run ask.py secret"
+    }
+  ],
+  "wronglog": [
+    {
+      "log": "server",
+      "match": "POST"
+    }
+  ],
+  "twice": [
+    {
+      "cmd": "uv run save.py"
+    }
+  ],
+  "_c": [
+    {
+      "stop": "server"
+    },
+    {
+      "start": {
+        "cmd": "uv run uvicorn provider:app --port 9000",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "key": [
+    {
+      "cmd": "uv run save.py --key"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
+    }
+  ],
+  "_end": [
+    {
+      "stop": "server"
+    }
+  ]
+}

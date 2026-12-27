@@ -1,0 +1,98 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "ask.py": "import sys\nfrom time import perf_counter\n\nfrom llm import client\nfrom settings import settings\n\nstart = perf_counter()\ntry:\n    response = client.chat.completions.create(\n        model=settings.llm_model,\n        messages=[{\"role\": \"user\", \"content\": sys.argv[1]}],\n    )\n    print(response.choices[0].message.content)\nexcept Exception as error:\n    print(f\"{type(error).__name__}: {error}\")\nprint(f\"{perf_counter() - start:.1f} s\")\n",
+    "backoff.py": "import random\nimport time\n\nfrom openai import APIConnectionError, APIStatusError, OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n    timeout=20,\n    max_retries=0,\n)\n\n\ndef worth_a_retry(error: Exception) -> bool:\n    if isinstance(error, APIStatusError):\n        return error.status_code == 429 or error.status_code >= 500\n    return True  # no connection, or a timeout\n\n\ndef ask(question: str, attempts: int = 5) -> str:\n    for attempt in range(attempts):\n        try:\n            response = client.chat.completions.create(\n                model=settings.llm_model, messages=[{\"role\": \"user\", \"content\": question}]\n            )\n            return response.choices[0].message.content\n        except (APIConnectionError, APIStatusError) as error:\n            if attempt == attempts - 1 or not worth_a_retry(error):\n                raise\n            wait = 2**attempt * random.uniform(0.5, 1)\n            print(f\"{type(error).__name__}, next try in {wait:.1f} s\")\n            time.sleep(wait)\n\n\nif __name__ == \"__main__\":\n    print(ask(\"crash\"))\n",
+    "example.env": "LLM_BASE_URL=http://localhost:9000/v1\nLLM_API_KEY=ollama\nLLM_MODEL=qwen3:4b-instruct\n",
+    "llm.py": "from openai import OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n    timeout=20,\n    max_retries=4,\n)\n",
+    "naive.py": "from openai import OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n    max_retries=0,\n)\nresponse = client.chat.completions.create(\n    model=settings.llm_model,\n    messages=[{\"role\": \"user\", \"content\": \"busy\"}],\n)\nprint(response.choices[0].message.content)\n",
+    "provider.py": "\"\"\"A pretend model provider that fails on demand, so that we can practise.\"\"\"\n\nimport asyncio\nfrom collections import Counter\n\nfrom fastapi import FastAPI, HTTPException, Request\n\napp = FastAPI()\ncalls = Counter()\npapers = {}\n\n\n@app.post(\"/v1/chat/completions\")\nasync def complete(request: Request) -> dict:\n    body = await request.json()\n    kind = body[\"messages\"][-1][\"content\"]\n    calls[kind] += 1\n    if kind == \"busy\" and calls[kind] % 3 != 0:\n        raise HTTPException(429, \"Too many requests\", {\"Retry-After\": \"2\"})\n    if kind == \"crash\" and calls[kind] % 4 != 0:\n        raise HTTPException(503, \"Try again later\")\n    if kind == \"secret\":\n        raise HTTPException(401, \"Wrong API key\")\n    if kind == \"slow\":\n        await asyncio.sleep(60)\n    message = {\"role\": \"assistant\", \"content\": \"Hello!\"}\n    choice = {\"index\": 0, \"message\": message, \"finish_reason\": \"stop\"}\n    return {\"id\": \"1\", \"object\": \"chat.completion\", \"created\": 0, \"model\": \"demo\", \"choices\": [choice]}\n\n\n@app.post(\"/papers\")\nasync def save_paper(request: Request) -> dict:\n    \"\"\"Saves at once, but the first answer takes too long.\"\"\"\n    title = (await request.json())[\"title\"]\n    key = request.headers.get(\"Idempotency-Key\", str(len(papers)))\n    known = key in papers\n    papers[key] = title\n    calls[\"papers\"] += 1\n    if calls[\"papers\"] == 1:\n        await asyncio.sleep(60)\n    return {\"known\": known}\n\n\n@app.get(\"/papers\")\ndef list_papers() -> list[str]:\n    return list(papers.values())\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"fastapi[standard]>=0.139.0\",\n    \"openai>=3.76.0\",\n    \"pydantic-settings>=2.14.0\",\n]\n",
+    "save.py": "import sys\nimport uuid\n\nimport httpx\n\nURL = \"http://localhost:9000/papers\"\nheaders = {\"Idempotency-Key\": str(uuid.uuid4())} if \"--key\" in sys.argv else {}\n\nfor attempt in range(3):\n    try:\n        httpx.post(URL, json={\"title\": \"LoRA\"}, headers=headers, timeout=2)\n        break\n    except httpx.TimeoutException:\n        print(\"No answer. Did it work? Try again\")\n\nprint(httpx.get(URL).json())\n",
+    "settings.py": "from pydantic import SecretStr\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_file=\".env\")\n\n    llm_base_url: str\n    llm_api_key: SecretStr\n    llm_model: str\n\n\nsettings = Settings()\n",
+    "slow.py": "from time import perf_counter\n\nfrom openai import APITimeoutError, OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n    timeout=3,\n    max_retries=0,\n)\nstart = perf_counter()\ntry:\n    client.chat.completions.create(\n        model=settings.llm_model,\n        messages=[{\"role\": \"user\", \"content\": \"slow\"}],\n    )\nexcept APITimeoutError:\n    print(f\"Gave up after {perf_counter() - start:.1f} s\")\n",
+    "solution.py": "import random\nimport time\n\nfrom openai import APIConnectionError, APIStatusError, OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n    timeout=20,\n    max_retries=0,\n)\n\n\ndef worth_a_retry(error: Exception) -> bool:\n    if isinstance(error, APIStatusError):\n        return error.status_code == 429 or error.status_code >= 500\n    return True  # no connection, or a timeout\n\n\ndef asked_wait(error: Exception) -> float:\n    if isinstance(error, APIStatusError):\n        return float(error.response.headers.get(\"Retry-After\", 0))\n    return 0\n\n\ndef ask(question: str, attempts: int = 5) -> str:\n    for attempt in range(attempts):\n        try:\n            response = client.chat.completions.create(\n                model=settings.llm_model, messages=[{\"role\": \"user\", \"content\": question}]\n            )\n            return response.choices[0].message.content\n        except (APIConnectionError, APIStatusError) as error:\n            if attempt == attempts - 1 or not worth_a_retry(error):\n                raise\n            wait = asked_wait(error) or 2**attempt * random.uniform(0.5, 1)\n            print(f\"{type(error).__name__}, next try in {wait:.1f} s\")\n            time.sleep(wait)\n\n\nif __name__ == \"__main__\":\n    print(ask(\"busy\"))\n"
+  },
+  "sessions": {
+    "naive": [
+      {
+        "kind": "shell",
+        "input": "uv run naive.py 2>&1 | tail -1",
+        "output": "openai.RateLimitError: Error code: 429\n",
+        "exitCode": 0
+      }
+    ],
+    "slow": [
+      {
+        "kind": "shell",
+        "input": "uv run slow.py",
+        "output": "Gave up after 3.0 s\n",
+        "exitCode": 0
+      }
+    ],
+    "backoff": [
+      {
+        "kind": "shell",
+        "input": "uv run backoff.py",
+        "output": "InternalServerError, next try in 0.7 s\nInternalServerError, next try in 1.5 s\nInternalServerError, next try in 2.2 s\nHello!\n",
+        "exitCode": 0
+      }
+    ],
+    "sdk": [
+      {
+        "kind": "shell",
+        "input": "uv run ask.py busy",
+        "output": "Hello!\n4.0 s\n",
+        "exitCode": 0
+      }
+    ],
+    "log": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "INFO:     127.0.0.1:54910 - \"POST /v1/chat/completions HTTP/1.1\" 429 Too Many Requests\nINFO:     127.0.0.1:54910 - \"POST /v1/chat/completions HTTP/1.1\" 429 Too Many Requests\nINFO:     127.0.0.1:54910 - \"POST /v1/chat/completions HTTP/1.1\" 200 OK",
+        "exitCode": 0
+      }
+    ],
+    "wrong": [
+      {
+        "kind": "shell",
+        "input": "uv run ask.py secret",
+        "output": "AuthenticationError: Error code: 401\n0.0 s\n",
+        "exitCode": 0
+      }
+    ],
+    "wronglog": [
+      {
+        "kind": "log",
+        "input": "",
+        "output": "INFO:     127.0.0.1:36430 - \"POST /v1/chat/completions HTTP/1.1\" 401 Unauthorized",
+        "exitCode": 0
+      }
+    ],
+    "twice": [
+      {
+        "kind": "shell",
+        "input": "uv run save.py",
+        "output": "No answer. Did it work? Try again\n['LoRA', 'LoRA']\n",
+        "exitCode": 0
+      }
+    ],
+    "key": [
+      {
+        "kind": "shell",
+        "input": "uv run save.py --key",
+        "output": "No answer. Did it work? Try again\n['LoRA']\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py",
+        "output": "RateLimitError, next try in 2.0 s\nRateLimitError, next try in 2.0 s\nHello!\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

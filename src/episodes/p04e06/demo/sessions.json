@@ -1,0 +1,66 @@
+{
+  "_setup": [
+    {
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "without": [
+    {
+      "cmd": "uv run without.py"
+    }
+  ],
+  "schema": [
+    {
+      "cmd": "uv run schema.py | jq -c '.name, .description, .parameters.properties'"
+    }
+  ],
+  "request": [
+    {
+      "cmd": "uv run request.py"
+    }
+  ],
+  "ask": [
+    {
+      "cmd": "uv run assistant.py \"Which papers in my library are still unread?\""
+    }
+  ],
+  "two": [
+    {
+      "cmd": "uv run assistant.py \"How many papers have I read, and how many not?\""
+    }
+  ],
+  "none": [
+    {
+      "cmd": "uv run assistant.py \"What is a library? One sentence.\""
+    }
+  ],
+  "danger": [
+    {
+      "cmd": "uv run danger.py \"What do the notes of the paper RAG say?\""
+    }
+  ],
+  "safe": [
+    {
+      "ask": {
+        "cmd": "uv run safe.py \"What do the notes of the paper RAG say?\"",
+        "prompt": "Do it? (y/n) ",
+        "lines": [
+          "n"
+        ]
+      }
+    }
+  ],
+  "guess": [
+    {
+      "cmd": "uv run guess.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py \"How many words does the open paper have?\""
+    }
+  ]
+}
