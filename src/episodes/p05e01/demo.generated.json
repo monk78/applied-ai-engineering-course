@@ -1,0 +1,87 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "SOURCES.md": "# Sources\n\n- The titles in `papers.json` are real papers. The summaries were written for this course.\n- `nomic-embed-text` is Nomic Embed Text v1.5, Apache License 2.0.\n",
+    "cosine.py": "from math import sqrt\n\n\ndef cosine(a: list[float], b: list[float]) -> float:\n    product = sum(x * y for x, y in zip(a, b, strict=True))\n    length_a = sqrt(sum(x * x for x in a))\n    length_b = sqrt(sum(x * x for x in b))\n    return product / (length_a * length_b)\n",
+    "directions.py": "from cosine import cosine\n\nprint(cosine([3, 4], [6, 8]))  # same direction, twice as long\nprint(cosine([3, 4], [4, 3]))  # almost the same direction\nprint(cosine([3, 4], [-4, 3]))  # a right angle\n",
+    "embed.py": "from openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nMODEL = \"nomic-embed-text\"\n\n\ndef embed(texts: list[str], kind: str = \"document\") -> list[list[float]]:\n    # This model wants to know if a text is a document or a query\n    prefixed = [f\"search_{kind}: {text}\" for text in texts]\n    response = client.embeddings.create(model=MODEL, input=prefixed)\n    return [item.embedding for item in response.data]\n",
+    "first.py": "from embed import embed\n\nvector = embed([\"The dog sleeps on the sofa.\"])[0]\n\nprint(len(vector), \"numbers\")\nprint(vector[:4])\n",
+    "papers.json": "[\n  {\"title\": \"Attention Is All You Need\", \"summary\": \"Replaces step-by-step networks with one that looks at all words of a sentence at once. Built for translation.\"},\n  {\"title\": \"LoRA\", \"summary\": \"Adapts a large model by training only a few small extra matrices, so one cheap graphics card is enough.\"},\n  {\"title\": \"Adam\", \"summary\": \"An optimiser that chooses its own step size for each parameter while a network is being trained.\"},\n  {\"title\": \"Retrieval-Augmented Generation\", \"summary\": \"The model looks up fitting documents first, and then writes its answer with them.\"},\n  {\"title\": \"Dropout\", \"summary\": \"Switches off random neurons during training, so that a network doesn't learn its examples by heart.\"},\n  {\"title\": \"Deep Residual Learning\", \"summary\": \"Adds shortcuts between layers, so that very deep networks can recognise objects in photos.\"},\n  {\"title\": \"Chain-of-Thought Prompting\", \"summary\": \"Showing a model worked examples with every step makes it better at maths problems.\"},\n  {\"title\": \"Playing Atari\", \"summary\": \"A program learns video games from the pixels on the screen, by trying moves and collecting points.\"}\n]\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"openai>=3.76.0\",\n]\n",
+    "search.py": "import json\nimport sys\nfrom pathlib import Path\n\nfrom cosine import cosine\nfrom embed import embed\n\npapers = json.loads(Path(\"papers.json\").read_text())\nvectors = embed([f\"{paper['title']}: {paper['summary']}\" for paper in papers])\nquery = embed([sys.argv[1]], kind=\"query\")[0]\n\nscored = [\n    (cosine(query, vector), paper[\"title\"])\n    for paper, vector in zip(papers, vectors, strict=True)\n]\nfor score, title in sorted(scored, reverse=True)[:3]:\n    print(f\"{score:.2f}  {title}\")\n",
+    "sentences.py": "from cosine import cosine\nfrom embed import embed\n\ndog, puppy, stocks = embed(\n    [\n        \"The dog sleeps on the sofa.\",\n        \"A puppy is napping on the couch.\",\n        \"The stock market fell today.\",\n    ]\n)\n\nprint(f\"dog and puppy:  {cosine(dog, puppy):.2f}\")\nprint(f\"dog and stocks: {cosine(dog, stocks):.2f}\")\n",
+    "solution.py": "import json\nfrom pathlib import Path\n\nfrom cosine import cosine\nfrom embed import embed\n\npapers = json.loads(Path(\"papers.json\").read_text())\nvectors = embed([f\"{paper['title']}: {paper['summary']}\" for paper in papers])\n\nmine = next(i for i, paper in enumerate(papers) if paper[\"title\"] == \"LoRA\")\nothers = [\n    (cosine(vectors[mine], vector), papers[i][\"title\"])\n    for i, vector in enumerate(vectors)\n    if i != mine\n]\nscore, title = max(others)\nprint(f\"Most similar to LoRA: {title} ({score:.2f})\")\n"
+  },
+  "sessions": {
+    "directions": [
+      {
+        "kind": "shell",
+        "input": "uv run directions.py",
+        "output": "1.0\n0.96\n0.0\n",
+        "exitCode": 0
+      }
+    ],
+    "first": [
+      {
+        "kind": "shell",
+        "input": "uv run first.py",
+        "output": "768 numbers\n[-0.03467347100377083, 0.01458359882235527, -0.1592046171426773, -0.025697482749819756]\n",
+        "exitCode": 0
+      }
+    ],
+    "sentences": [
+      {
+        "kind": "shell",
+        "input": "uv run sentences.py",
+        "output": "dog and puppy:  0.87\ndog and stocks: 0.59\n",
+        "exitCode": 0
+      }
+    ],
+    "keyword": [
+      {
+        "kind": "shell",
+        "input": "grep -c -i 'image classification' papers.json",
+        "output": "0\n",
+        "exitCode": 1
+      }
+    ],
+    "search": [
+      {
+        "kind": "shell",
+        "input": "uv run search.py 'image classification'",
+        "output": "0.69  Deep Residual Learning\n0.61  Retrieval-Augmented Generation\n0.59  LoRA\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run search.py 'fine-tuning on cheap hardware'",
+        "output": "0.57  LoRA\n0.50  Deep Residual Learning\n0.48  Playing Atari\n",
+        "exitCode": 0
+      }
+    ],
+    "cat": [
+      {
+        "kind": "shell",
+        "input": "uv run search.py 'my cat is hungry'",
+        "output": "0.54  Chain-of-Thought Prompting\n0.52  Retrieval-Augmented Generation\n0.52  Attention Is All You Need\n",
+        "exitCode": 0
+      }
+    ],
+    "jargon": [
+      {
+        "kind": "shell",
+        "input": "uv run search.py 'overfitting'",
+        "output": "0.52  LoRA\n0.51  Deep Residual Learning\n0.49  Retrieval-Augmented Generation\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py",
+        "output": "Most similar to LoRA: Deep Residual Learning (0.72)\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

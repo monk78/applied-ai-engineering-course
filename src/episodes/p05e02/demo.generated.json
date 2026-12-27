@@ -1,0 +1,93 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "SOURCES.md": "# Sources\n\n- The titles in `papers.json` are real papers. The summaries were written for this course.\n- `nomic-embed-text` is Nomic Embed Text v1.5, Apache License 2.0.\n- pgvector and its indexes: https://github.com/pgvector/pgvector\n",
+    "compose.yaml": "services:\n  db:\n    image: pgvector/pgvector:pg19\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: assistant\n      POSTGRES_PASSWORD: only-for-development\n    volumes:\n      - papers:/var/lib/postgresql\n    healthcheck:\n      test: pg_isready -U assistant\n      interval: 2s\n\nvolumes:\n  papers:\n",
+    "dimension.py": "from sqlalchemy.exc import SQLAlchemyError\nfrom sqlalchemy.orm import Session\n\nfrom models import Paper, engine\n\nwith Session(engine) as session:\n    session.add(Paper(title=\"Test\", summary=\"A test\", embedding=[0.1, 0.2, 0.3]))\n    try:\n        session.commit()\n    except SQLAlchemyError as error:\n        print(error.orig)\n",
+    "embed.py": "from openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nMODEL = \"nomic-embed-text\"\n\n\ndef embed(texts: list[str], kind: str = \"document\") -> list[list[float]]:\n    # This model wants to know if a text is a document or a query\n    prefixed = [f\"search_{kind}: {text}\" for text in texts]\n    response = client.embeddings.create(model=MODEL, input=prefixed)\n    return [item.embedding for item in response.data]\n",
+    "fill.py": "import json\nfrom pathlib import Path\n\nfrom sqlalchemy import text\nfrom sqlalchemy.orm import Session\n\nfrom embed import embed\nfrom models import Base, Paper, engine\n\nwith Session(engine) as session:\n    session.execute(text(\"CREATE EXTENSION IF NOT EXISTS vector\"))\n    session.commit()\n\nBase.metadata.create_all(engine)\npapers = json.loads(Path(\"papers.json\").read_text())\nvectors = embed([f\"{paper['title']}: {paper['summary']}\" for paper in papers])\n\nwith Session(engine) as session:\n    for paper, vector in zip(papers, vectors, strict=True):\n        session.add(Paper(**paper, embedding=vector))\n    session.commit()\nprint(f\"{len(papers)} papers saved\")\n",
+    "index.sql": "CREATE INDEX ON many\nUSING hnsw (embedding vector_cosine_ops);\n",
+    "many.sql": "-- 15,000 invented vectors, only to measure the speed\nCREATE TABLE many (id serial PRIMARY KEY, embedding vector(768));\nSELECT setseed(0.5);\nINSERT INTO many (embedding)\nSELECT (SELECT array_agg(random() - 0.5) FROM generate_series(1, 768) WHERE n > 0)::vector\nFROM generate_series(1, 15000) AS n;\n",
+    "models.py": "from pgvector.sqlalchemy import Vector\nfrom sqlalchemy import create_engine\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\nengine = create_engine(\n    \"postgresql+psycopg://assistant:only-for-development@localhost:5432/assistant\"\n)\n\n\nclass Base(DeclarativeBase):\n    pass\n\n\nclass Paper(Base):\n    __tablename__ = \"papers\"\n\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(unique=True)\n    summary: Mapped[str]\n    embedding: Mapped[list[float]] = mapped_column(Vector(768))\n",
+    "near.sql": "EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY ON, BUFFERS OFF)\nSELECT id FROM many\nORDER BY embedding <=> (SELECT embedding FROM many WHERE id = 1)\nLIMIT 3;\n",
+    "papers.json": "[\n  {\"title\": \"Attention Is All You Need\", \"summary\": \"Replaces step-by-step networks with one that looks at all words of a sentence at once. Built for translation.\"},\n  {\"title\": \"LoRA\", \"summary\": \"Adapts a large model by training only a few small extra matrices, so one cheap graphics card is enough.\"},\n  {\"title\": \"Adam\", \"summary\": \"An optimiser that chooses its own step size for each parameter while a network is being trained.\"},\n  {\"title\": \"Retrieval-Augmented Generation\", \"summary\": \"The model looks up fitting documents first, and then writes its answer with them.\"},\n  {\"title\": \"Dropout\", \"summary\": \"Switches off random neurons during training, so that a network doesn't learn its examples by heart.\"},\n  {\"title\": \"Deep Residual Learning\", \"summary\": \"Adds shortcuts between layers, so that very deep networks can recognise objects in photos.\"},\n  {\"title\": \"Chain-of-Thought Prompting\", \"summary\": \"Showing a model worked examples with every step makes it better at maths problems.\"},\n  {\"title\": \"Playing Atari\", \"summary\": \"A program learns video games from the pixels on the screen, by trying moves and collecting points.\"}\n]\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"openai>=3.76.0\",\n    \"pgvector>=0.5.0\",\n    \"psycopg[binary]>=3.3.0\",\n    \"sqlalchemy>=2.1.0\",\n]\n",
+    "search.py": "import sys\n\nfrom sqlalchemy import select\nfrom sqlalchemy.orm import Session\n\nfrom embed import embed\nfrom models import Paper, engine\n\nquery = embed([sys.argv[1]], kind=\"query\")[0]\ndistance = Paper.embedding.cosine_distance(query)\n\nwith Session(engine) as session:\n    rows = session.execute(select(Paper.title, distance).order_by(distance).limit(3))\n    for title, value in rows:\n        print(f\"{1 - value:.2f}  {title}\")\n",
+    "solution.py": "from sqlalchemy import select\nfrom sqlalchemy.orm import Session\n\nfrom models import Paper, engine\n\nwith Session(engine) as session:\n    mine = session.scalars(select(Paper).where(Paper.title == \"LoRA\")).one()\n    others = (\n        select(Paper.title)\n        .where(Paper.id != mine.id)\n        .order_by(Paper.embedding.cosine_distance(mine.embedding))\n        .limit(3)\n    )\n    print(session.scalars(others).all())\n",
+    "wrong.sql": "EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY ON, BUFFERS OFF)\nSELECT id FROM many\nORDER BY embedding <-> (SELECT embedding FROM many WHERE id = 1)\nLIMIT 3;\n"
+  },
+  "sessions": {
+    "fill": [
+      {
+        "kind": "shell",
+        "input": "uv run fill.py",
+        "output": "8 papers saved\n",
+        "exitCode": 0
+      }
+    ],
+    "look": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec db psql -U assistant -c 'SELECT title, left(embedding::text, 30) FROM papers LIMIT 3'",
+        "output": "           title           |              left              \n---------------------------+--------------------------------\n Attention Is All You Need | [0.018925775,0.029128883,-0.15\n LoRA                      | [0.0056067617,0.06765155,-0.17\n Adam                      | [0.0076084402,0.043436334,-0.1\n(3 rows)\n\n",
+        "exitCode": 0
+      }
+    ],
+    "search": [
+      {
+        "kind": "shell",
+        "input": "uv run search.py 'image classification'",
+        "output": "0.69  Deep Residual Learning\n0.61  Retrieval-Augmented Generation\n0.59  LoRA\n",
+        "exitCode": 0
+      }
+    ],
+    "slow": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -q -U assistant < near.sql | grep 'Seq\\|Exec'",
+        "output": "         ->  Seq Scan on many (actual rows=15000.00 loops=1)\n Execution Time: 66.265 ms\n",
+        "exitCode": 0
+      }
+    ],
+    "index": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -q -U assistant < index.sql",
+        "output": "",
+        "exitCode": 0
+      }
+    ],
+    "fast": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -q -U assistant < near.sql | grep 'embedding_idx\\|Exec'",
+        "output": "   ->  Index Scan using many_embedding_idx on many (actual rows=3.00 loops=1)\n Execution Time: 3.364 ms\n",
+        "exitCode": 0
+      }
+    ],
+    "wrong": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec -T db psql -q -U assistant < wrong.sql | grep 'Seq\\|Exec'",
+        "output": "         ->  Seq Scan on many (actual rows=15000.00 loops=1)\n Execution Time: 54.389 ms\n",
+        "exitCode": 0
+      }
+    ],
+    "dimension": [
+      {
+        "kind": "shell",
+        "input": "uv run dimension.py",
+        "output": "expected 768 dimensions, not 3\n",
+        "exitCode": 0
+      }
+    ],
+    "solution": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py",
+        "output": "['Deep Residual Learning', 'Chain-of-Thought Prompting', 'Retrieval-Augmented Generation']\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

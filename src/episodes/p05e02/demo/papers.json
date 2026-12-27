@@ -1,0 +1,10 @@
+[
+  {"title": "Attention Is All You Need", "summary": "Replaces step-by-step networks with one that looks at all words of a sentence at once. Built for translation."},
+  {"title": "LoRA", "summary": "Adapts a large model by training only a few small extra matrices, so one cheap graphics card is enough."},
+  {"title": "Adam", "summary": "An optimiser that chooses its own step size for each parameter while a network is being trained."},
+  {"title": "Retrieval-Augmented Generation", "summary": "The model looks up fitting documents first, and then writes its answer with them."},
+  {"title": "Dropout", "summary": "Switches off random neurons during training, so that a network doesn't learn its examples by heart."},
+  {"title": "Deep Residual Learning", "summary": "Adds shortcuts between layers, so that very deep networks can recognise objects in photos."},
+  {"title": "Chain-of-Thought Prompting", "summary": "Showing a model worked examples with every step makes it better at maths problems."},
+  {"title": "Playing Atari", "summary": "A program learns video games from the pixels on the screen, by trying moves and collecting points."}
+]

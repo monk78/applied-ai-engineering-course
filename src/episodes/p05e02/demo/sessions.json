@@ -1,0 +1,65 @@
+{
+  "_setup": [
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q"
+    }
+  ],
+  "fill": [
+    {
+      "cmd": "uv run fill.py"
+    }
+  ],
+  "look": [
+    {
+      "cmd": "docker compose exec db psql -U assistant -c 'SELECT title, left(embedding::text, 30) FROM papers LIMIT 3'"
+    }
+  ],
+  "search": [
+    {
+      "cmd": "uv run search.py 'image classification'"
+    }
+  ],
+  "_many": [
+    {
+      "cmd": "docker compose exec -T db psql -q -U assistant < many.sql"
+    },
+    {
+      "cmd": "echo 'ANALYZE;' | docker compose exec -T db psql -U assistant"
+    }
+  ],
+  "slow": [
+    {
+      "cmd": "docker compose exec -T db psql -q -U assistant < near.sql | grep 'Seq\\|Exec'"
+    }
+  ],
+  "index": [
+    {
+      "cmd": "docker compose exec -T db psql -q -U assistant < index.sql"
+    }
+  ],
+  "fast": [
+    {
+      "cmd": "docker compose exec -T db psql -q -U assistant < near.sql | grep 'embedding_idx\\|Exec'"
+    }
+  ],
+  "wrong": [
+    {
+      "cmd": "docker compose exec -T db psql -q -U assistant < wrong.sql | grep 'Seq\\|Exec'"
+    }
+  ],
+  "dimension": [
+    {
+      "cmd": "uv run dimension.py"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
+    }
+  ],
+  "_down": [
+    {
+      "cmd": "docker compose down -v"
+    }
+  ]
+}

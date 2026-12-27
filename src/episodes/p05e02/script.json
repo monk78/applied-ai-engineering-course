@@ -1,0 +1,306 @@
+{
+  "id": "p05e02",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Vector search with pgvector",
+      "beats": [
+        {
+          "id": "i-gone",
+          "text": "Last time, our search understood meaning for the first time. But every time we start it, it calculates all vectors again. And then they're gone."
+        },
+        {
+          "id": "i-loop",
+          "text": "And it compares the question with every single paper. With eight papers, that's nothing. With a million, it's a problem."
+        },
+        {
+          "id": "i-plan",
+          "text": "Both problems have the same solution. And it's already running on your machine: {PostgreSQL.|post-gress Q L.}"
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-pgvector",
+          "text": "The first word is {pgvector.|pee gee vector.} It's an extension for {PostgreSQL.|post-gress Q L.} After that, the database knows a new type of column, called vector, and can measure distances."
+        },
+        {
+          "id": "c-near",
+          "text": "Then: nearest-neighbour search. Give me the rows that are closest to this point. That's all it means."
+        },
+        {
+          "id": "c-index",
+          "text": "And the last one is the HNSW index. It's a net of shortcuts, so that the database doesn't have to look at every row. The four letters stand for a rather long name. You don't need to remember it."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not a special database?",
+      "beats": [
+        {
+          "id": "w-special",
+          "text": "There are special databases, only for vectors. So why do we stay with {PostgreSQL?|post-gress Q L?}"
+        },
+        {
+          "id": "w-one",
+          "text": "Because our papers are already there. Title, year, owner, and vector, in one row. If you delete the paper, its vector is gone, too."
+        },
+        {
+          "id": "w-sql",
+          "text": "And you can combine everything. Similar papers, but only from last year, and only my own."
+        },
+        {
+          "id": "w-later",
+          "text": "Special databases make sense with hundreds of millions of vectors. Most projects never get there."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Finding a house by asking",
+      "beats": [
+        {
+          "id": "a-every",
+          "text": "Imagine that you're looking for a house in a foreign country. You could knock on every single door. That works, but it takes a year."
+        },
+        {
+          "id": "a-road",
+          "text": "Or you take the motorway to the right region. Then a smaller road to the right town. And there, you ask the neighbours."
+        },
+        {
+          "id": "a-hnsw",
+          "text": "That's exactly how the index works. A few long roads at the top, and many short ones at the bottom."
+        },
+        {
+          "id": "a-almost",
+          "text": "You'll nearly always find the right house. But not always. That's the price for the speed."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Hopping to the goal",
+      "beats": [
+        {
+          "id": "r-points",
+          "text": "Let's look at the net. Every point is a paper, and the index has connected it with a few neighbours."
+        },
+        {
+          "id": "r-question",
+          "text": "Here's our question. And we always start at the same point."
+        },
+        {
+          "id": "r-hop",
+          "text": "Which neighbour is closer to the question? We go there. And again. And again."
+        },
+        {
+          "id": "r-stop",
+          "text": "And when no neighbour is closer, we've arrived. We've looked at a few points, and not at all of them."
+        }
+      ]
+    },
+    {
+      "id": "code-model",
+      "section": "code",
+      "heading": "A column for the meaning",
+      "beats": [
+        {
+          "id": "k-type",
+          "text": "In our model, there's only one new line. The column embedding has the type vector, with seven hundred and sixty-eight numbers. Exactly as many as our embedding model gives us."
+        },
+        {
+          "id": "k-image",
+          "text": "The extension must be installed on the server. The easiest way is another image for our container. It's called {pgvector,|pee gee vector,} and has everything inside."
+        }
+      ]
+    },
+    {
+      "id": "lines-fill",
+      "section": "line-by-line",
+      "heading": "Fill it once",
+      "beats": [
+        {
+          "id": "l-extension",
+          "text": "Now we fill it. First, we switch the extension on. That's necessary once for each database."
+        },
+        {
+          "id": "l-embed",
+          "text": "Then we calculate all the vectors, just like last time."
+        },
+        {
+          "id": "l-save",
+          "text": "And we save them, together with the paper. From now on, they're there."
+        }
+      ]
+    },
+    {
+      "id": "lines-search",
+      "section": "line-by-line",
+      "heading": "Let the database search",
+      "beats": [
+        {
+          "id": "m-query",
+          "text": "And the search gets shorter. We only calculate one vector: the one for the question."
+        },
+        {
+          "id": "m-distance",
+          "text": "Cosine distance is the opposite of similarity. Zero means the same direction. So small is good."
+        },
+        {
+          "id": "m-order",
+          "text": "Then we sort by the distance, and take the first three. That's normal SQL. The loop is gone."
+        },
+        {
+          "id": "m-one",
+          "text": "And one minus the distance is our similarity again."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "From slow to fast",
+      "beats": [
+        {
+          "id": "t-fill",
+          "text": "Eight papers are saved. And the search gives the same answer as last time, but now, it comes from the database."
+        },
+        {
+          "id": "t-many",
+          "text": "Now let's see what happens with more. I've filled a test table with fifteen thousand invented vectors. The plan of the database shows a Seq Scan. It reads every row."
+        },
+        {
+          "id": "t-index",
+          "text": "So we create the index. The word vector cosine ops says: we want to measure with the cosine."
+        },
+        {
+          "id": "t-fast",
+          "text": "And now, the database uses it. Compare the two times."
+        }
+      ]
+    },
+    {
+      "id": "mistake-operator",
+      "section": "mistakes",
+      "heading": "Mistake 1: the wrong ruler",
+      "beats": [
+        {
+          "id": "x-two",
+          "text": "Mistake one is a very small one. {pgvector|pee gee vector} has several operators. This one is the cosine distance. And this one is the straight line between two points."
+        },
+        {
+          "id": "x-slow",
+          "text": "Our index was built for the cosine. If you ask with the other one, you still get an answer. But the index isn't used, and it's slow again."
+        },
+        {
+          "id": "x-check",
+          "text": "So whenever a search is slow, look at the plan first."
+        }
+      ]
+    },
+    {
+      "id": "mistake-dimension",
+      "section": "mistakes",
+      "heading": "Mistake 2: another model",
+      "beats": [
+        {
+          "id": "y-error",
+          "text": "Mistake two. You switch to another embedding model, and its vectors have another length. Then the database says no. That's good news, because you notice it."
+        },
+        {
+          "id": "y-same",
+          "text": "It's worse if the new model happens to have the same length. Then nobody complains, and your results are simply wrong."
+        },
+        {
+          "id": "y-fix",
+          "text": "So a new model means: a new column, and all vectors again."
+        }
+      ]
+    },
+    {
+      "id": "mistake-early",
+      "section": "mistakes",
+      "heading": "Mistake 3: an index for eight papers",
+      "beats": [
+        {
+          "id": "z-early",
+          "text": "And mistake three: an index from the first day. With a few thousand rows, reading everything is fast enough. And it's always exact."
+        },
+        {
+          "id": "z-later",
+          "text": "The index needs memory, makes saving slower, and can miss a neighbour. So measure, and add it when you need it."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Build more papers like this one, but now with the database."
+        },
+        {
+          "id": "e-do",
+          "text": "Load the paper {LoRA,|Lora,} and find its three nearest neighbours."
+        },
+        {
+          "id": "e-hint",
+          "text": "The vector of {LoRA|Lora} is already in the row. So you don't need the embedding model at all."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here's mine. We load the paper, exclude it from the search, and sort by the distance to its own vector."
+        },
+        {
+          "id": "s-out",
+          "text": "Three titles, with one query, and without any model."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "With {pgvector,|pee gee vector,} a vector is just another column."
+        },
+        {
+          "id": "u-two",
+          "text": "Sort by the distance, and take the first rows. That's the whole search."
+        },
+        {
+          "id": "u-three",
+          "text": "An HNSW index is fast, but it only finds almost everything."
+        },
+        {
+          "id": "u-next",
+          "text": "Until now, we only had short summaries. But a real paper is a PDF, with twenty pages, two columns, and footnotes. Next, we get the text out of it."
+        }
+      ]
+    }
+  ]
+}

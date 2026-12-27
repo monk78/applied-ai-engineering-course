@@ -1,0 +1,50 @@
+{
+  "_setup": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "directions": [
+    {
+      "cmd": "uv run directions.py"
+    }
+  ],
+  "first": [
+    {
+      "cmd": "uv run first.py"
+    }
+  ],
+  "sentences": [
+    {
+      "cmd": "uv run sentences.py"
+    }
+  ],
+  "keyword": [
+    {
+      "cmd": "grep -c -i 'image classification' papers.json"
+    }
+  ],
+  "search": [
+    {
+      "cmd": "uv run search.py 'image classification'"
+    },
+    {
+      "cmd": "uv run search.py 'fine-tuning on cheap hardware'"
+    }
+  ],
+  "cat": [
+    {
+      "cmd": "uv run search.py 'my cat is hungry'"
+    }
+  ],
+  "jargon": [
+    {
+      "cmd": "uv run search.py 'overfitting'"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
+    }
+  ]
+}

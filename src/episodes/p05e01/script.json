@@ -1,0 +1,318 @@
+{
+  "id": "p05e01",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Meaning as numbers",
+      "beats": [
+        {
+          "id": "i-search",
+          "text": "Our library is growing. A user types: image classification. And our search finds nothing. But the right paper is there."
+        },
+        {
+          "id": "i-word",
+          "text": "It only says: recognise objects in photos. That's the same idea, in other words. And our database only compares letters."
+        },
+        {
+          "id": "i-plan",
+          "text": "In this phase, our assistant learns to search by meaning. And today, we start with the trick behind it."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-vector",
+          "text": "First, a vector. For a programmer, that's simply a list of numbers. But you can also see it as a point, or as an arrow."
+        },
+        {
+          "id": "c-embedding",
+          "text": "Then, an embedding. That's a vector that stands for the meaning of a text. A special model creates it. It's called an embedding model."
+        },
+        {
+          "id": "c-cosine",
+          "text": "And how close are two meanings? For that, we look at the angle between the two arrows. That's the cosine similarity. One means: the same direction. Zero means: they have nothing to do with each other."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why aren't words enough?",
+      "beats": [
+        {
+          "id": "w-same",
+          "text": "Two texts can mean the same thing without a single common word. A dog on a sofa. A puppy on a couch."
+        },
+        {
+          "id": "w-other",
+          "text": "And the same word can mean different things. A bank for money, or a bank at the river."
+        },
+        {
+          "id": "w-so",
+          "text": "So we need something that doesn't compare the letters, but the meaning."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A map of texts",
+      "beats": [
+        {
+          "id": "a-map",
+          "text": "Think of a map. Every text gets a place on it. And texts with a similar meaning live close together."
+        },
+        {
+          "id": "a-dog",
+          "text": "Here's our dog, and right next to it, the puppy."
+        },
+        {
+          "id": "a-stock",
+          "text": "The stock market lives far away, in another part of the map."
+        },
+        {
+          "id": "a-query",
+          "text": "And a search? We put the question on the map, too. And then we look: who lives nearby?"
+        },
+        {
+          "id": "a-dims",
+          "text": "There's just one difference. This map has two directions. The real one has seven hundred and sixty-eight."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "How does the search work?",
+      "beats": [
+        {
+          "id": "r-docs",
+          "text": "Here's the whole idea. First, we send every paper to the embedding model. Once."
+        },
+        {
+          "id": "r-store",
+          "text": "For each one, we get a vector back, and we keep it."
+        },
+        {
+          "id": "r-query",
+          "text": "Then somebody asks a question. It goes through the same model."
+        },
+        {
+          "id": "r-compare",
+          "text": "And now we have vectors on both sides. We compare them, and sort by similarity. The best three are our result."
+        },
+        {
+          "id": "r-no",
+          "text": "No language model writes anything here. It's just numbers, and that's why it's fast."
+        }
+      ]
+    },
+    {
+      "id": "code-cosine",
+      "section": "code",
+      "heading": "How close are two arrows?",
+      "beats": [
+        {
+          "id": "k-formula",
+          "text": "The formula looks harder than it is. We multiply the numbers in pairs, and add everything up."
+        },
+        {
+          "id": "k-length",
+          "text": "Then we divide by the length of both arrows. So a long text doesn't win, just because it's long."
+        },
+        {
+          "id": "k-out",
+          "text": "Let's try it with two numbers each. An arrow that's twice as long, but points in the same direction: one. Almost the same direction: {0.96.|zero point nine six.} And a right angle: zero."
+        }
+      ]
+    },
+    {
+      "id": "lines-embed",
+      "section": "line-by-line",
+      "heading": "From text to vector",
+      "beats": [
+        {
+          "id": "l-model",
+          "text": "Now the embedding. We use the library that we already know. The model is small and free, and it runs in {Ollama.|oh-llama.}"
+        },
+        {
+          "id": "l-prefix",
+          "text": "One detail is special. This model wants to know if a text is a document, or a question. So we put a few words in front of it. Other models don't need that, so always read the description of your model."
+        },
+        {
+          "id": "l-call",
+          "text": "One call takes a whole list of texts. That's much faster than one call for each."
+        },
+        {
+          "id": "l-out",
+          "text": "And that's what a sentence looks like now. Seven hundred and sixty-eight numbers. Nobody can read them. But we can compare them."
+        }
+      ]
+    },
+    {
+      "id": "lines-search",
+      "section": "line-by-line",
+      "heading": "Search by meaning",
+      "beats": [
+        {
+          "id": "m-vectors",
+          "text": "And here's our search. First, we create a vector for each paper, from its title and its summary."
+        },
+        {
+          "id": "m-query",
+          "text": "The question becomes a vector, too. This time with the kind: query."
+        },
+        {
+          "id": "m-score",
+          "text": "Then we calculate the similarity to each paper, sort the list, and show the best three."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Does it work?",
+      "beats": [
+        {
+          "id": "t-dog",
+          "text": "First, our dog. Dog and puppy: {0.87.|zero point eight seven.} Dog and stock market: {0.59.|zero point five nine.} The order is right."
+        },
+        {
+          "id": "t-keyword",
+          "text": "Now the search. How many lines contain the words image classification? None."
+        },
+        {
+          "id": "t-search",
+          "text": "And our new search? It finds Deep Residual Learning at once. That's the paper about objects in photos."
+        },
+        {
+          "id": "t-lora",
+          "text": "And fine-tuning on cheap hardware? It finds {LoRA.|Lora.} And that text never says fine-tuning."
+        }
+      ]
+    },
+    {
+      "id": "mistake-always",
+      "section": "mistakes",
+      "heading": "Mistake 1: there's always a winner",
+      "beats": [
+        {
+          "id": "x-cat",
+          "text": "Mistake one. I search for: my cat is hungry. And I get three papers. Of course, none of them knows my cat."
+        },
+        {
+          "id": "x-why",
+          "text": "This search always finds the nearest neighbour, even if it lives very far away."
+        },
+        {
+          "id": "x-percent",
+          "text": "And {0.54|zero point five four} doesn't mean fifty-four percent. With this model, even strangers get more than a half. So look at the order, and test which limit works for you."
+        }
+      ]
+    },
+    {
+      "id": "mistake-jargon",
+      "section": "mistakes",
+      "heading": "Mistake 2: expecting magic",
+      "beats": [
+        {
+          "id": "y-over",
+          "text": "Mistake two. I search for overfitting. That's when a network learns its examples by heart, and Dropout is the paper against it. But it's not in the first three."
+        },
+        {
+          "id": "y-why",
+          "text": "With single technical words, names, or product numbers, embeddings are often weak. There, the old search with letters is better."
+        },
+        {
+          "id": "y-both",
+          "text": "That's why good systems use both. We'll build that in this phase."
+        }
+      ]
+    },
+    {
+      "id": "mistake-mix",
+      "section": "mistakes",
+      "heading": "Mistake 3: mixing two maps",
+      "beats": [
+        {
+          "id": "z-mix",
+          "text": "Mistake three. You store your vectors with one model, and later, you ask with another one."
+        },
+        {
+          "id": "z-map",
+          "text": "That's like a place on another map. The numbers look fine, but they mean nothing."
+        },
+        {
+          "id": "z-fix",
+          "text": "So save the name of the model with your vectors. And if you change it, calculate all of them again."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Many websites show: more papers like this one."
+        },
+        {
+          "id": "e-do",
+          "text": "Take the paper {LoRA,|Lora,} and find the paper that's most similar to it."
+        },
+        {
+          "id": "e-hint",
+          "text": "You don't need a question for that. You already have all the vectors. But don't compare {LoRA|Lora} with itself."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here's mine. We compare the vector of {LoRA|Lora} with all the others, and skip {LoRA|Lora} itself."
+        },
+        {
+          "id": "s-out",
+          "text": "And the winner is Deep Residual Learning. Is that right? Both add small extra paths to a network, but it's not obvious. With eight papers, there may simply be no better neighbour."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "An embedding is a text as a list of numbers."
+        },
+        {
+          "id": "u-two",
+          "text": "Similar meaning gives a similar direction, and the cosine measures it."
+        },
+        {
+          "id": "u-three",
+          "text": "The search always finds a neighbour. But it may be a bad one."
+        },
+        {
+          "id": "u-next",
+          "text": "Our vectors are gone when the program ends. And with a million papers, our loop is too slow. Next, our database learns to search by meaning."
+        }
+      ]
+    }
+  ]
+}

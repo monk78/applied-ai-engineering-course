@@ -15,3 +15,4 @@ export * from "./Terminal";
 export * from "./Text";
 export * from "./Tokens";
 export * from "./Timeline";
+export * from "./Plane";
