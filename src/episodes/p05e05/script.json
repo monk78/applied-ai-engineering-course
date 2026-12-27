@@ -7,118 +7,305 @@
       "heading": "Your first RAG pipeline",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-parts",
+          "text": "We have clean papers. We have chunks, and embeddings, and a search. Today, all of these parts come together."
+        },
+        {
+          "id": "i-ask",
+          "text": "You ask a question about your papers. And you get an answer in normal English, with the sources."
+        },
+        {
+          "id": "i-plan",
+          "text": "This pattern has a name. It's called RAG, and it's probably the most common AI application in companies today."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-rag",
+          "text": "RAG stands for retrieval augmented generation. Retrieval means: find something. And generation means: write something. So first we find, and then we write."
+        },
+        {
+          "id": "c-ground",
+          "text": "Grounding means that the answer stands on a source, and not on the memory of the model."
+        },
+        {
+          "id": "c-cite",
+          "text": "And a citation shows which source. A small number, in brackets, just like in a real paper."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "What does the model know?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-alone",
+          "text": "Why don't we just ask the model? Let's try it. Which error bars does seaborn show by default?"
+        },
+        {
+          "id": "w-wrong",
+          "text": "It says: seaborn does not show error bars by default. That sounds sure. And it's wrong. The paper says the opposite."
+        },
+        {
+          "id": "w-reason",
+          "text": "The model answers from memory. And its memory is incomplete, a little old, and it has never seen your own documents."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The open-book exam",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-closed",
+          "text": "Think of an exam. In a normal one, you write down what you remember. And if you don't remember, you guess."
+        },
+        {
+          "id": "a-open",
+          "text": "But in an open-book exam, you may look it up. You find the right page first, and then you write your answer."
+        },
+        {
+          "id": "a-page",
+          "text": "And you add the page number, so that the teacher can check it. That's RAG."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "One question, five steps",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-question",
+          "text": "Follow one question. It arrives at our program."
+        },
+        {
+          "id": "r-embed",
+          "text": "First, the embedding model turns it into a vector."
+        },
+        {
+          "id": "r-search",
+          "text": "With this vector, the database finds the four nearest chunks."
+        },
+        {
+          "id": "r-prompt",
+          "text": "Then we write a prompt: our rules, the four chunks with numbers, and the question."
+        },
+        {
+          "id": "r-answer",
+          "text": "And only now, the language model writes the answer. The model itself never searches. It just gets a good prompt."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-ingest",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Filling the database",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-table",
+          "text": "This is our table. It's the one from the vector search, but now each row is a chunk, with its paper, section, and page."
+        },
+        {
+          "id": "k-ingest",
+          "text": "Then we read every PDF, embed its chunks, with the title of the section in front, and save them."
+        },
+        {
+          "id": "k-out",
+          "text": "Six real papers become forty-seven chunks."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-search",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Find",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-query",
+          "text": "The search is short. We embed the question, as a query."
+        },
+        {
+          "id": "l-near",
+          "text": "And we take the four chunks with the smallest distance."
+        }
+      ]
+    },
+    {
+      "id": "lines-rules",
+      "section": "line-by-line",
+      "heading": "The rules",
+      "beats": [
+        {
+          "id": "m-only",
+          "text": "The rules are the most important part. Use only the sources. That's the grounding."
+        },
+        {
+          "id": "m-cite",
+          "text": "After each sentence, cite the source."
+        },
+        {
+          "id": "m-exit",
+          "text": "And if the answer isn't there, say so. The model needs a way out. Without it, it has to invent something."
+        }
+      ]
+    },
+    {
+      "id": "lines-answer",
+      "section": "line-by-line",
+      "heading": "Write",
+      "beats": [
+        {
+          "id": "n-number",
+          "text": "Now, the answer. We put a number in front of each chunk, and the name of its paper."
+        },
+        {
+          "id": "n-send",
+          "text": "Then we send everything in one message: first the sources, then the question."
+        },
+        {
+          "id": "n-both",
+          "text": "And we return both, the text and the sources. Because an answer without its sources can't be checked."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "The same question again",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-ask",
+          "text": "So let's ask again. Seaborn shows ninety-five percent confidence interval error bars by default. That's correct. And there's the number of the source."
+        },
+        {
+          "id": "t-same",
+          "text": "It's the same small model as before. Only this time, it could look it up."
+        },
+        {
+          "id": "t-api",
+          "text": "And because it's just a function, we can put it into our API in a few lines."
+        },
+        {
+          "id": "t-json",
+          "text": "We send a question, and we get JSON back: the answer, and its sources. That's all a React app needs."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-exit",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: no way out",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "x-ask",
+          "text": "Mistake one: you forget the way out. We ask what seaborn costs. That's not in the papers."
+        },
+        {
+          "id": "x-with",
+          "text": "With our rule, the assistant says: I can't find that."
+        },
+        {
+          "id": "x-without",
+          "text": "And without the rule? Seaborn is free, it says. This time, it's even true. But it comes from memory, not from the papers. And next time, it may be wrong."
+        }
+      ]
+    },
+    {
+      "id": "mistake-cite",
+      "section": "mistakes",
+      "heading": "Mistake 2: a number isn't a proof",
+      "beats": [
+        {
+          "id": "y-number",
+          "text": "Mistake two: you trust the little number. But the model writes it like any other word. It can be the wrong one, or one that doesn't exist."
+        },
+        {
+          "id": "y-check",
+          "text": "So check at least that the number exists. And let the user open the source with one click."
+        }
+      ]
+    },
+    {
+      "id": "mistake-blame",
+      "section": "mistakes",
+      "heading": "Mistake 3: blaming the model",
+      "beats": [
+        {
+          "id": "z-lost",
+          "text": "Mistake three. We ask which effect sizes are supported. And we get: I can't find that. But it's in one of our papers. So, a bad model?"
+        },
+        {
+          "id": "z-look",
+          "text": "Look at the sources first. All four come from the seaborn paper. The right chunk was never in the prompt. So the search was wrong, and not the model."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. We always show four sources. But often, the answer uses only one."
+        },
+        {
+          "id": "e-do",
+          "text": "So find the numbers in the answer, and print only those sources. And if a number doesn't exist, print a warning."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "A regular expression finds all the numbers in brackets. And we put them into a set."
+        },
+        {
+          "id": "s-print",
+          "text": "Then we print a source only if its number is in there."
+        },
+        {
+          "id": "s-out",
+          "text": "And here it is. One answer, and exactly one source."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "u-one",
+          "text": "RAG means: first find, then write."
+        },
+        {
+          "id": "u-two",
+          "text": "The rules tell the model to use only the sources, to cite them, and to say when there's no answer."
+        },
+        {
+          "id": "u-three",
+          "text": "And if an answer is bad, look at the sources first."
+        },
+        {
+          "id": "u-next",
+          "text": "Our search missed something today. So next, we make it better, with two kinds of search at once."
         }
       ]
     }
