@@ -163,11 +163,11 @@
         },
         {
           "id": "s-slow",
-          "text": "Ouch. Those who got an answer waited for a very long time. And many got none at all."
+          "text": "Ouch. Half of them waited for more than twenty seconds. Who does that? They press reload, and then there are twice as many."
         },
         {
           "id": "s-doctor",
-          "text": "But the worst line is the last one. The doctor had to wait for seconds, too. In production, that means: this server is dead, restart it! And then it starts all over again."
+          "text": "But the worst line is the last one. The doctor had to wait, too, once even for twenty seconds. In production, that means: this server is dead, restart it! And then it starts all over again."
         },
         {
           "id": "s-why",
@@ -287,7 +287,7 @@
       "beats": [
         {
           "id": "z-start",
-          "text": "Do you remember the first episode? We ran one line of Python, and asked what a program even is."
+          "text": "Do you remember the first episode? The question was: when you run a Python program, what actually happens?"
         },
         {
           "id": "z-now",

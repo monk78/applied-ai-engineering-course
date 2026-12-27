@@ -79,13 +79,16 @@ Three rules hold the system together:
 
 | Asset | Where it comes from | Status |
 | --- | --- | --- |
-| Narration | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), voice `af_heart`, run locally | Generated for p01e01 to p10e05 |
-| Subtitles | Word times reported by the voice model | Generated for p01e01 to p10e05 |
+| Narration | [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), voice `af_heart`, run locally | Generated for p01e01 to p10e06 |
+| Subtitles | Word times reported by the voice model | Generated for p01e01 to p10e06 |
 | Geist and JetBrains Mono fonts | Included in `public/fonts` (SIL Open Font License) | Included |
-| Pictures of web pages | Taken from the running demos. Some show Swagger UI (Apache-2.0), which FastAPI uses for its documentation | Included in `public/images` |
+| Pictures of web pages | Taken from the running demos. Some show Swagger UI (Apache-2.0), which FastAPI uses for its documentation, or the pages of Gitea (MIT), Jaeger (Apache-2.0) and Dex (Apache-2.0) | Included in `public/images` |
 | Page of the seaborn paper, `seaborn.pdf` | Michael L. Waskom, JOSS 6(60), 3021 (2021), https://doi.org/10.21105/joss.03021 | CC BY 4.0, included |
-| Papers used in Phase 4 | Journal of Open Source Software (CC BY 4.0). Each demo names its papers in `SOURCES.md` | Included |
-| Language model for Phase 4 | Qwen3-4B-Instruct-2507 (Apache-2.0), run locally with Ollama | Needed only to record those demos again |
+| Papers used in Phases 4 to 10 | Journal of Open Source Software (CC BY 4.0). Each demo names its papers in `SOURCES.md` | Included |
+| Small invented PDFs, such as `nap.pdf`, `raises.pdf` and `sleep.pdf` | Made for this course. Everything in them is invented | Included |
+| Language model for Phases 4 to 10 | Qwen3-4B-Instruct-2507 (Apache-2.0), run locally with Ollama | Needed only to record those demos again |
+| Models used for comparisons | Llama 3.2 3B (Llama 3.2 Community License) and SmolLM2 1.7B (Apache-2.0), run locally with Ollama | Needed only to record those demos again |
+| Model for search by meaning | nomic-embed-text (Apache-2.0), run locally with Ollama | Needed only to record those demos again |
 | Background music and sound effects | None used | Not needed |
 
 No API keys are used and nothing is sent to an external service.
