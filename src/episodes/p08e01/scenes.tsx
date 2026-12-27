@@ -271,7 +271,7 @@ export const Code = () => {
         <Demo
           filename="look.py"
           from={11}
-          to={25}
+          to={23}
           focus={[
             { lines: [11, 12, 13], at: at("k-kind", "kind"), tone: "violet" },
             { lines: [12, 13], at: at("k-copy"), tone: "blue" },
@@ -317,18 +317,16 @@ export const Terminal = () => {
   const { at } = useCues();
   return (
     <>
-      <Layer at={0} until={at("t-look") - 8}>
+      <Layer at={0} until={at("t-names") - 8}>
         <Terminals
-          height={600}
-          panes={[
-            {
-              title: "Terminal",
-              plays: [
-                { session: "claim", step: 0, at: at("t-claim", "check.") },
-                { session: "claim", step: 1, at: at("t-names") },
-              ],
-            },
-          ]}
+          height={340}
+          panes={[{ title: "Terminal", plays: [{ session: "claim", step: 0, at: at("t-claim", "check.") }] }]}
+        />
+      </Layer>
+      <Layer at={at("t-names") - 8} until={at("t-look") - 8}>
+        <Terminals
+          height={520}
+          panes={[{ title: "Terminal", plays: [{ session: "claim", step: 1, at: at("t-names") }] }]}
         />
       </Layer>
       <Layer at={at("t-look") - 8}>

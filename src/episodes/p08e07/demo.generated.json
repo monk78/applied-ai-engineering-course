@@ -1,0 +1,83 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    ".gitignore": "certs/\n",
+    "bundle.py": "import os\nimport platform\nimport re\nimport subprocess\nimport sys\n\nSECRET = re.compile(r\"(key|token|password|secret)\", re.IGNORECASE)\n\nprint(\"== versions\")\nprint(\"python\", platform.python_version(), \"on\", platform.system(), platform.machine())\n\nprint(\"== settings\")\nfor name, value in sorted(os.environ.items()):\n    if value and name.startswith((\"MODEL_\", \"CHAT_\", \"SSL_\", \"HTTP\")):\n        print(f\"{name}={'*****' if SECRET.search(name) else value}\")\n\nprint(\"== doctor\")\nsys.stdout.flush()\nsubprocess.run([sys.executable, \"doctor.py\"])\n",
+    "compose.yaml": "services:\n  models:\n    image: nginx:stable-alpine\n    volumes:\n      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro\n      - ./certs:/certs:ro\n    extra_hosts:\n      - host.docker.internal:host-gateway\n    networks:\n      default:\n        aliases: [models.halden.internal]\n\n  assistant:\n    image: python:3.14-slim\n    command: sleep infinity\n    working_dir: /app\n    env_file: halden.env\n    volumes:\n      - .:/app\n",
+    "doctor.py": "import json\nimport os\nimport socket\nimport ssl\nimport urllib.request\nfrom collections.abc import Callable\nfrom urllib.parse import urlsplit\n\nurl = os.environ[\"MODEL_URL\"]\nmodel = os.environ[\"CHAT_MODEL\"]\nhost = urlsplit(url).hostname or \"\"\nport = urlsplit(url).port or 443\n\n\ndef name() -> str:\n    return f\"{host} is {socket.gethostbyname(host)}\"\n\n\ndef door() -> str:\n    socket.create_connection((host, port), timeout=5).close()\n    return f\"port {port} is open\"\n\n\ndef certificate() -> str:\n    with socket.create_connection((host, port), timeout=5) as plain:\n        with ssl.create_default_context().wrap_socket(plain, server_hostname=host) as secure:\n            return f\"{secure.version()}, certificate is trusted\"\n\n\ndef answer() -> str:\n    with urllib.request.urlopen(f\"{url}/models\", timeout=5) as response:\n        names = [item[\"id\"] for item in json.load(response)[\"data\"]]\n    if model not in names:\n        raise LookupError(f\"no {model}, only {', '.join(names)}\")\n    return f\"{model} is there\"\n\n\nlayers: dict[str, Callable[[], str]] = {\n    \"name\": name,\n    \"door\": door,\n    \"certificate\": certificate,\n    \"answer\": answer,\n}\nfor layer, check in layers.items():\n    try:\n        print(f\"ok    {layer:12} {check()}\")\n    except Exception as error:\n        print(f\"FAIL  {layer:12} {error}\")\n        break\n",
+    "halden.env": "MODEL_URL=https://models.halden.internal/v1\nMODEL_KEY=sk-only-for-this-video\nCHAT_MODEL=qwen3:4b\n",
+    "make_certs.sh": "# The invented company signs its own certificates, as many companies do.\nmkdir -p certs && cd certs\nopenssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj \"/CN=Halden Biolabs CA\" \\\n  -addext keyUsage=critical,keyCertSign,cRLSign \\\n  -keyout ca.key -out halden-ca.crt\nopenssl req -newkey rsa:2048 -nodes -subj \"/CN=models.halden.internal\" \\\n  -keyout server.key -out server.csr\necho \"subjectAltName=DNS:models.halden.internal\" > san.txt\nopenssl x509 -req -in server.csr -CA halden-ca.crt -CAkey ca.key -days 365 -extfile san.txt -out server.crt\n",
+    "nginx.conf": "server {\n    listen 443 ssl;\n    server_name models.halden.internal;\n    ssl_certificate /certs/server.crt;\n    ssl_certificate_key /certs/server.key;\n\n    location / {\n        proxy_pass http://host.docker.internal:11434;\n        proxy_set_header Host localhost;\n    }\n}\n",
+    "pyproject.toml": "[project]\nname = \"assistant\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\n"
+  },
+  "sessions": {
+    "first": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec assistant python doctor.py",
+        "output": "ok    name         models.halden.internal is 172.18.0.3\nok    door         port 443 is open\nFAIL  certificate  [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1087)\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "openssl x509 -in certs/server.crt -noout -subject -issuer",
+        "output": "subject=CN = models.halden.internal\nissuer=CN = Halden Biolabs CA\n",
+        "exitCode": 0
+      }
+    ],
+    "second": [
+      {
+        "kind": "shell",
+        "input": "echo SSL_CERT_FILE=certs/halden-ca.crt >> halden.env",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose --progress quiet up -d",
+        "output": "time=\"2026-12-27T09:52:33Z\" level=warning msg=\"Found orphan containers (assistant-db-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up.\"\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose exec assistant python doctor.py",
+        "output": "ok    name         models.halden.internal is 172.18.0.3\nok    door         port 443 is open\nok    certificate  TLSv1.3, certificate is trusted\nFAIL  answer       no qwen3:4b, only nomic-embed-text:latest, assistant:latest, tutor:latest, smollm2:q4, llama3.2:3b, qwen3:4b-instruct\n",
+        "exitCode": 0
+      }
+    ],
+    "third": [
+      {
+        "kind": "shell",
+        "input": "sed -i s/qwen3:4b/llama3.2:3b/ halden.env",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose --progress quiet up -d",
+        "output": "time=\"2026-12-27T09:52:48Z\" level=warning msg=\"Found orphan containers (assistant-db-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up.\"\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "docker compose exec assistant python doctor.py",
+        "output": "ok    name         models.halden.internal is 172.18.0.3\nok    door         port 443 is open\nok    certificate  TLSv1.3, certificate is trusted\nok    answer       llama3.2:3b is there\n",
+        "exitCode": 0
+      }
+    ],
+    "bundle": [
+      {
+        "kind": "shell",
+        "input": "docker compose exec assistant python bundle.py > bundle.txt",
+        "output": "",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "cat bundle.txt",
+        "output": "== versions\npython 3.14.11 on Linux x86_64\n== settings\nCHAT_MODEL=llama3.2:3b\nMODEL_KEY=*****\nMODEL_URL=https://models.halden.internal/v1\nSSL_CERT_FILE=certs/halden-ca.crt\n== doctor\nok    name         models.halden.internal is 172.18.0.3\nok    door         port 443 is open\nok    certificate  TLSv1.3, certificate is trusted\nok    answer       llama3.2:3b is there\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

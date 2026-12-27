@@ -1,0 +1,275 @@
+{
+  "id": "p08e04",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Working with ambiguous requirements",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Make our research faster. Maria has said it three times now. It's a good sentence for a poster. But you can't build it, and you can't test it."
+        },
+        {
+          "id": "i-more",
+          "text": "And it gets worse. Maria wants an answer to every question. And Jonas says: a wrong answer is worse than no answer. They're sitting in the same room."
+        },
+        {
+          "id": "i-today",
+          "text": "Today, we turn such sentences into something that you can build, and that a program can check."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Four tools",
+      "beats": [
+        {
+          "id": "c-ambiguous",
+          "text": "A requirement is ambiguous if two people read it, nod, and imagine different things. That's normal, and it isn't anybody's fault."
+        },
+        {
+          "id": "c-question",
+          "text": "The first tool is the clarifying question. It doesn't ask what somebody wants, but how they'd notice that they have it."
+        },
+        {
+          "id": "c-criteria",
+          "text": "The second one is a list of acceptance criteria. Those are short sentences that are either true or false, when the work is done."
+        },
+        {
+          "id": "c-prototype",
+          "text": "And the third one is the prototype as a question. You show something that's quick to make, and watch what people say."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why does it go wrong so easily?",
+      "beats": [
+        {
+          "id": "w-nod",
+          "text": "Everybody nods, because nobody wants to look stupid. So the misunderstanding is discovered at the end, when it's most expensive."
+        },
+        {
+          "id": "w-guess",
+          "text": "And as developers, we fill the gaps ourselves, without noticing. Faster? We think of milliseconds. Maria was thinking of days."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A nice red car",
+      "beats": [
+        {
+          "id": "a-car",
+          "text": "Two people order a nice red car. One of them gets a small one, for the city. The other one wanted to move house."
+        },
+        {
+          "id": "a-ask",
+          "text": "One question would've been enough: what do you want to do with it on the first day?"
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "From a sentence to a test",
+      "beats": [
+        {
+          "id": "d-wish",
+          "text": "Let's take our sentence, and work on it in four steps. Make research faster."
+        },
+        {
+          "id": "d-who",
+          "text": "First: whose research, and which part of it? We know that from Jonas. It's finding the place again."
+        },
+        {
+          "id": "d-notice",
+          "text": "Second: how would you notice that it's better? Jonas says: I'd have the sentence and the page, without opening five papers."
+        },
+        {
+          "id": "d-limit",
+          "text": "Third: what must never happen? It must never invent something. Then nobody would trust it again."
+        },
+        {
+          "id": "d-test",
+          "text": "And now, the fourth step is easy. We write three sentences that are true or false. And those are our tests."
+        }
+      ]
+    },
+    {
+      "id": "conflict",
+      "section": "architecture",
+      "heading": "Two people, two wishes",
+      "beats": [
+        {
+          "id": "f-both",
+          "text": "And what about the conflict? Maria wants an answer to every question, and Jonas wants no wrong one. Don't choose a side, and don't look for a compromise in the middle. Ask what's behind it."
+        },
+        {
+          "id": "f-behind",
+          "text": "Maria is afraid that people stop using it, if it often says nothing. Jonas is afraid of a mistake in his report."
+        },
+        {
+          "id": "f-solution",
+          "text": "So here's a sentence that both can say yes to. If there's no answer in the papers, it says so at once, and shows the three papers that are closest. Nobody has to wait, and nobody is misled."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "A prototype in twenty lines",
+      "beats": [
+        {
+          "id": "k-fake",
+          "text": "Before we build anything real, we show Jonas a prototype. It's completely fake. There's no model and no database, only three prepared answers."
+        },
+        {
+          "id": "k-why",
+          "text": "It took ten minutes. That's important. If you've worked on something for two weeks, you defend it. This one, you can throw away."
+        },
+        {
+          "id": "k-say",
+          "text": "But always tell people that it isn't real. Otherwise, they'll expect it on Monday."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "The criteria become tests",
+      "beats": [
+        {
+          "id": "l-names",
+          "text": "And here are our criteria, as tests. Read only the names. Jonas can check every answer. It never guesses. He can read it at a glance. Maria understands these, too."
+        },
+        {
+          "id": "l-given",
+          "text": "Below each name, there's one sentence for people. Given a question that our papers answer, he sees the paper and the page."
+        },
+        {
+          "id": "l-assert",
+          "text": "And one line for the machine. It looks for a file name and a page number, in square brackets."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "Show it to Jonas",
+      "beats": [
+        {
+          "id": "t-nap",
+          "text": "Jonas asks about the nap. He sees the answer, and the page. And he says: yes, exactly that!"
+        },
+        {
+          "id": "t-choc",
+          "text": "And then he asks something that we haven't prepared. Does chocolate help? And our prototype says something that sounds clever, and isn't an answer. Jonas makes a face. That's the most valuable moment of the day."
+        },
+        {
+          "id": "t-red",
+          "text": "Our test sees the same. It never guesses: failed."
+        },
+        {
+          "id": "t-green",
+          "text": "We repair this line, and all three are green. Now, our prototype and our criteria say the same. And later, the real assistant has to pass exactly these tests."
+        }
+      ]
+    },
+    {
+      "id": "mistake-solution",
+      "section": "mistakes",
+      "heading": "Mistake 1: a solution as a requirement",
+      "beats": [
+        {
+          "id": "m-solution",
+          "text": "The first mistake: the requirement is already a solution. We need a chatbot. Ask: what would you do with it? Sometimes, a button is enough."
+        }
+      ]
+    },
+    {
+      "id": "mistake-words",
+      "section": "mistakes",
+      "heading": "Mistake 2: words without a number",
+      "beats": [
+        {
+          "id": "m-words",
+          "text": "The second one: words like fast, simple, and secure. Everybody agrees with them, because they say nothing. Fast means: under ten seconds, for nineteen of twenty questions."
+        }
+      ]
+    },
+    {
+      "id": "mistake-change",
+      "section": "mistakes",
+      "heading": "Mistake 3: changes in the corridor",
+      "beats": [
+        {
+          "id": "m-change",
+          "text": "And the third one: somebody tells you a new wish in the corridor, and you just do it. Write it down, and ask what it should replace. The list is allowed to change. But everybody should see it."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Priya says: it has to be secure. Turn this into two criteria that are either true or false. Remember what she said in the workshop: papers may never leave our building."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and write them down.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-one",
+          "text": "Here's my first one. The assistant only connects to addresses inside the building. You can check that, by looking at the network."
+        },
+        {
+          "id": "o-two",
+          "text": "And the second one. If somebody leaves the company, their access is gone on the same day. That can be tested, too, with a test account."
+        },
+        {
+          "id": "o-ask",
+          "text": "And then I'd ask Priya: if both are true, is it secure enough for the pilot? Her answer will give you the third one."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "Ask how somebody would notice that they have it."
+        },
+        {
+          "id": "s-two",
+          "text": "Write criteria that are true or false, and turn them into tests."
+        },
+        {
+          "id": "s-three",
+          "text": "And show something quick before you build something real."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, we make a plan for a pilot that can pass, or fail."
+        }
+      ]
+    }
+  ]
+}

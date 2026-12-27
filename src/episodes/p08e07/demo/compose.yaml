@@ -1,0 +1,19 @@
+services:
+  models:
+    image: nginx:stable-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/certs:ro
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    networks:
+      default:
+        aliases: [models.halden.internal]
+
+  assistant:
+    image: python:3.14-slim
+    command: sleep infinity
+    working_dir: /app
+    env_file: halden.env
+    volumes:
+      - .:/app

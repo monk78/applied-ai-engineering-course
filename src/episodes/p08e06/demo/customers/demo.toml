@@ -1,0 +1,3 @@
+name = "Demo"
+papers = "example"
+model_url = "http://localhost:11434/v1"

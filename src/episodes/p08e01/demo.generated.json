@@ -22,8 +22,8 @@
       },
       {
         "kind": "shell",
-        "input": "ls shared-folder shared-folder/*",
-        "output": "shared-folder:\nPapers\nScans 2009\nTeam Jonas\n\nshared-folder/Papers:\narviz.pdf\nfoolbox.pdf\nhdbscan.pdf\nold\npingouin.pdf\nseaborn.pdf\numap.pdf\n\nshared-folder/Scans 2009:\nscan001.pdf\nscan002.pdf\nscan003.pdf\nscan004.pdf\nscan005.pdf\nscan006.pdf\nscan007.pdf\n\nshared-folder/Team Jonas:\nREAD THIS FIRST.pdf\ncontract.pdf\nnotes monday.docx\npatent draft.pdf\nresults.xlsx\nresults_new.xlsx\n",
+        "input": "cd shared-folder; ls -C -w 90 Papers/old 'Team Jonas' 'Scans 2009'",
+        "output": "Papers/old:\narviz (final) (2).pdf\t hdbscan (final) (2).pdf\nfoolbox (final) (2).pdf  pingouin (final) (2).pdf\n\nScans 2009:\nscan001.pdf  scan002.pdf  scan003.pdf  scan004.pdf  scan005.pdf  scan006.pdf  scan007.pdf\n\nTeam Jonas:\nREAD THIS FIRST.pdf  notes monday.docx\tresults.xlsx\ncontract.pdf\t     patent draft.pdf\tresults_new.xlsx\n",
         "exitCode": 0
       }
     ],

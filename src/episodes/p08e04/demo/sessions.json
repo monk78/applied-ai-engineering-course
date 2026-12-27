@@ -1,0 +1,5 @@
+{"_setup":[{"cmd":"uv sync -q"}],
+"show":[{"cmd":"uv run prototype.py 'Does a nap help the memory?'"},{"cmd":"uv run prototype.py 'Does chocolate help against tiredness?'"}],
+"red":[{"cmd":"uv run pytest -q --tb=no"}],
+"_fix":[{"cmd":"sed -i \"s/Sleep is important for the memory./I can't find that in your papers./\" prototype.py"}],
+"green":[{"cmd":"uv run pytest --tb=no -v | grep ^test_"}]}

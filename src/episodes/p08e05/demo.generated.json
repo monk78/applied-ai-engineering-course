@@ -1,0 +1,45 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "assumption.py": "\"\"\"The riskiest assumption: the answers really are in these papers.\"\"\"\n\nANSWERED_LAST_MONTH = {\n    \"Does a nap help the memory?\": \"in the 200 papers\",\n    \"How long does caffeine work?\": \"in the 200 papers\",\n    \"Does light at night delay sleep?\": \"in the 200 papers\",\n    \"Which dose did we use in 2019?\": \"in a spreadsheet\",\n    \"Do night shifts change the appetite?\": \"in the 200 papers\",\n    \"What did the ethics board say?\": \"in an email\",\n    \"Does snoring change the memory?\": \"in the 200 papers\",\n    \"How many people dropped out?\": \"in a spreadsheet\",\n    \"Is a short nap better than a long one?\": \"in the 200 papers\",\n    \"Does noise wake people up?\": \"in the 200 papers\",\n}\n\nfound = sum(place == \"in the 200 papers\" for place in ANSWERED_LAST_MONTH.values())\nprint(f\"{found} of {len(ANSWERED_LAST_MONTH)} answers are in the papers\")\nfor question, place in ANSWERED_LAST_MONTH.items():\n    if place != \"in the 200 papers\":\n        print(f\"  {place}: {question}\")\n",
+    "decide.py": "import csv\nimport sys\nimport tomllib\nfrom pathlib import Path\nfrom statistics import median\n\ngoal = tomllib.loads(Path(\"pilot.toml\").read_text())[\"pass\"]\nrows = list(csv.DictReader(Path(sys.argv[1]).open()))\n\nminutes = median(int(row[\"minutes\"]) for row in rows)\nwrong = 100 * sum(row[\"correct\"] == \"no\" for row in rows) / len(rows)\nstill_there = len({row[\"person\"] for row in rows if row[\"week\"] == \"2\"})\n\nchecks = [\n    (f\"{minutes:.0f} minutes, half of the questions are faster\", minutes <= goal[\"median_minutes\"]),\n    (f\"{wrong:.0f} percent wrong answers\", wrong <= goal[\"wrong_percent\"]),\n    (f\"{still_there} of 3 people still use it in week 2\", still_there >= goal[\"people_in_week_2\"]),\n]\nfor text, good in checks:\n    print(\"PASS \" if good else \"FAIL \", text)\nprint(f\"\\n{len(rows)} questions. The pilot has {'passed' if all(good for _, good in checks) else 'failed'}.\")\n",
+    "pilot.toml": "question = \"Do three researchers find answers in half the time?\"\npeople = [\"Jonas\", \"Lena\", \"Tom\"]\nweeks = 2\npapers = 200\nnot_included = [\"scans\", \"sign-in\", \"mobile\", \"summaries\"]\n\n[pass]\nmedian_minutes = 50      # today: 98\nwrong_percent = 5\npeople_in_week_2 = 3\n\n[stop_early]\nwrong_answers_on_one_day = 3\n",
+    "pyproject.toml": "[project]\nname = \"pilot\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\n",
+    "results.csv": "person,week,minutes,correct\nJonas,1,66,yes\nJonas,1,41,yes\nJonas,1,44,yes\nJonas,1,75,yes\nJonas,1,58,yes\nJonas,1,22,yes\nJonas,1,52,yes\nLena,1,36,yes\nLena,1,75,yes\nLena,1,22,yes\nLena,1,31,no\nLena,1,28,yes\nLena,1,44,yes\nLena,1,52,yes\nTom,1,36,yes\nTom,1,47,yes\nTom,1,58,yes\nTom,1,28,yes\nTom,1,66,yes\nTom,1,36,yes\nTom,1,22,yes\nJonas,2,31,yes\nJonas,2,42,yes\nJonas,2,35,yes\nJonas,2,27,yes\nJonas,2,42,yes\nJonas,2,27,yes\nJonas,2,22,yes\nLena,2,27,yes\nLena,2,63,yes\nLena,2,63,yes\nLena,2,46,yes\nLena,2,27,yes\nLena,2,27,yes\nLena,2,18,yes\nTom,2,18,yes\nTom,2,31,yes\nTom,2,31,yes\nTom,2,27,yes\nTom,2,27,yes\nTom,2,35,yes\nTom,2,38,yes\n",
+    "results_b.csv": "person,week,minutes,correct\nJonas,1,66,yes\nJonas,1,41,yes\nJonas,1,44,yes\nJonas,1,75,yes\nJonas,1,58,yes\nJonas,1,22,yes\nJonas,1,52,yes\nLena,1,36,yes\nLena,1,75,yes\nLena,1,22,yes\nLena,1,31,no\nLena,1,28,yes\nLena,1,44,yes\nLena,1,52,yes\nTom,1,36,yes\nTom,1,47,yes\nTom,1,58,yes\nTom,1,28,yes\nTom,1,66,yes\nTom,1,36,yes\nTom,1,22,yes\nJonas,2,31,yes\nJonas,2,42,yes\nJonas,2,35,yes\nJonas,2,27,yes\nJonas,2,42,yes\nJonas,2,27,yes\nJonas,2,22,yes\n"
+  },
+  "sessions": {
+    "assume": [
+      {
+        "kind": "shell",
+        "input": "uv run assumption.py",
+        "output": "7 of 10 answers are in the papers\n  in a spreadsheet: Which dose did we use in 2019?\n  in an email: What did the ethics board say?\n  in a spreadsheet: How many people dropped out?\n",
+        "exitCode": 0
+      }
+    ],
+    "rows": [
+      {
+        "kind": "shell",
+        "input": "head -4 results.csv; wc -l results.csv",
+        "output": "person,week,minutes,correct\nJonas,1,66,yes\nJonas,1,41,yes\nJonas,1,44,yes\n43 results.csv\n",
+        "exitCode": 0
+      }
+    ],
+    "decide": [
+      {
+        "kind": "shell",
+        "input": "uv run decide.py results.csv",
+        "output": "PASS  36 minutes, half of the questions are faster\nPASS  2 percent wrong answers\nPASS  3 of 3 people still use it in week 2\n\n42 questions. The pilot has passed.\n",
+        "exitCode": 0
+      }
+    ],
+    "b": [
+      {
+        "kind": "shell",
+        "input": "uv run decide.py results_b.csv",
+        "output": "PASS  38 minutes, half of the questions are faster\nPASS  4 percent wrong answers\nFAIL  1 of 3 people still use it in week 2\n\n28 questions. The pilot has failed.\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

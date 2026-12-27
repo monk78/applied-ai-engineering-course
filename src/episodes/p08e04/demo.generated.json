@@ -1,0 +1,40 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "prototype.py": "\"\"\"Not the real assistant. Three prepared answers, to find out what Jonas needs.\"\"\"\n\nimport sys\n\nPREPARED = {\n    \"nap\": \"A nap of 20 minutes helped the memory. [nap-study.pdf, page 4]\",\n    \"coffee\": \"Coffee after 4 pm made the sleep 40 minutes shorter. [coffee.pdf, page 7]\",\n    \"light\": \"Bright light in the evening delayed the sleep. [light.pdf, page 2]\",\n}\n\n\ndef answer(question: str) -> str:\n    for word, text in PREPARED.items():\n        if word in question.lower():\n            return text\n    return \"Sleep is important for the memory.\"\n\n\nif __name__ == \"__main__\":\n    print(answer(sys.argv[1]))\n",
+    "pyproject.toml": "[project]\nname = \"acceptance\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\ndependencies = [\"pytest>=9.0.0\"]\n",
+    "test_acceptance.py": "import re\n\nfrom prototype import answer\n\n\ndef test_jonas_can_check_every_answer():\n    \"\"\"Given a question that our papers answer, he sees the paper and the page.\"\"\"\n    assert re.search(r\"\\[.+\\.pdf, page \\d+\\]\", answer(\"Does a nap help the memory?\"))\n\n\ndef test_it_never_guesses():\n    \"\"\"Given a question that no paper answers, it says so.\"\"\"\n    assert \"can't find\" in answer(\"Does chocolate help against tiredness?\")\n\n\ndef test_he_can_read_it_at_a_glance():\n    \"\"\"An answer has at most 40 words.\"\"\"\n    assert len(answer(\"What does coffee do to our sleep?\").split()) <= 40\n"
+  },
+  "sessions": {
+    "show": [
+      {
+        "kind": "shell",
+        "input": "uv run prototype.py 'Does a nap help the memory?'",
+        "output": "A nap of 20 minutes helped the memory. [nap-study.pdf, page 4]\n",
+        "exitCode": 0
+      },
+      {
+        "kind": "shell",
+        "input": "uv run prototype.py 'Does chocolate help against tiredness?'",
+        "output": "Sleep is important for the memory.\n",
+        "exitCode": 0
+      }
+    ],
+    "red": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest -q --tb=no",
+        "output": ".F.                                                                      [100%]\n=========================== short test summary info ============================\nFAILED test_acceptance.py::test_it_never_guesses - assert \"can't find\" in 'Sl...\n1 failed, 2 passed in 0.01s\n",
+        "exitCode": 1
+      }
+    ],
+    "green": [
+      {
+        "kind": "shell",
+        "input": "uv run pytest --tb=no -v | grep ^test_",
+        "output": "test_acceptance.py::test_jonas_can_check_every_answer PASSED             [ 33%]\ntest_acceptance.py::test_it_never_guesses PASSED                         [ 66%]\ntest_acceptance.py::test_he_can_read_it_at_a_glance PASSED               [100%]\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

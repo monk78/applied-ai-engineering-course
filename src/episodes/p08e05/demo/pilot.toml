@@ -1,0 +1,13 @@
+question = "Do three researchers find answers in half the time?"
+people = ["Jonas", "Lena", "Tom"]
+weeks = 2
+papers = 200
+not_included = ["scans", "sign-in", "mobile", "summaries"]
+
+[pass]
+median_minutes = 50      # today: 98
+wrong_percent = 5
+people_in_week_2 = 3
+
+[stop_early]
+wrong_answers_on_one_day = 3

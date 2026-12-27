@@ -1,0 +1,294 @@
+{
+  "id": "p08e06",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Working in a customer's environment",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "On your own computer, everything works. You need a package? You download it. You need a port? You open it. And then you're standing in the server room of Halden Biolabs, and there's no internet."
+        },
+        {
+          "id": "i-rules",
+          "text": "Priya has rules. No connection to the outside. The papers are on their own drive, and nobody may change them. And the model runs on a server in the house."
+        },
+        {
+          "id": "i-today",
+          "text": "Today, we bring our assistant into this house. And we do it without making a special version of it."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three words",
+      "beats": [
+        {
+          "id": "c-constraint",
+          "text": "A deployment constraint is a rule of the place where your software runs. You can't change it. You can only find out about it early, or late."
+        },
+        {
+          "id": "c-config",
+          "text": "Configuration means everything that's different for each customer, and that isn't code. Addresses, folders, and switches."
+        },
+        {
+          "id": "c-fork",
+          "text": "And a fork is a copy of your code that goes its own way. Quickly made, and very expensive to keep."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not simply copy the code?",
+      "beats": [
+        {
+          "id": "w-first",
+          "text": "It's Friday, and Halden needs one small thing. So you copy the project, change three lines, and you're done. That feels great."
+        },
+        {
+          "id": "w-later",
+          "text": "Half a year later, there are five customers, and five copies. You find a security problem, and have to repair it five times. In five versions that all look a little different."
+        },
+        {
+          "id": "w-one",
+          "text": "So there's one rule: one code for everybody, and one small file for each customer."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The travel adapter",
+      "beats": [
+        {
+          "id": "a-plug",
+          "text": "You travel to another country, and your plug doesn't fit. You don't build a new laptop for that. You use an adapter."
+        },
+        {
+          "id": "a-both",
+          "text": "The laptop stays the same everywhere. And the adapter is small, cheap, and only knows one thing: how the socket looks in this country."
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "section": "architecture",
+      "heading": "What do you ask before you come?",
+      "beats": [
+        {
+          "id": "q-net",
+          "text": "These are my questions, long before the first day. Is there a connection to the internet? If yes, does it go through a proxy? That's a server that all the traffic has to pass."
+        },
+        {
+          "id": "q-data",
+          "text": "Who may read the data, and who gives me the permission? That often takes longer than the whole development."
+        },
+        {
+          "id": "q-change",
+          "text": "Who installs new versions, and on which days? Many companies change nothing in December."
+        },
+        {
+          "id": "q-log",
+          "text": "And what may leave the house, if there's an error? Can I see the logs, or only Priya?"
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Into the house",
+      "beats": [
+        {
+          "id": "d-build",
+          "text": "This is our way. We build the image at our place, once. An image has everything inside: Python, all packages, and our code."
+        },
+        {
+          "id": "d-carry",
+          "text": "Then we save it as one file. It can go on a USB stick, or through the official door for files."
+        },
+        {
+          "id": "d-load",
+          "text": "Inside, Priya checks the file, and loads it. Nothing has to be downloaded anymore."
+        },
+        {
+          "id": "d-file",
+          "text": "The file for this customer says where the papers are, and where the model is. Same image, another file. That's the whole trick."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "One file per customer",
+      "beats": [
+        {
+          "id": "k-files",
+          "text": "Here's the file for Halden. A name, the folder with the papers, and how it's sorted. Halden has one folder for each year."
+        },
+        {
+          "id": "k-switch",
+          "text": "The address of their own model server. And a switch: no pictures of pages, because of a contract that they have."
+        },
+        {
+          "id": "k-secret",
+          "text": "One thing is missing here, and that's on purpose. The key for the model isn't in this file. It comes from the environment, like in phase seven."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Settings and adapters",
+      "beats": [
+        {
+          "id": "l-settings",
+          "text": "In Python, these are our settings. If a value is missing, or has the wrong type, the program doesn't even start."
+        },
+        {
+          "id": "l-forbid",
+          "text": "And with extra forbid, it also stops if there's a name that it doesn't know. You'll see in a moment why I like that."
+        },
+        {
+          "id": "l-protocol",
+          "text": "And here are the adapters. The protocol says what every kind of folder has to be able to do: give us the names. That's all that the rest of our program knows."
+        },
+        {
+          "id": "l-two",
+          "text": "Then there's one class for a flat folder, and one for folders by year. And the last line picks the right one, from the settings."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "One image, two customers",
+      "beats": [
+        {
+          "id": "t-demo",
+          "text": "At our place, with our demo file, it finds two papers in one folder."
+        },
+        {
+          "id": "t-pack",
+          "text": "Then we save the image as a file. And we make a fingerprint of it, so that Priya can check that nobody has changed it on the way."
+        },
+        {
+          "id": "t-load",
+          "text": "On her server, she loads it. No download, no installation."
+        },
+        {
+          "id": "t-run",
+          "text": "And here's how she starts it. No network at all, and the folder is read only. And look: Assistant for Halden Biolabs, with papers from three studies, and their years. The same image, and not one line of code is different."
+        }
+      ]
+    },
+    {
+      "id": "terminal-safe",
+      "section": "terminal",
+      "heading": "Show, don't promise",
+      "beats": [
+        {
+          "id": "r-promise",
+          "text": "Priya asks: and it really can't change our papers? You could say: I promise. It's better if you show it."
+        },
+        {
+          "id": "r-touch",
+          "text": "We try to write a file, from inside of the container. Read-only file system. Now she doesn't have to believe us anymore."
+        }
+      ]
+    },
+    {
+      "id": "mistake-if",
+      "section": "mistakes",
+      "heading": "Mistake 1: the name in the code",
+      "beats": [
+        {
+          "id": "m-if",
+          "text": "The first mistake: if customer equals Halden. It starts with one line, and ends with fifty. Give the difference a name instead: layout by year. The next customer may need exactly that, too."
+        }
+      ]
+    },
+    {
+      "id": "mistake-typo",
+      "section": "mistakes",
+      "heading": "Mistake 2: a typo that nobody sees",
+      "beats": [
+        {
+          "id": "m-typo",
+          "text": "The second one: somebody writes paper layout, without an s. Without our check, the program would take the default, and find no papers. And you'd search for hours."
+        },
+        {
+          "id": "m-loud",
+          "text": "But this one stops at once, and says which name it doesn't know."
+        }
+      ]
+    },
+    {
+      "id": "mistake-late",
+      "section": "mistakes",
+      "heading": "Mistake 3: asking too late",
+      "beats": [
+        {
+          "id": "m-late",
+          "text": "And the third one: you ask for the permission on the day when you need it. Ask in the first week, and write down who has to say yes."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. There's a new customer. Their files are called zero zero four one seven, and so on. The titles are in a separate list, in a CSV file. What do you change, and what do you leave as it is?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and think about it.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-class",
+          "text": "One new class that reads the list, and returns title and year. One new word for the layout. And one new file for this customer."
+        },
+        {
+          "id": "o-rest",
+          "text": "The search, the answers, and the page don't change at all. And tomorrow, every other customer can use it, too."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "Ask for the rules of the house before you build."
+        },
+        {
+          "id": "s-two",
+          "text": "One code, one image, and one small file per customer."
+        },
+        {
+          "id": "s-three",
+          "text": "And show what it can't do. Don't promise it."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, it works at our place, but not at theirs. And we have to find out why."
+        }
+      ]
+    }
+  ]
+}

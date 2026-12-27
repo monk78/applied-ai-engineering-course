@@ -1,0 +1,8 @@
+{"_setup":[{"cmd":"uv sync -q; docker build -q -t assistant:1.4 .; scp -q run.sh server:; ssh server 'sudo mkdir -p /srv/share/2009 /srv/share/2024; sudo touch /srv/share/2009/nap.pdf /srv/share/2009/snoring.pdf /srv/share/2024/light.pdf; docker rmi -f assistant:1.4'"}],
+"demo":[{"cmd":"CUSTOMER=customers/demo.toml uv run main.py"}],
+"pack":[{"cmd":"docker save assistant:1.4 | gzip > assistant.tar.gz"},{"cmd":"ls -lh assistant.tar.gz | cut -d ' ' -f 5-"},{"cmd":"sha256sum assistant.tar.gz"}],
+"load":[{"cmd":"ssh server docker load < assistant.tar.gz"}],
+"run":[{"cmd":"ssh server bash run.sh"}],
+"readonly":[{"cmd":"ssh server docker run --rm -v /srv/share:/share:ro assistant:1.4 touch /share/test"}],
+"typo":[{"cmd":"CUSTOMER=typo.toml uv run main.py 2>&1 | tail -4"}],
+"_down":[{"cmd":"rm assistant.tar.gz"}]}

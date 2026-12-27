@@ -1,0 +1,5 @@
+{"_setup":[{"cmd":"uv sync -q"}],
+"assume":[{"cmd":"uv run assumption.py"}],
+"rows":[{"cmd":"head -4 results.csv; wc -l results.csv"}],
+"decide":[{"cmd":"uv run decide.py results.csv"}],
+"b":[{"cmd":"uv run decide.py results_b.csv"}]}

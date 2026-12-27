@@ -1,0 +1,4 @@
+name = "Halden Biolabs"
+papers = "/share"
+paper_layout = "by_year"
+model_url = "http://models.halden.internal/v1"

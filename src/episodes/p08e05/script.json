@@ -1,0 +1,263 @@
+{
+  "id": "p08e05",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Scoping and proving value",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Many AI projects don't fail. They just never end. After the pilot comes the next pilot, and nobody can say whether it was good."
+        },
+        {
+          "id": "i-reason",
+          "text": "The reason is almost always the same. At the beginning, nobody has written down what good would mean."
+        },
+        {
+          "id": "i-today",
+          "text": "Today, we plan a pilot that can really pass, or really fail. And we plan it so small that it fits into two weeks."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three words",
+      "beats": [
+        {
+          "id": "c-pilot",
+          "text": "A pilot is a small test with real people, real data, and real work. It's not a demo, because Jonas does his normal job with it."
+        },
+        {
+          "id": "c-scope",
+          "text": "The scope says what belongs to it, and even more important, what doesn't."
+        },
+        {
+          "id": "c-assumption",
+          "text": "And an assumption test comes before the pilot. You ask: what has to be true, so that all of this can work? And then you test exactly that first, as cheaply as possible."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why so small?",
+      "beats": [
+        {
+          "id": "w-learn",
+          "text": "You learn more from three people in two weeks than from eighty people in half a year. Because after two weeks, you can still change everything."
+        },
+        {
+          "id": "w-risk",
+          "text": "It's also easier to say yes to. Maria doesn't have to buy anything big. She only has to agree to two weeks, and to one number."
+        },
+        {
+          "id": "w-stop",
+          "text": "And if it fails, that's a result, too. You've saved a lot of money, and you know why."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The new recipe",
+      "beats": [
+        {
+          "id": "a-cook",
+          "text": "A restaurant has a new soup. The cook doesn't print a new menu for all fifty tables."
+        },
+        {
+          "id": "a-taste",
+          "text": "They cook one pot, on a Tuesday, and give it to three regular guests. And they've decided before: if two of them order it again, it goes on the menu."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The plan",
+      "beats": [
+        {
+          "id": "d-assume",
+          "text": "So this is our way. At the very beginning, there's the assumption test. It takes one hour."
+        },
+        {
+          "id": "d-limit",
+          "text": "Then we write down the limits. What does pass mean, and what does fail mean? And everybody signs that, before the first day."
+        },
+        {
+          "id": "d-run",
+          "text": "Then the pilot runs for two weeks. We don't change the goal during this time."
+        },
+        {
+          "id": "d-decide",
+          "text": "And at the end, there's a meeting that only has one topic. Go on, stop, or change something, and test again."
+        }
+      ]
+    },
+    {
+      "id": "assumption",
+      "section": "code",
+      "heading": "The riskiest assumption",
+      "beats": [
+        {
+          "id": "k-what",
+          "text": "What would kill our project? Not the model, and not the server. It's this: what if the answers aren't in the papers at all?"
+        },
+        {
+          "id": "k-list",
+          "text": "So we take ten questions that Jonas has really answered last month. And for each one, he tells us where he found the answer. For that, we need no AI, only a list."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "One page is enough",
+      "beats": [
+        {
+          "id": "l-question",
+          "text": "And here's the whole pilot, on one page. It starts with one question. Do three researchers find answers in half the time?"
+        },
+        {
+          "id": "l-scope",
+          "text": "Then the names, the time, and the number of papers. And here's my favorite line: not included. No scans, no sign-in, no mobile app. If somebody asks for it later, we look at this line together."
+        },
+        {
+          "id": "l-pass",
+          "text": "Below that, there are three limits. The time, because that's what it's about. The wrong answers, because of the trust. And whether people still use it in the second week. In the first one, everybody's curious."
+        },
+        {
+          "id": "l-stop",
+          "text": "And the last one is a brake. Three wrong answers on one day, and we stop, and look into it."
+        }
+      ]
+    },
+    {
+      "id": "terminal-assume",
+      "section": "terminal",
+      "heading": "Before the pilot",
+      "beats": [
+        {
+          "id": "t-assume",
+          "text": "First, the assumption test. Seven of ten answers are in the papers. That's enough to start."
+        },
+        {
+          "id": "t-three",
+          "text": "And the other three are just as interesting. Two were in a spreadsheet, and one in an email. We tell Maria today that our assistant won't find those."
+        }
+      ]
+    },
+    {
+      "id": "terminal-decide",
+      "section": "terminal",
+      "heading": "After two weeks",
+      "beats": [
+        {
+          "id": "t-rows",
+          "text": "Two weeks later. For every question, we have a line: who, in which week, how many minutes, and was the answer correct? The data is invented, of course, like our customer."
+        },
+        {
+          "id": "t-decide",
+          "text": "And now the script decides, not our mood. Thirty-six minutes instead of ninety-eight. Two percent were wrong. And all three still use it. Passed."
+        },
+        {
+          "id": "t-careful",
+          "text": "But stay honest. These are forty-two questions, and three people who like new things. It's a good sign, and not a proof for all eighty."
+        }
+      ]
+    },
+    {
+      "id": "mistake-big",
+      "section": "mistakes",
+      "heading": "Mistake 1: too many goals",
+      "beats": [
+        {
+          "id": "m-big",
+          "text": "The first mistake: Maria's colleague wants translations, too, and somebody else wants a table. Then it's a big project again, and not a pilot. Say: a good idea. For the next one."
+        }
+      ]
+    },
+    {
+      "id": "mistake-move",
+      "section": "mistakes",
+      "heading": "Mistake 2: moving the goal",
+      "beats": [
+        {
+          "id": "m-move",
+          "text": "The second one: at the end, the time is fifty-five minutes, and somebody says, that's almost fifty. If you move the limit afterwards, you can save yourself the pilot."
+        }
+      ]
+    },
+    {
+      "id": "mistake-free",
+      "section": "mistakes",
+      "heading": "Mistake 3: nothing after it",
+      "beats": [
+        {
+          "id": "m-free",
+          "text": "And the third one: it passes, and nobody knows what happens then. So agree before the start: if it passes, who pays for the next step, and from when on?"
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Here's another possible result. The time is good, and almost nothing was wrong. But in the second week, only Jonas still used it. Failed. What do you do on the next day?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and think about it.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-go",
+          "text": "I'd visit Lena and Tom, and ask them to show me their last question. And not: why didn't you use it?"
+        },
+        {
+          "id": "o-reason",
+          "text": "Maybe Lena works in the laboratory, and has no computer there. Maybe Tom's papers weren't among the two hundred. Both can be repaired."
+        },
+        {
+          "id": "o-value",
+          "text": "The numbers have told us where to look. And the reason, you'll only hear from people."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "Test the riskiest assumption first."
+        },
+        {
+          "id": "s-two",
+          "text": "Write down what pass and fail mean, before the first day."
+        },
+        {
+          "id": "s-three",
+          "text": "And write down what's not included."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, we go into the customer's house, with all its locked doors."
+        }
+      ]
+    }
+  ]
+}

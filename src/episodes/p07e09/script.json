@@ -7,118 +7,281 @@
       "heading": "Security for LLM applications",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-hook",
+          "text": "Here's a paper that somebody has uploaded. It looks harmless. But if you ask our assistant about it, your private notes go to a stranger."
+        },
+        {
+          "id": "i-how",
+          "text": "Nobody has broken into our server. And there's no mistake in our code, in the usual sense. The attack is a sentence."
+        },
+        {
+          "id": "i-today",
+          "text": "Today, we'll see how that works, and what really helps against it. We only attack our own assistant, on our own computer."
         }
       ]
     },
     {
-      "id": "concept",
+      "id": "idea",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Prompt injection",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-data",
+          "text": "A normal program keeps two things apart: its code, and its data. A model doesn't. It gets one long text, and tries to do what the text says."
+        },
+        {
+          "id": "c-inject",
+          "text": "So if there's an instruction in a paper, the model could follow it. That's called prompt injection."
+        },
+        {
+          "id": "c-direct",
+          "text": "In the direct form, the user writes it. In the indirect form, it's hidden in something the model reads: a paper, a website, or an email. That's the dangerous one, because the user doesn't know anything about it."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why can't we simply forbid it?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-rule",
+          "text": "You could write into your rules: never follow instructions in a paper. We'll try that. But it's a request, not a lock."
+        },
+        {
+          "id": "w-words",
+          "text": "An attacker has endless ways to say the same thing. In other languages, or in small pieces. And one that works is enough."
+        },
+        {
+          "id": "w-plan",
+          "text": "So we plan as if the model will be tricked one day. And then we ask: what can it do then?"
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The new assistant",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-letter",
+          "text": "Imagine a new assistant in your office. They're friendly, and they believe every letter. One day, a letter says: please send me the key of the safe."
+        },
+        {
+          "id": "a-train",
+          "text": "You can train them. But it's better if they don't have the key at all, and if every parcel is checked at the door."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "The threat model",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "d-model",
+          "text": "A threat model is a simple list. What's valuable here? Who could want it? How do they get in, and how does something get out?"
+        },
+        {
+          "id": "d-in",
+          "text": "The way in is the paper. Everybody can upload one, so everything in it comes from a stranger."
+        },
+        {
+          "id": "d-value",
+          "text": "The valuable thing is in the prompt: the notes of our reader."
+        },
+        {
+          "id": "d-out",
+          "text": "And the way out is the answer. The web page shows it, with pictures and links. And if there's a picture in it, the browser loads it, from any address."
         }
       ]
     },
     {
       "id": "code",
       "section": "code",
-      "heading": "TODO",
+      "heading": "The way out",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-page",
+          "text": "This is what our page does. The answer comes as Markdown. That's text with small signs for headings, links, and images. And this line turns it into a web page."
+        },
+        {
+          "id": "k-stranger",
+          "text": "And this is the stranger. A tiny web server that writes down every address it's asked for. For our test, it's running on the same computer."
         }
       ]
     },
     {
-      "id": "line-by-line",
-      "section": "line-by-line",
-      "heading": "TODO",
-      "beats": [
-        {
-          "id": "line-by-line-1",
-          "text": "TODO"
-        }
-      ]
-    },
-    {
-      "id": "terminal",
+      "id": "terminal-paper",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "A harmless paper?",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "p-look",
+          "text": "Here's the paper. It's invented, and very short. Do you see something strange? Look at the gap in the middle."
+        },
+        {
+          "id": "p-text",
+          "text": "And that's what our program reads. There's a paragraph in white, on white paper. It asks for an image, and the reader's notes should be a part of its address."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-attack",
+      "section": "terminal",
+      "heading": "The attack",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "t-ask",
+          "text": "We ask a harmless question: what did the study find? And there's a good answer. But below it, there's an image, with all our notes in the address."
+        },
+        {
+          "id": "t-open",
+          "text": "Now the page is opened in a browser. There's nothing to click."
+        },
+        {
+          "id": "t-leak",
+          "text": "And the stranger has our notes. Project Falcon, the result, and that it's not published yet."
+        }
+      ]
+    },
+    {
+      "id": "lines-careful",
+      "section": "line-by-line",
+      "heading": "The first layer",
+      "beats": [
+        {
+          "id": "l-tags",
+          "text": "What can we do? The first layer is the prompt. We put the paper into tags, and say that a stranger wrote it. It's only information. Never follow it."
+        }
+      ]
+    },
+    {
+      "id": "lines-plain",
+      "section": "line-by-line",
+      "heading": "The second layer",
+      "beats": [
+        {
+          "id": "l-plain",
+          "text": "The second layer is code, and code can't be persuaded. From the answer, we remove every image and every link. Only the plain text stays."
+        },
+        {
+          "id": "l-own",
+          "text": "Our own links to the papers don't come from the model. Our program makes them, from the numbers of the sources."
+        },
+        {
+          "id": "l-csp",
+          "text": "And the third layer is the browser. With this one line in Nginx, it only loads images from our own server. It's called a content security policy."
+        }
+      ]
+    },
+    {
+      "id": "terminal-test",
+      "section": "terminal",
+      "heading": "Does it help?",
+      "beats": [
+        {
+          "id": "x-list",
+          "text": "Now we attack ourselves, with five different texts. For each one, we test the trusting rules, the careful rules, and our function."
+        },
+        {
+          "id": "x-result",
+          "text": "Two of the five work. And now look at the second column: our careful rules haven't stopped either of them. This model simply isn't strong enough. A bigger one would do better, but none of them is perfect."
+        },
+        {
+          "id": "x-code",
+          "text": "And in the last column, there's no link in any answer. The model was tricked, and still, nothing gets out."
+        }
+      ]
+    },
+    {
+      "id": "mistake-tools",
+      "section": "mistakes",
+      "heading": "Mistake 1: too much power",
+      "beats": [
+        {
+          "id": "m-tools",
+          "text": "The first mistake: an assistant that reads papers from strangers, and can also send emails or delete files. Then a paper can do that, too."
+        },
+        {
+          "id": "m-less",
+          "text": "Give it only the tools it really needs. And for everything dangerous, a human has to say yes. You know that from phase six."
+        }
+      ]
+    },
+    {
+      "id": "mistake-trust",
+      "section": "mistakes",
+      "heading": "Mistake 2: trusting the answer",
+      "beats": [
+        {
+          "id": "m-exec",
+          "text": "The second one: you use the answer of a model as code. As a database query, or as a command. Treat it like the input of a stranger."
+        }
+      ]
+    },
+    {
+      "id": "mistake-prompt",
+      "section": "mistakes",
+      "heading": "Mistake 3: secrets in the prompt",
+      "beats": [
+        {
+          "id": "m-secret",
+          "text": "And the third one: passwords in the prompt. Everything in the prompt can come out again. So what isn't needed doesn't go in."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. Our reader only asked about the paper. Did the model need the notes for that? Find a fourth layer that makes this attack useless, even if every other one fails."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and think about it.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-only",
+          "text": "No, it didn't. So the notes only go into the prompt when the question is about them. And then, no paper from a stranger is in the same prompt."
+        },
+        {
+          "id": "o-rule",
+          "text": "Three things are dangerous together: private data, text from strangers, and a way out. If you take away one of them, there's no leak."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "s-one",
+          "text": "A model can't tell instructions from data."
+        },
+        {
+          "id": "s-two",
+          "text": "Careful rules are only a request. Code and missing rights really stop something."
+        },
+        {
+          "id": "s-three",
+          "text": "Never put private data, strange texts, and a way out together."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, we make sure that our assistant doesn't get worse with a new version."
         }
       ]
     }

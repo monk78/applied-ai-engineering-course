@@ -1,7 +1,9 @@
 {
  "_setup": [{"cmd":"uv sync -q"}],
- "stranger": [{"start":{"cmd":"uv run stranger.py","ready":"waiting on port 9000"}}],
  "read": [{"cmd":"uv run read.py"}],
+ "stranger": [{"start":{"cmd":"uv run stranger.py","ready":"waiting on port 9000"}}],
  "question": [{"cmd":"uv run question.py"},{"cmd":"cat answer.html"}],
+ "_open": [{"cmd":"node ~/practice/open-page.mjs $PWD/answer.html $COURSE/public/images/p07e09/answer.png"}],
+ "leak": [{"log":"server","match":"sent me"}],
  "attacks": [{"cmd":"uv run attacks.py"}]
 }

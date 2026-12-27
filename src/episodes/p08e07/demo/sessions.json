@@ -1,0 +1,6 @@
+{"_setup":[{"cmd":"bash make_certs.sh; cp ~/practice/halden.override.yaml compose.override.yaml; docker compose down; docker compose up -d; sleep 3"}],
+"first":[{"cmd":"docker compose exec assistant python doctor.py"},{"cmd":"openssl x509 -in certs/server.crt -noout -subject -issuer"}],
+"second":[{"cmd":"echo SSL_CERT_FILE=certs/halden-ca.crt >> halden.env"},{"cmd":"docker compose --progress quiet up -d"},{"cmd":"docker compose exec assistant python doctor.py"}],
+"third":[{"cmd":"sed -i s/qwen3:4b/llama3.2:3b/ halden.env"},{"cmd":"docker compose --progress quiet up -d"},{"cmd":"docker compose exec assistant python doctor.py"}],
+"bundle":[{"cmd":"docker compose exec assistant python bundle.py > bundle.txt"},{"cmd":"cat bundle.txt"}],
+"_down":[{"cmd":"docker compose down"}]}

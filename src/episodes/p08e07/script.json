@@ -1,0 +1,286 @@
+{
+  "id": "p08e07",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Debugging a customer's environment",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Friday, four o'clock. Priya writes: it doesn't work. And you look at your own computer, and there, everything is fine."
+        },
+        {
+          "id": "i-blind",
+          "text": "You can't log in to her server. You can't see her screen. And she has a hundred other things to do. So how do you find a fault that you can't see?"
+        },
+        {
+          "id": "i-today",
+          "text": "Today you'll learn a method for that. It's simple, and it works for almost everything that's connected by a network."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three tools",
+      "beats": [
+        {
+          "id": "c-layer",
+          "text": "The first tool is the diagnosis layer by layer. Every connection consists of layers, one on top of the other. You start at the bottom, and stop at the first one that's broken."
+        },
+        {
+          "id": "c-bundle",
+          "text": "The second one is the diagnostic bundle. One file that the customer creates with one command, and that has everything you need to know. And nothing that's secret."
+        },
+        {
+          "id": "c-safe",
+          "text": "And the third one is a rule: debug safely. You only look, and you don't change. And every command is run by the customer, not by you."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not just try things?",
+      "beats": [
+        {
+          "id": "w-try",
+          "text": "The normal way looks like this. Can you restart it? Can you change this line? And now this one? After ten messages, nobody knows anymore what has been changed."
+        },
+        {
+          "id": "w-cost",
+          "text": "And every try costs half a day, because Priya has to do it for you. So before you ask, think: what will this answer tell me?"
+        },
+        {
+          "id": "w-half",
+          "text": "A good test divides the problem. Whatever comes out, you know more than before."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The letter that never arrives",
+      "beats": [
+        {
+          "id": "a-letter",
+          "text": "You've sent a letter, and there's no answer. Is the address wrong? Is the door locked? Doesn't the person trust you? Or do they simply not understand your question?"
+        },
+        {
+          "id": "a-order",
+          "text": "It makes no sense to write your question more nicely, if the address is wrong. So you check these things in exactly this order."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Four layers",
+      "beats": [
+        {
+          "id": "d-name",
+          "text": "Here are the same four questions for a connection. First, the name. Does this server know which address belongs to it? That's the job of DNS."
+        },
+        {
+          "id": "d-door",
+          "text": "Second, the door. Is the port open, or does a firewall stand in front of it?"
+        },
+        {
+          "id": "d-cert",
+          "text": "Third, the certificate. Can we be sure that it's really the right server? That's HTTPS."
+        },
+        {
+          "id": "d-answer",
+          "text": "And fourth, the answer. Does the program on the other side understand us, and does it have what we want?"
+        },
+        {
+          "id": "d-rule",
+          "text": "If layer two is broken, you don't have to think about layers three and four at all."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "A small doctor",
+      "beats": [
+        {
+          "id": "k-doctor",
+          "text": "So we write a small doctor, and deliver it with our assistant. It only uses what comes with Python. In a strange house, you can't install anything."
+        },
+        {
+          "id": "k-name",
+          "text": "One function per layer. It asks for the address of the name. It knocks at the door, and goes away again at once."
+        },
+        {
+          "id": "k-same",
+          "text": "And it's important that the doctor uses the same settings, in the same container. If you test from your laptop, you're testing your laptop."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "From the bottom to the top",
+      "beats": [
+        {
+          "id": "l-cert",
+          "text": "For the third layer, it makes a secure connection, and checks the certificate, just like our assistant does."
+        },
+        {
+          "id": "l-answer",
+          "text": "And in the last one, it asks for the list of models. If ours isn't in it, it says which ones are there. A good error message already contains half of the solution."
+        },
+        {
+          "id": "l-loop",
+          "text": "Then they run, one after the other. And after the first fault, it stops."
+        }
+      ]
+    },
+    {
+      "id": "terminal-first",
+      "section": "terminal",
+      "heading": "Priya runs the doctor",
+      "beats": [
+        {
+          "id": "t-first",
+          "text": "Priya runs one command, and sends us four lines. Name, fine. Door, fine. But the certificate isn't trusted."
+        },
+        {
+          "id": "t-issuer",
+          "text": "Who has signed it? Halden Biolabs, themselves. Many companies do that for servers inside their house. Their computers know this signature, but our container doesn't. So that's why it works everywhere, except in our box."
+        },
+        {
+          "id": "t-off",
+          "text": "Now there's a wrong solution, and you'll find it on the internet at once: turn off the check. Then it works, and anybody in the network could pretend to be this server."
+        }
+      ]
+    },
+    {
+      "id": "terminal-second",
+      "section": "terminal",
+      "heading": "One fault behind another",
+      "beats": [
+        {
+          "id": "t-trust",
+          "text": "The right solution is one line. We tell our container which signature it should trust as well."
+        },
+        {
+          "id": "t-again",
+          "text": "And we ask the doctor again. The third layer is fine now. And there's a new fault behind it! That's normal. The first one was only hiding it."
+        },
+        {
+          "id": "t-model",
+          "text": "The model has another name on their server. That's one line in the settings, too. And now, all four are green."
+        }
+      ]
+    },
+    {
+      "id": "terminal-bundle",
+      "section": "terminal",
+      "heading": "The bundle",
+      "beats": [
+        {
+          "id": "b-why",
+          "text": "And for the next time, there's the bundle. Versions, settings, and what the doctor says."
+        },
+        {
+          "id": "b-mask",
+          "text": "Look at the key. There are only stars, because the program replaces everything that looks like a secret. Priya can read the whole file before she sends it. That's why it's plain text."
+        }
+      ]
+    },
+    {
+      "id": "mistake-guess",
+      "section": "mistakes",
+      "heading": "Mistake 1: “It works for me”",
+      "beats": [
+        {
+          "id": "m-works",
+          "text": "The first mistake is this sentence: it works for me. It's true, but it doesn't help anybody. Say instead: then something is different. Let's find out what."
+        }
+      ]
+    },
+    {
+      "id": "mistake-two",
+      "section": "mistakes",
+      "heading": "Mistake 2: two changes at once",
+      "beats": [
+        {
+          "id": "m-two",
+          "text": "The second one: you change two things at the same time. It works, and you don't know why. Or it doesn't, and you don't know that either."
+        }
+      ]
+    },
+    {
+      "id": "mistake-secret",
+      "section": "mistakes",
+      "heading": "Mistake 3: secrets in the chat",
+      "beats": [
+        {
+          "id": "m-secret",
+          "text": "And the third one: please send me your settings file. Now there's a password in your emails, forever. Always tell people what they should not send."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Another customer sends you this. Name: fine. Door: fails, after five seconds, with a timeout. What do you know now, what don't you have to look at, and what do you ask?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and think about it.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-know",
+          "text": "You know that the name is correct, and that nobody answers behind the door. A timeout usually means that a firewall throws the packets away. If there were only no program running, you'd get an answer at once: connection refused."
+        },
+        {
+          "id": "o-skip",
+          "text": "Certificate, model, and our code don't matter yet."
+        },
+        {
+          "id": "o-ask",
+          "text": "So you ask: may this server talk to that address, on port four four three? Or does it have to go through a proxy? That's a question that an IT department can answer in one minute."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "Go from the bottom to the top, and stop at the first fault."
+        },
+        {
+          "id": "s-two",
+          "text": "Behind one fault, there's often another one."
+        },
+        {
+          "id": "s-three",
+          "text": "Deliver a doctor and a bundle with your program, before you need them."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, it's worse. The assistant is down, for everybody, in the middle of the day."
+        }
+      ]
+    }
+  ]
+}
