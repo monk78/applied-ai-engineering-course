@@ -288,7 +288,7 @@ const capture = (id: string) => {
     COURSE: ROOT,
   };
   // In a terminal, curl shows no progress for a short answer. Here it would, because its output is recorded.
-  writeFileSync(join(scratch, ".curlrc"), "silent\nshow-error\n");
+  writeFileSync(join(scratch, ".curlrc"), `silent\nshow-error\n${process.env.CURL_SETTINGS ?? ""}`);
   const clean = (s: string) => shownHome(settle(s).replaceAll(demoDir, SHOWN_DIR));
   const plan = read(join(demoDir, "sessions.json")) as Record<string, Step[]>;
   rmSync(join(demoDir, "sessions.json"));

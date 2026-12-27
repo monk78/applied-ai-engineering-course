@@ -1,0 +1,302 @@
+{
+  "id": "p07e02",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Cloud hosting",
+      "beats": [
+        {
+          "id": "i-box",
+          "text": "Last time, we packed our assistant into an image. Now everybody can run it. But nobody can visit it."
+        },
+        {
+          "id": "i-laptop",
+          "text": "Because it runs on my laptop. And when I close the lid, it's gone."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we choose a place for it, put it there, and give it an address on the internet."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four words",
+      "beats": [
+        {
+          "id": "c-provider",
+          "text": "First, a few words. A cloud provider owns big buildings full of computers, and rents them to you. Amazon, Google and Microsoft are the biggest, but there are many smaller ones, too."
+        },
+        {
+          "id": "c-vm",
+          "text": "What you usually rent is a virtual machine. One big computer is divided into many small ones. For you, yours feels like a real server."
+        },
+        {
+          "id": "c-managed",
+          "text": "With a managed service, you rent the finished thing. A database, for example. The provider does the backups and the updates."
+        },
+        {
+          "id": "c-region",
+          "text": "And a region is the place where the computers stand. Frankfurt, for example, or Mumbai."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why somebody else's computer?",
+      "beats": [
+        {
+          "id": "w-own",
+          "text": "You could buy your own server. But then you also need electricity, a fast connection, and somebody who drives there at night."
+        },
+        {
+          "id": "w-rent",
+          "text": "In the cloud, you get a server in a minute, and pay by the hour. If you don't need it anymore, you give it back."
+        },
+        {
+          "id": "w-cost",
+          "text": "But that isn't always cheap. And if you forget to switch something off, it costs money every day."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A flat",
+      "beats": [
+        {
+          "id": "a-empty",
+          "text": "Think of a place to live. A virtual machine is an empty flat. It's yours, but you clean it, and you repair things."
+        },
+        {
+          "id": "a-hotel",
+          "text": "A managed service is a hotel. You pay more, and somebody else cleans the room."
+        },
+        {
+          "id": "a-place",
+          "text": "And the region is the city. Close to your friends is good. And some cities have other laws."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "From a name to our server",
+      "beats": [
+        {
+          "id": "r-name",
+          "text": "Now, how does a visitor find our server? They type a name. But computers only know numbers, so called IP addresses."
+        },
+        {
+          "id": "r-dns",
+          "text": "So the browser first asks the DNS, the Domain Name System. That's the address book of the internet. You give it a name, and it gives you the number."
+        },
+        {
+          "id": "r-server",
+          "text": "With this number, the browser can go to our server. There, port eighty is waiting, and behind it is our API."
+        },
+        {
+          "id": "r-inside",
+          "text": "The worker and the database are on the same server. But they have no door to the outside."
+        }
+      ]
+    },
+    {
+      "id": "code-compose",
+      "section": "code",
+      "heading": "What changes for a server",
+      "beats": [
+        {
+          "id": "b-image",
+          "text": "Our compose file is almost the same. But four things are different. The server doesn't build anything. It only gets the finished image."
+        },
+        {
+          "id": "b-restart",
+          "text": "Then, restart unless stopped. If a program crashes, or if the whole server restarts, Docker starts it again."
+        },
+        {
+          "id": "b-secret",
+          "text": "The password isn't in the file anymore. It comes from a small file that only exists on the server."
+        },
+        {
+          "id": "b-port",
+          "text": "And port eighty is the normal door for websites. That's why you never have to type it."
+        }
+      ]
+    },
+    {
+      "id": "lines-deploy",
+      "section": "line-by-line",
+      "heading": "Our first deployment",
+      "beats": [
+        {
+          "id": "l-word",
+          "text": "To put a new version on a server is called a deployment. And ours has only four steps."
+        },
+        {
+          "id": "l-build",
+          "text": "First, we build the image. The platform is important. Many new laptops have an ARM processor, and most servers don't. So we say for which one we build."
+        },
+        {
+          "id": "l-send",
+          "text": "Then we pack the image into one file, and send it over SSH. That's a safe connection to the command line of another computer."
+        },
+        {
+          "id": "l-compose",
+          "text": "We copy the compose file next to it. And the last line starts everything, over there."
+        }
+      ]
+    },
+    {
+      "id": "terminal-server",
+      "section": "terminal",
+      "heading": "Hello, server",
+      "beats": [
+        {
+          "id": "t-practice",
+          "text": "For practice, I made a small server on my own computer. It has its own Docker, and I only reach it over SSH. A rented one feels the same."
+        },
+        {
+          "id": "t-hello",
+          "text": "Four processors, and Docker is installed. That's all we need."
+        },
+        {
+          "id": "t-deploy",
+          "text": "Now we deploy. The image travels to the server, and a moment later, everything runs."
+        }
+      ]
+    },
+    {
+      "id": "terminal-visit",
+      "section": "terminal",
+      "heading": "The first visit",
+      "beats": [
+        {
+          "id": "u-dns",
+          "text": "Now the address. Here, the name leads to my practice server. With a real domain, you write the number of your server into the DNS. That's called an A record."
+        },
+        {
+          "id": "u-health",
+          "text": "And with this name, our API answers."
+        },
+        {
+          "id": "u-ask",
+          "text": "So we upload a paper, and ask our question. The answer comes from the server, and not from our project folder."
+        },
+        {
+          "id": "u-reboot",
+          "text": "And now I do something mean. I restart the whole server, and wait for half a minute."
+        },
+        {
+          "id": "u-back",
+          "text": "It's back, all by itself. Only the setup didn't run again, because it was finished."
+        }
+      ]
+    },
+    {
+      "id": "mistake-door",
+      "section": "mistakes",
+      "heading": "Mistake 1: open doors",
+      "beats": [
+        {
+          "id": "x-door",
+          "text": "Mistake one. The database gets a port to the outside, because that's practical. On the internet, strangers find such a door within hours."
+        },
+        {
+          "id": "x-fire",
+          "text": "Only open what visitors really need. And use the firewall of your provider, too. It closes all the other doors."
+        }
+      ]
+    },
+    {
+      "id": "mistake-backup",
+      "section": "mistakes",
+      "heading": "Mistake 2: one server, no backup",
+      "beats": [
+        {
+          "id": "y-disk",
+          "text": "Mistake two. Everything is on one server, and nobody makes a copy of the database. One broken disk, and all your data is gone."
+        },
+        {
+          "id": "y-managed",
+          "text": "That's why I'd often rent the database as a managed service. And also there, try once if you can really restore a backup."
+        }
+      ]
+    },
+    {
+      "id": "mistake-region",
+      "section": "mistakes",
+      "heading": "Mistake 3: any region",
+      "beats": [
+        {
+          "id": "z-far",
+          "text": "Mistake three. You simply take the first region in the list. Then every request travels around half of the world."
+        },
+        {
+          "id": "z-law",
+          "text": "Go close to your users. And ask where the data is allowed to be. For many companies, that's a question of law."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. We want to use a managed database, instead of our own container. What changes in our compose file?"
+        },
+        {
+          "id": "e-hint",
+          "text": "Think about the services, and about the address of the database."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-gone",
+          "text": "The service for the database disappears. And with it, its volume, and the line that waits for it."
+        },
+        {
+          "id": "o-url",
+          "text": "And the whole address of the database now comes from outside. For our program, it's just another address."
+        },
+        {
+          "id": "o-code",
+          "text": "The code stays the same. That's the advantage of having the address in the settings."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "v-one",
+          "text": "A virtual machine is an empty flat. A managed service is a hotel. Often, you'll need both."
+        },
+        {
+          "id": "v-two",
+          "text": "DNS makes a number out of a name. And a deployment brings the new version to the server."
+        },
+        {
+          "id": "v-next",
+          "text": "But so far, we use HTTP, and everybody on the way can read along. Next time, we put Nginx in front, and get a lock in the browser."
+        }
+      ]
+    }
+  ]
+}

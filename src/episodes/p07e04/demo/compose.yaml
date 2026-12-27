@@ -1,0 +1,78 @@
+x-app: &app
+  build: .
+  image: assistant
+  environment:
+    MODEL_URL: http://host.docker.internal:11434/v1
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  volumes:
+    - papers:/app/papers
+  secrets:
+    - source: api_token
+      target: token
+
+services:
+  store:
+    image: openbao/openbao:2.7
+    command: server -dev -dev-listen-address=0.0.0.0:8200
+    environment:
+      BAO_DEV_ROOT_TOKEN_ID: only-for-development
+      BAO_TOKEN: only-for-development
+      BAO_ADDR: http://localhost:8200
+    volumes:
+      - .:/work:ro
+    working_dir: /work
+
+  db:
+    image: pgvector/pgvector:pg19
+    environment:
+      POSTGRES_USER: assistant
+      POSTGRES_PASSWORD: first-password
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U assistant
+      interval: 2s
+
+  setup:
+    <<: *app
+    command: python -m assistant.create_tables
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: python -c "import urllib.request as r; r.urlopen('http://localhost:8000/health')"
+      interval: 3s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: python -m assistant.worker
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  rotate:
+    <<: *app
+    command: python -m assistant.rotate
+    profiles: [tools]
+    secrets:
+      - source: rotator_token
+        target: token
+
+secrets:
+  api_token:
+    file: ./tokens/api
+  rotator_token:
+    file: ./tokens/rotator
+
+volumes:
+  database:
+  papers:

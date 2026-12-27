@@ -1,0 +1,35 @@
+x-app: &app
+  image: assistant
+  restart: unless-stopped
+  environment:
+    DATABASE_URL: ${DATABASE_URL}
+    MODEL_URL: ${MODEL_URL}
+  volumes:
+    - papers:/app/papers
+
+services:
+  setup:
+    <<: *app
+    restart: "no"
+    command: python -m assistant.create_tables
+
+  api:
+    <<: *app
+    ports:
+      - "80:8000"
+    healthcheck:
+      test: python -c "import urllib.request as r; r.urlopen('http://localhost:8000/health')"
+      interval: 3s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: python -m assistant.worker
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+volumes:
+  papers:

@@ -1,0 +1,302 @@
+{
+  "id": "p07e03",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Nginx and reverse proxying",
+      "beats": [
+        {
+          "id": "i-open",
+          "text": "Our assistant is on the internet. But the browser says: not secure. And there's a reason for that."
+        },
+        {
+          "id": "i-read",
+          "text": "Everything that we send can be read along the way. Every question, and one day, every password."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we put another program in front of our API. It gives us a lock in the browser, and one address for everything."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four words",
+      "beats": [
+        {
+          "id": "c-proxy",
+          "text": "That program is a reverse proxy. It takes every request from the internet, and passes it on to the right program behind it."
+        },
+        {
+          "id": "c-nginx",
+          "text": "A very popular one is Nginx. It's fast, small, and has been doing this job for more than twenty years."
+        },
+        {
+          "id": "c-https",
+          "text": "HTTPS is HTTP with encryption. On the way, nobody can read it, and nobody can change it."
+        },
+        {
+          "id": "c-cert",
+          "text": "And for that, a server needs a certificate. It's like a passport. It proves that this server really belongs to this name."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not do it in Python?",
+      "beats": [
+        {
+          "id": "w-uvicorn",
+          "text": "Our Python server could speak HTTPS as well. But then every program has to take care of certificates by itself."
+        },
+        {
+          "id": "w-one",
+          "text": "With a proxy, we solve it in one place. It also delivers our web page, limits big uploads, and holds slow visitors."
+        },
+        {
+          "id": "w-inside",
+          "text": "And our API stays inside, without its own door to the internet."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The reception",
+      "beats": [
+        {
+          "id": "a-desk",
+          "text": "Think of the reception in an office building. Every visitor comes there first. The person at the desk checks them, and sends them to the right floor."
+        },
+        {
+          "id": "a-badge",
+          "text": "The people upstairs never see the front door. So the reception writes a note: who came, and through which door."
+        },
+        {
+          "id": "a-note",
+          "text": "Without this note, every visitor would look like the receptionist. Remember that for later."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The way of a request",
+      "beats": [
+        {
+          "id": "r-browser",
+          "text": "A browser sends an encrypted request to port four hundred and forty-three. That's the door for HTTPS."
+        },
+        {
+          "id": "r-tls",
+          "text": "Nginx opens the encryption. That's called TLS termination, because TLS is the name of the encryption, and here it ends."
+        },
+        {
+          "id": "r-page",
+          "text": "If somebody wants the web page, Nginx sends a file. Our API doesn't even notice."
+        },
+        {
+          "id": "r-api",
+          "text": "And everything that starts with slash API goes on to our program. Inside our own network, that's normal HTTP."
+        }
+      ]
+    },
+    {
+      "id": "code-nginx",
+      "section": "code",
+      "heading": "The first half of the configuration",
+      "beats": [
+        {
+          "id": "b-eighty",
+          "text": "This is the configuration of Nginx. The first block listens on port eighty. It does only one thing: it sends everybody to the secure address."
+        },
+        {
+          "id": "b-secure",
+          "text": "The second block is the real one. It listens on port four hundred and forty-three, and knows the certificate and its secret key."
+        },
+        {
+          "id": "b-root",
+          "text": "And for the normal address, it delivers files from a folder. That's our web page."
+        }
+      ]
+    },
+    {
+      "id": "lines-proxy",
+      "section": "line-by-line",
+      "heading": "The second half",
+      "beats": [
+        {
+          "id": "l-pass",
+          "text": "Now the way to our API. Proxy pass says where it goes. The name API is again our service from Compose."
+        },
+        {
+          "id": "l-slash",
+          "text": "The slash at the end is small, but important. It cuts away the first part. So our API gets slash questions, just like before."
+        },
+        {
+          "id": "l-headers",
+          "text": "These three lines are the note from the reception. The name of the site, the address of the visitor, and if it was HTTPS."
+        },
+        {
+          "id": "l-time",
+          "text": "A language model needs time. Normally, Nginx gives up after sixty seconds. We allow five minutes."
+        },
+        {
+          "id": "l-buffer",
+          "text": "And this line is for our streaming. We'll see in a moment what happens without it."
+        }
+      ]
+    },
+    {
+      "id": "terminal-https",
+      "section": "terminal",
+      "heading": "With a lock",
+      "beats": [
+        {
+          "id": "t-deploy",
+          "text": "We deploy, as last time. And then we try the old address, without encryption."
+        },
+        {
+          "id": "t-redirect",
+          "text": "Three hundred and one means: moved permanently. The browser goes to the secure address by itself."
+        },
+        {
+          "id": "t-cert",
+          "text": "And there, our API answers. The certificate is for our name, and it's checked. This one is from me, for practice."
+        },
+        {
+          "id": "t-real",
+          "text": "For a real domain, you get one from Let's Encrypt, for free. It's only valid for a few months at most, so let a program renew it."
+        }
+      ]
+    },
+    {
+      "id": "terminal-stream",
+      "section": "terminal",
+      "heading": "Streaming, on and off",
+      "beats": [
+        {
+          "id": "u-page",
+          "text": "This is our page in the browser. The answer appears piece by piece."
+        },
+        {
+          "id": "u-measure",
+          "text": "Now I measure it. It begins almost at once, and is complete after a few seconds."
+        },
+        {
+          "id": "u-off",
+          "text": "Then I switch buffering on. That's the default. Nginx collects the answer, and only sends it when it's complete."
+        },
+        {
+          "id": "u-same",
+          "text": "Now both numbers are the same. So for the visitor, nothing happens for seconds."
+        }
+      ]
+    },
+    {
+      "id": "mistake-address",
+      "section": "mistakes",
+      "heading": "Mistake 1: every visitor is the same",
+      "beats": [
+        {
+          "id": "x-same",
+          "text": "Mistake one. You forget the headers. Then your API thinks that all visitors are Nginx. And if you limit the requests for each visitor, you block everybody at once."
+        },
+        {
+          "id": "x-trust",
+          "text": "But don't believe these headers from everyone. We can, because our API is only reachable through the proxy."
+        }
+      ]
+    },
+    {
+      "id": "mistake-cert",
+      "section": "mistakes",
+      "heading": "Mistake 2: the certificate runs out",
+      "beats": [
+        {
+          "id": "y-out",
+          "text": "Mistake two. The certificate runs out on a Sunday, and nobody notices. Then the browser warns all your visitors."
+        },
+        {
+          "id": "y-renew",
+          "text": "Renew it automatically. And let somebody tell you if that doesn't work."
+        }
+      ]
+    },
+    {
+      "id": "mistake-big",
+      "section": "mistakes",
+      "heading": "Mistake 3: small limits",
+      "beats": [
+        {
+          "id": "z-big",
+          "text": "Mistake three. Somebody uploads a paper with five megabytes, and gets the error four hundred and thirteen. By default, Nginx only allows one megabyte."
+        },
+        {
+          "id": "z-fix",
+          "text": "So set a limit that fits. Not one, but also not unlimited."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. We get a second program, a page with statistics. It runs in its own container, with the name stats, on port nine thousand."
+        },
+        {
+          "id": "e-want",
+          "text": "It should be reachable under slash stats. What do you add to the configuration?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-location",
+          "text": "One more location is enough. It looks like the one for our API, only with another name and another port."
+        },
+        {
+          "id": "o-order",
+          "text": "The order isn't important here. Nginx takes the longest beginning that fits."
+        },
+        {
+          "id": "o-cert",
+          "text": "And the best part: the new program has HTTPS from the first minute."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "v-one",
+          "text": "A reverse proxy stands in front of your programs. It ends the encryption, and passes the requests on."
+        },
+        {
+          "id": "v-two",
+          "text": "Give it the right headers, enough time, and no buffering for streams."
+        },
+        {
+          "id": "v-next",
+          "text": "But our passwords still lie in a file on the server. Next time, we look for a better place."
+        }
+      ]
+    }
+  ]
+}

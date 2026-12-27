@@ -1,0 +1,9 @@
+{"_setup": [{"cmd": "mkdir -p tokens; docker compose down -v; docker compose build -q; docker tag openbao/openbao:latest openbao/openbao:2.7; docker compose up -d --wait store db; sleep 3"}],
+"_put": [{"cmd": "docker compose exec -T store bao kv put secret/assistant db_password=first-password model_key=ollama"}],
+"_payroll": [{"cmd": "docker compose exec -T store bao kv put secret/payroll account=DE00123"}],
+"policy": [{"cmd": "docker compose exec store bao policy write api api.hcl"}, {"cmd": "docker compose exec store bao token create -policy=api -field=token > tokens/api"}],
+"_policy2": [{"cmd": "docker compose exec -T store bao policy write rotator rotator.hcl; docker compose exec -T store bao token create -policy=rotator -field=token > tokens/rotator; docker compose up -d --wait"}],
+"peek": [{"cmd": "docker compose exec api python -m assistant.peek assistant"}, {"cmd": "docker compose exec api python -m assistant.peek payroll 2>&1 | grep Forbidden"}],
+"_paper": [{"cmd": "curl -F file=@papers/seaborn.pdf localhost:8000/papers; sleep 15"}],
+"rotate": [{"cmd": "docker compose --progress quiet run --rm rotate"}, {"cmd": "curl localhost:8000/questions --json @question.json"}, {"cmd": "docker compose exec -e PGPASSWORD=first-password db psql -h db -U assistant"}],
+"peek2": [{"cmd": "docker compose exec api python -m assistant.peek assistant"}]}

@@ -1,0 +1,63 @@
+x-app: &app
+  image: assistant
+  restart: unless-stopped
+  environment:
+    DATABASE_URL: postgresql+psycopg://assistant:${DB_PASSWORD}@db:5432/assistant
+    MODEL_URL: ${MODEL_URL}
+  volumes:
+    - papers:/app/papers
+
+services:
+  web:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web:/usr/share/nginx/html:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+  db:
+    image: pgvector/pgvector:pg19
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: assistant
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U assistant
+      interval: 2s
+
+  setup:
+    <<: *app
+    restart: "no"
+    command: python -m assistant.create_tables
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    healthcheck:
+      test: python -c "import urllib.request as r; r.urlopen('http://localhost:8000/health')"
+      interval: 3s
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: python -m assistant.worker
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+volumes:
+  database:
+  papers:

@@ -1,0 +1,6 @@
+{"_setup":[{"cmd":"ssh server 'docker compose down -v; docker rmi assistant; rm -f compose.yaml .env; printf \"DB_PASSWORD=%s\\nMODEL_URL=http://172.17.0.1:11434/v1\\n\" $(head -c 18 /dev/urandom | base64 | tr -d /+=) > .env' ; ssh server docker image inspect pgvector/pgvector:pg19 >/dev/null 2>&1 || docker save pgvector/pgvector:pg19 | ssh server docker load"}],
+"server":[{"cmd":"ssh server 'hostname; nproc; docker --version'"}],
+"deploy":[{"cmd":"bash deploy.sh"}],
+"dns":[{"cmd":"getent hosts assistant.example.com"},{"cmd":"curl http://assistant.example.com/health"}],
+"use":[{"cmd":"curl -F file=@papers/seaborn.pdf http://assistant.example.com/papers"},{"cmd":"sleep 20; curl http://assistant.example.com/questions --json @question.json"}],
+"reboot":[{"cmd":"ssh server sudo reboot"},{"cmd":"sleep 30; curl http://assistant.example.com/health"},{"cmd":"ssh server \"docker compose ps -a --format 'table {{.Service}}\\t{{.Status}}'\""}]}
