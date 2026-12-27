@@ -129,7 +129,8 @@
       "beats": [
         {
           "id": "t-up",
-          "text": "One command, and everything starts in the right order. Everything's running."
+          "text": "One command, and everything starts in the right order. Everything's running.",
+          "holdSec": 3.0
         },
         {
           "id": "t-upload",
