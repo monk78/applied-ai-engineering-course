@@ -53,6 +53,8 @@ const fit = (code: string[], steps: TerminalStep[], height: number, layout?: "st
   const command = inputs(steps);
   const printed = outputs(steps);
   let best: Fit = { side: false, code: 16, terminal: 16, codeBox: W, score: -Infinity };
+  // Code alone doesn't need room for a terminal.
+  if (steps.length === 0) return best;
   const consider = (candidate: Omit<Fit, "score">, width: number) => {
     const columns = columnsIn(width, candidate.terminal);
     if (command > columns) return;
