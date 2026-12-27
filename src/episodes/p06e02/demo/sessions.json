@@ -1,7 +1,22 @@
 {
-  "run": [
+  "_setup": [
     {
-      "cmd": "python3 main.py"
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q; uv run ingest.py"
+    }
+  ],
+  "repair": [
+    {
+      "cmd": "uv run agent.py 'What does the section Statement of Need of the seaborn paper say?'"
+    }
+  ],
+  "vague": [
+    {
+      "cmd": "uv run vague.py 'What does the section Statement of Need of the seaborn paper say?'"
+    }
+  ],
+  "stubborn": [
+    {
+      "cmd": "uv run stubborn.py 'Read the section Summary of the umap paper. What is it about?'"
     }
   ]
 }

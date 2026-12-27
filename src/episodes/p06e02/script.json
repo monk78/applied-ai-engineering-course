@@ -7,118 +7,344 @@
       "heading": "An agent loop by hand",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-last",
+          "text": "Last time, our agent was a loop of fifteen lines. It worked. But only because nothing went wrong."
+        },
+        {
+          "id": "i-wrong",
+          "text": "What if the model asks for something that doesn't exist? What if the database is down? What if it never stops?"
+        },
+        {
+          "id": "i-plan",
+          "text": "Today, we build the loop that you'd trust. Completely by hand, so that you know what every framework does for you."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-stop",
+          "text": "A stopping condition is a reason to leave the loop. The best one is: the model is done. But you need others, too."
+        },
+        {
+          "id": "c-budget",
+          "text": "A budget is a limit for what one question may cost. In steps, in tokens, or in seconds."
+        },
+        {
+          "id": "c-error",
+          "text": "And a tool error is a problem that we don't raise, but give back to the model. As a text that it can read."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Two kinds of trouble",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-small",
+          "text": "Some trouble, the model can repair by itself. A wrong name, or a missing value. It only has to know what was wrong."
+        },
+        {
+          "id": "w-big",
+          "text": "Other trouble, it can't repair. If the database is down, then no other value will help. And the model doesn't notice that. It tries again, and again."
+        },
+        {
+          "id": "w-both",
+          "text": "So for the first kind, we need good error messages. And for the second kind, we need a way out."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "A new colleague",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-task",
+          "text": "Imagine a new colleague. You send them to the archive, for a folder."
+        },
+        {
+          "id": "a-bad",
+          "text": "They come back, and say: it didn't work. That doesn't help anyone."
+        },
+        {
+          "id": "a-good",
+          "text": "A good archivist would have said: there's no folder with this name, but here are the names that we have. Then your colleague goes again, and brings the right one."
+        },
+        {
+          "id": "a-time",
+          "text": "And you'd also say: if you haven't found it by five, then come back anyway."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "The loop with its exits",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-model",
+          "text": "In the middle is our loop. The model asks for a tool, and we run it."
+        },
+        {
+          "id": "r-back",
+          "text": "Whatever comes out, goes back to the model. A result, or an error."
+        },
+        {
+          "id": "r-done",
+          "text": "And now the exits. The model is done. That's the good one."
+        },
+        {
+          "id": "r-more",
+          "text": "Then: too many steps. Too many tokens. And the same call twice."
+        },
+        {
+          "id": "r-why",
+          "text": "Why that last one? With the same tool and the same values, we'd get the same answer. So the model is stuck."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-tools",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Two tools",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-two",
+          "text": "Our agent gets a second tool. It can search in all papers, or read one section of one paper."
+        },
+        {
+          "id": "k-class",
+          "text": "Every tool is one class. The fields are what the model must fill in. And run does the work."
+        },
+        {
+          "id": "k-raise",
+          "text": "If the section doesn't exist, we raise our own error. Look at the text. It says what was wrong, and which titles there are."
+        },
+        {
+          "id": "k-again",
+          "text": "And it says what to do next. Call again, with one of these."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-run",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "From error to text",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-one",
+          "text": "All tools go through one function. First, does this tool exist at all? Models do invent tools."
+        },
+        {
+          "id": "l-check",
+          "text": "Then, Pydantic checks the values, and we run the tool."
+        },
+        {
+          "id": "l-catch",
+          "text": "And here's the important line. We catch these two kinds of errors, and return them as text."
+        },
+        {
+          "id": "l-only",
+          "text": "Only these two. If there's a bug in our own code, it should still crash loudly."
+        }
+      ]
+    },
+    {
+      "id": "lines-loop",
+      "section": "line-by-line",
+      "heading": "The loop",
+      "beats": [
+        {
+          "id": "m-limits",
+          "text": "Now the loop. At the top are our limits. Six steps, and twenty thousand tokens."
+        },
+        {
+          "id": "m-steps",
+          "text": "The for loop counts the steps. And after every call to the model, we add up the tokens."
+        },
+        {
+          "id": "m-done",
+          "text": "No tool calls? Then the model is done, and we return its answer."
+        },
+        {
+          "id": "m-budget",
+          "text": "More than the budget? Then we stop, and say so."
+        },
+        {
+          "id": "m-seen",
+          "text": "For every call, we look whether we've already seen it. A set remembers the name and the values."
+        },
+        {
+          "id": "m-result",
+          "text": "If it's new, we run it. And the result goes into the messages, even if it's an error."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "It repairs itself",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-ask",
+          "text": "We ask for the section Statement of Need. With a capital N."
+        },
+        {
+          "id": "t-error",
+          "text": "The model asks for exactly this. But in the paper, need has a small n. So it gets our error."
+        },
+        {
+          "id": "t-again",
+          "text": "And look at the next line. It calls again, with a small n. Nobody told it that, except our error message."
+        },
+        {
+          "id": "t-answer",
+          "text": "One small mistake, one repair, and a good answer."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-vague",
+      "section": "terminal",
+      "heading": "The same with a bad message",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "v-code",
+          "text": "Now the same question. But this time, our tool only says: error {422.|four twenty-two.}"
+        },
+        {
+          "id": "v-lost",
+          "text": "The model has no chance. It guesses that the paper doesn't exist. Which is wrong."
+        }
+      ]
+    },
+    {
+      "id": "terminal-stop",
+      "section": "terminal",
+      "heading": "A tool that never works",
+      "beats": [
+        {
+          "id": "s-busy",
+          "text": "And here's the other kind of trouble. In this version, every tool says: the database is busy, please try again."
+        },
+        {
+          "id": "s-twice",
+          "text": "The model tries again. With the same call. And there, our loop stops it."
+        },
+        {
+          "id": "s-honest",
+          "text": "The user gets an honest sentence. Not a bill for a thousand calls."
+        }
+      ]
+    },
+    {
+      "id": "mistake-crash",
+      "section": "mistakes",
+      "heading": "Mistake 1: raise everything",
+      "beats": [
+        {
+          "id": "x-crash",
+          "text": "Mistake one. An error in a tool stops the whole agent. Then one wrong letter destroys five good steps."
+        },
+        {
+          "id": "x-fix",
+          "text": "Give it back as text."
+        }
+      ]
+    },
+    {
+      "id": "mistake-secret",
+      "section": "mistakes",
+      "heading": "Mistake 2: return everything",
+      "beats": [
+        {
+          "id": "y-all",
+          "text": "Mistake two is the opposite. You catch every exception, and return its text."
+        },
+        {
+          "id": "y-secret",
+          "text": "But an unknown error can contain a password, or an address of your database. And the model may repeat it to the user."
+        },
+        {
+          "id": "y-fix",
+          "text": "So unknown errors go into your log. And the model only hears: this tool is broken, don't try it again."
+        }
+      ]
+    },
+    {
+      "id": "mistake-prompt",
+      "section": "mistakes",
+      "heading": "Mistake 3: a limit in the prompt",
+      "beats": [
+        {
+          "id": "z-ask",
+          "text": "Mistake three. You write into the prompt: use at most five calls. That's only a wish."
+        },
+        {
+          "id": "z-code",
+          "text": "A limit belongs in the code. There, nobody can forget it."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. Our agent has a limit for steps and for tokens, but not for time. Add one. After sixty seconds, it should stop."
+        },
+        {
+          "id": "e-hint",
+          "text": "One hint. In the module time, there's a function called monotonic. It gives you seconds, and never jumps back."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-start",
+          "text": "Before the loop, we remember when we have to be done. Now, plus sixty seconds."
+        },
+        {
+          "id": "o-check",
+          "text": "And in the loop, we compare. Is it later than that? Then we stop."
+        },
+        {
+          "id": "o-but",
+          "text": "But one call can still take long. So the client also needs a timeout. We did that in phase four."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "u-one",
+          "text": "That's a loop that you can trust. Errors that the model can repair go back to it, as a text that says what to do."
+        },
+        {
+          "id": "u-two",
+          "text": "For everything else, there are limits. Steps, tokens, time, and repeated calls. All of them in the code."
+        },
+        {
+          "id": "u-next",
+          "text": "Next time, we meet LangGraph, a library that draws such loops as a graph. And you'll already know what's inside."
         }
       ]
     }

@@ -4,7 +4,7 @@ from llm import MODEL, client
 from tools import TOOLS, run_tool
 
 RULES = """You are a research assistant. For facts, always use your tools first.
-If a tool returns an error, read it, and call the tool again with a better value.
+If a tool returns an error, don't answer yet. Call the tool again with a better value.
 Answer in one or two sentences."""
 MAX_STEPS = 6
 MAX_TOKENS = 20_000

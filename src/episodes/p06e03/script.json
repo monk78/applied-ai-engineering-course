@@ -1,0 +1,351 @@
+{
+  "id": "p06e03",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "LangGraph fundamentals",
+      "beats": [
+        {
+          "id": "i-last",
+          "text": "Last time, we wrote an agent loop by hand. Forty lines, and we understand every one of them."
+        },
+        {
+          "id": "i-grow",
+          "text": "But our assistant will grow. It'll make a plan, ask a human, and run several searches at the same time. In one loop, that becomes a mess."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we meet LangGraph. First with a tiny example, without any language model. Then we build our agent again."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four new words",
+      "beats": [
+        {
+          "id": "c-graph",
+          "text": "A graph is a drawing of boxes and arrows. LangGraph is a Python library that runs such a drawing."
+        },
+        {
+          "id": "c-node",
+          "text": "A node is a box. For us, it's a normal Python function that does one step."
+        },
+        {
+          "id": "c-edge",
+          "text": "An edge is an arrow. It says which node comes next."
+        },
+        {
+          "id": "c-state",
+          "text": "And the state is the data that travels along. Every node can read it, and change a part of it."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "What does it give us?",
+      "beats": [
+        {
+          "id": "w-if",
+          "text": "You could write all of this with if, and while. Many people do. So why a library?"
+        },
+        {
+          "id": "w-see",
+          "text": "First, you can see the way. It isn't hidden in the code, it's written down as a graph."
+        },
+        {
+          "id": "w-free",
+          "text": "And second, because the library knows every step, it can do things between the steps. Save the state. Wait for a human. Run nodes in parallel. We'll need all of that."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A folder in an office",
+      "beats": [
+        {
+          "id": "a-folder",
+          "text": "Think of an office, and one folder. It goes from desk to desk."
+        },
+        {
+          "id": "a-desk",
+          "text": "Every desk does one thing. It reads the folder, adds a page, and passes it on."
+        },
+        {
+          "id": "a-list",
+          "text": "And there's a list on the wall: after this desk, it goes to that one. The people at the desks don't need to know it."
+        },
+        {
+          "id": "a-map",
+          "text": "The folder is the state. The desks are the nodes. And the list on the wall? Those are the edges."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Our agent as a graph",
+      "beats": [
+        {
+          "id": "r-start",
+          "text": "This is our agent. Every graph has a start. From there, an arrow goes to the model."
+        },
+        {
+          "id": "r-choice",
+          "text": "After the model, there are two ways. If it wants a tool, then we go to the tools."
+        },
+        {
+          "id": "r-back",
+          "text": "And from the tools, always back to the model. There's our loop."
+        },
+        {
+          "id": "r-end",
+          "text": "If it doesn't want a tool, we go to the end."
+        },
+        {
+          "id": "r-same",
+          "text": "It's exactly what we wrote by hand. Only now, you can see it."
+        }
+      ]
+    },
+    {
+      "id": "code-small",
+      "section": "code",
+      "heading": "A tiny graph",
+      "beats": [
+        {
+          "id": "k-state",
+          "text": "Let's start small. The state is a typed dictionary. It has a word, and a list of notes."
+        },
+        {
+          "id": "k-node",
+          "text": "This is a node. It gets the state, and returns only what has changed."
+        },
+        {
+          "id": "k-second",
+          "text": "And here's a second one. It writes the word twice."
+        }
+      ]
+    },
+    {
+      "id": "lines-build",
+      "section": "line-by-line",
+      "heading": "Connecting the boxes",
+      "beats": [
+        {
+          "id": "l-build",
+          "text": "Now we connect them. We create a graph for our state, and add both nodes. Their names are the names of the functions."
+        },
+        {
+          "id": "l-edges",
+          "text": "Then come the edges. From the start to shout, from shout to double, and from there to the end."
+        },
+        {
+          "id": "l-compile",
+          "text": "And compile checks the drawing, and gives us something that we can run."
+        }
+      ]
+    },
+    {
+      "id": "lines-reducer",
+      "section": "line-by-line",
+      "heading": "What happens to the notes?",
+      "beats": [
+        {
+          "id": "d-word",
+          "text": "One question is left. If two nodes return the same field, who wins? For the word, the last one. The new value replaces the old one."
+        },
+        {
+          "id": "d-add",
+          "text": "But for the notes, there's something behind the type. It's called a reducer. It says how old and new become one."
+        },
+        {
+          "id": "d-how",
+          "text": "Here, it's add. So the two lists are put together, and nothing is lost."
+        }
+      ]
+    },
+    {
+      "id": "terminal-small",
+      "section": "terminal",
+      "heading": "The tiny graph runs",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "Let's run it. The word went through both nodes. It's in capital letters, and there twice."
+        },
+        {
+          "id": "t-notes",
+          "text": "And both notes are there. That was the reducer."
+        }
+      ]
+    },
+    {
+      "id": "lines-agent",
+      "section": "code",
+      "heading": "The agent again",
+      "beats": [
+        {
+          "id": "m-state",
+          "text": "Now our agent. The state has just one field, the messages. New messages are added to the old ones."
+        },
+        {
+          "id": "m-model",
+          "text": "The first node asks the model, and returns its message. Nothing more."
+        },
+        {
+          "id": "m-tools",
+          "text": "The second node runs the tools. You know this part. The results become messages, too."
+        }
+      ]
+    },
+    {
+      "id": "lines-route",
+      "section": "line-by-line",
+      "heading": "An edge that decides",
+      "beats": [
+        {
+          "id": "e-route",
+          "text": "And here's the new part. This function looks at the last message. Are there tool calls? Then it says tools. Otherwise, it says end."
+        },
+        {
+          "id": "e-cond",
+          "text": "We use it for a conditional edge. After the model, LangGraph calls our function, and goes where it says."
+        },
+        {
+          "id": "e-loop",
+          "text": "And this normal edge goes from the tools back to the model. That's the whole loop. There's no while anywhere."
+        }
+      ]
+    },
+    {
+      "id": "terminal-agent",
+      "section": "terminal",
+      "heading": "Watching every step",
+      "beats": [
+        {
+          "id": "g-draw",
+          "text": "LangGraph can print its own drawing. A dotted line means: only sometimes."
+        },
+        {
+          "id": "g-ask",
+          "text": "And now, our question from last time. We don't wait for the end. We use stream, and see every node when it's done."
+        },
+        {
+          "id": "g-steps",
+          "text": "The model asks for the wrong title. The tools say no. The model repairs it, and gets the text."
+        },
+        {
+          "id": "g-answer",
+          "text": "And then, it answers. The same behaviour as our loop by hand."
+        }
+      ]
+    },
+    {
+      "id": "mistake-reducer",
+      "section": "mistakes",
+      "heading": "Mistake 1: no reducer",
+      "beats": [
+        {
+          "id": "x-run",
+          "text": "Mistake one. Here's the tiny graph again, but the notes have no reducer."
+        },
+        {
+          "id": "x-lost",
+          "text": "The first note is gone. There's no error. In an agent, that means: the model forgets the question."
+        }
+      ]
+    },
+    {
+      "id": "mistake-change",
+      "section": "mistakes",
+      "heading": "Mistake 2: changing the state",
+      "beats": [
+        {
+          "id": "y-append",
+          "text": "Mistake two. A node changes the state directly, for example with append. That might work today."
+        },
+        {
+          "id": "y-return",
+          "text": "But LangGraph only knows about what you return. So return the change, and let the library do the rest."
+        }
+      ]
+    },
+    {
+      "id": "mistake-every",
+      "section": "mistakes",
+      "heading": "Mistake 3: a graph for everything",
+      "beats": [
+        {
+          "id": "z-three",
+          "text": "Mistake three. Three steps, always in the same order. For that, three normal function calls are easier."
+        },
+        {
+          "id": "z-when",
+          "text": "A graph is worth it when there are loops, branches, or breaks."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "u-task",
+          "text": "Your turn. In the tiny graph, the word should only be doubled if it's shorter than five letters."
+        },
+        {
+          "id": "u-hint",
+          "text": "You need a function that decides, and a conditional edge after shout."
+        },
+        {
+          "id": "u-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-route",
+          "text": "The function looks at the length. Shorter than five? Then double. Otherwise, the end."
+        },
+        {
+          "id": "o-edge",
+          "text": "And the normal edge after shout goes away. The conditional edge takes its place."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "v-one",
+          "text": "Nodes do the work, edges say what comes next, and the state travels along."
+        },
+        {
+          "id": "v-two",
+          "text": "A reducer says how old and new become one. For messages, you add."
+        },
+        {
+          "id": "v-three",
+          "text": "And a conditional edge lets a function choose the way."
+        },
+        {
+          "id": "v-next",
+          "text": "Next time, our graph gets more choices. When a search finds nothing useful, it'll ask a better question, and try again."
+        }
+      ]
+    }
+  ]
+}

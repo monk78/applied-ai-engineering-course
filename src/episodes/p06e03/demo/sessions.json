@@ -1,0 +1,27 @@
+{
+  "_setup": [
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q; uv run ingest.py"
+    }
+  ],
+  "small": [
+    {
+      "cmd": "uv run small.py"
+    }
+  ],
+  "forgot": [
+    {
+      "cmd": "uv run forgot.py"
+    }
+  ],
+  "draw": [
+    {
+      "cmd": "uv run draw.py | grep -e '-->' -e '-.->'"
+    }
+  ],
+  "agent": [
+    {
+      "cmd": "uv run agent.py 'What does the section Statement of Need of the seaborn paper say?' | cut -c-150"
+    }
+  ]
+}

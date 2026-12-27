@@ -1,0 +1,16 @@
+services:
+  db:
+    image: pgvector/pgvector:pg19
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: assistant
+      POSTGRES_PASSWORD: only-for-development
+    volumes:
+      - papers:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U assistant
+      interval: 2s
+
+volumes:
+  papers:
