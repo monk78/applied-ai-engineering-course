@@ -1,0 +1,51 @@
+{
+  "_setup": [
+    {
+      "cmd": "uv sync -q"
+    },
+    {
+      "start": {
+        "cmd": "uv run uvicorn main:app",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "raw": [
+    {
+      "cmd": "uv run raw.py | head -17"
+    }
+  ],
+  "sizes": [
+    {
+      "cmd": "uv run sizes.py | grep 'Lorena\\|Summary\\|making\\|Statement\\|indispens'"
+    }
+  ],
+  "show": [
+    {
+      "cmd": "uv run show.py seaborn.pdf"
+    }
+  ],
+  "upload": [
+    {
+      "cmd": "curl -s -F file=@seaborn.pdf localhost:8000/papers | jq -c '.[1] | [.title, .page, .text[:50]]'"
+    }
+  ],
+  "refuse": [
+    {
+      "cmd": "curl -s -F file=@notes.pdf localhost:8000/papers | jq -c"
+    },
+    {
+      "cmd": "curl -s -F file=@scan.pdf localhost:8000/papers | jq -c"
+    }
+  ],
+  "scan": [
+    {
+      "cmd": "uv run count.py scan.pdf"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py"
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "id": "p05e03",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Reading documents",
+      "beats": [
+        {
+          "id": "i-short",
+          "text": "Until now, our papers were two sentences long. I wrote them myself. But your users have real papers. As PDF files."
+        },
+        {
+          "id": "i-easy",
+          "text": "That sounds easy. Open the file, take the text, done. But in practice, this is the step where most document searches go wrong."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we take a real paper, look at what comes out, and clean it up."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-pdf",
+          "text": "First, a surprise. A PDF is not a text file. It's a set of drawing instructions. Put this letter here, in this font, at this size."
+        },
+        {
+          "id": "c-parse",
+          "text": "So we need document parsing. That means: we build a structure out of it again. Title, headings, paragraphs."
+        },
+        {
+          "id": "c-meta",
+          "text": "And metadata is information about the document. The title, the author, the page. We'll need the page later, to say where an answer comes from."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Rubbish in, rubbish out",
+      "beats": [
+        {
+          "id": "w-search",
+          "text": "Why do we care so much? Because everything after this step builds on it. Our search can only find what we've extracted."
+        },
+        {
+          "id": "w-model",
+          "text": "And the language model believes what we give it. If a page number stands in the middle of a sentence, it may become part of the answer."
+        },
+        {
+          "id": "w-look",
+          "text": "So here's the most important rule of today: always look at the extracted text with your own eyes."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A letter, cut into pieces",
+      "beats": [
+        {
+          "id": "a-cut",
+          "text": "Imagine that somebody cuts a letter into small pieces of paper. On the back of each piece, there's a note: ten centimetres from the left, five from the top."
+        },
+        {
+          "id": "a-again",
+          "text": "You can put it together again. But is this piece a heading, or just the name on the envelope? Nobody tells you."
+        },
+        {
+          "id": "a-hint",
+          "text": "You need hints. Big letters are probably a heading. And very small ones at the bottom are probably a footnote."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "From file to sections",
+      "beats": [
+        {
+          "id": "r-file",
+          "text": "So here's our plan. A PDF comes in."
+        },
+        {
+          "id": "r-pieces",
+          "text": "The library gives us the pieces. Each one with its text, and the size of its letters."
+        },
+        {
+          "id": "r-sort",
+          "text": "Then we sort them. Big letters start a new section. Normal letters belong to its text. And the small ones we throw away."
+        },
+        {
+          "id": "r-clean",
+          "text": "After that, we repair the text. And at the end, we have sections, each with a title, a page, and clean text."
+        }
+      ]
+    },
+    {
+      "id": "code-raw",
+      "section": "code",
+      "heading": "What comes out",
+      "beats": [
+        {
+          "id": "k-paper",
+          "text": "This is the paper that we use. It's about seaborn, a Python library for charts, and its licence allows us to use it."
+        },
+        {
+          "id": "k-raw",
+          "text": "And here's the raw text of the first page. The title is fine. But look at the rest. The editor, the reviewers, the licence. That's the small column on the left side of the page."
+        },
+        {
+          "id": "k-mix",
+          "text": "And it's right in the middle, before the first real sentence."
+        },
+        {
+          "id": "k-hyphen",
+          "text": "There's more. Words are split at the end of a line. And every page ends with a footer, and a page number."
+        }
+      ]
+    },
+    {
+      "id": "lines-sizes",
+      "section": "line-by-line",
+      "heading": "The size is the hint",
+      "beats": [
+        {
+          "id": "l-visitor",
+          "text": "{pypdf|pie P D F} can call our own function for each piece of text. It's called a visitor. And it tells us the size of the letters."
+        },
+        {
+          "id": "l-out",
+          "text": "Look at the numbers. The editor has size nine. The heading has fourteen. And the real text always has ten."
+        },
+        {
+          "id": "l-idea",
+          "text": "So we don't have to guess. The sizes tell us what's what. For other documents, the numbers may be different. So look first."
+        }
+      ]
+    },
+    {
+      "id": "lines-parse",
+      "section": "line-by-line",
+      "heading": "Pieces become sections",
+      "beats": [
+        {
+          "id": "m-section",
+          "text": "A section has a title, a page, and a text."
+        },
+        {
+          "id": "m-loop",
+          "text": "We go through all pages, and count from one, like people do."
+        },
+        {
+          "id": "m-big",
+          "text": "Is the size above thirteen? Then a new section starts here, and we remember the page."
+        },
+        {
+          "id": "m-normal",
+          "text": "Is it normal text? Then it belongs to the last section. Everything smaller just disappears."
+        },
+        {
+          "id": "m-hyphen",
+          "text": "Then we repair it. A hyphen at the end of a line? We put the two halves together."
+        },
+        {
+          "id": "m-space",
+          "text": "And all line breaks become simple spaces."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "A clean paper",
+      "beats": [
+        {
+          "id": "t-show",
+          "text": "And this is the result. Seven sections, with their pages. The editor is gone, and so is the footer."
+        },
+        {
+          "id": "t-other",
+          "text": "I've tried it with four other papers from the same journal, and it worked there, too. Two of them have a very long title, and it became several sections. So it's good, but it isn't perfect."
+        }
+      ]
+    },
+    {
+      "id": "upload",
+      "section": "terminal",
+      "heading": "Upload a PDF",
+      "beats": [
+        {
+          "id": "f-size",
+          "text": "Now our assistant gets an endpoint for it. First, we check the size. Nobody should send us a file with two gigabytes."
+        },
+        {
+          "id": "f-read",
+          "text": "Then we parse it. And if the library can't read it, we say so."
+        },
+        {
+          "id": "f-out",
+          "text": "Let's upload our paper. And we get the sections back, as JSON."
+        },
+        {
+          "id": "f-bad",
+          "text": "And a text file that only pretends to be a PDF? It's refused, with a sentence that the user can understand."
+        }
+      ]
+    },
+    {
+      "id": "mistake-scan",
+      "section": "mistakes",
+      "heading": "Mistake 1: a page without letters",
+      "beats": [
+        {
+          "id": "x-scan",
+          "text": "Mistake one. This page looks normal to you. But it's a scan. That means, it's just a picture."
+        },
+        {
+          "id": "x-zero",
+          "text": "One page, zero characters. And no error at all."
+        },
+        {
+          "id": "x-check",
+          "text": "So check if there's any text. For scans, you need another tool, called OCR. It recognises letters in pictures."
+        }
+      ]
+    },
+    {
+      "id": "mistake-hyphen",
+      "section": "mistakes",
+      "heading": "Mistake 2: repairing too much",
+      "beats": [
+        {
+          "id": "y-long",
+          "text": "Mistake two is in our own code. The paper says: long-form data. And exactly there, the line ended."
+        },
+        {
+          "id": "y-glue",
+          "text": "Our repair glues it together, and now it says longform. That's wrong."
+        },
+        {
+          "id": "y-ok",
+          "text": "There's no perfect rule for that. For our search, it's good enough. But you should know what your code breaks."
+        }
+      ]
+    },
+    {
+      "id": "mistake-trust",
+      "section": "mistakes",
+      "heading": "Mistake 3: trusting the metadata",
+      "beats": [
+        {
+          "id": "z-meta",
+          "text": "And mistake three. Many PDFs bring a title and an author with them. But often, they're empty, or wrong. In this file, for example, there's no author."
+        },
+        {
+          "id": "z-use",
+          "text": "So use them as a first idea, and let the user correct them."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. The list of references is full of titles and names. In our search, that's only noise."
+        },
+        {
+          "id": "e-do",
+          "text": "So leave out the references, and the acknowledgements. And then count the words of each section."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here's mine. A set with the titles that we skip, and one short loop."
+        },
+        {
+          "id": "s-out",
+          "text": "Look at the last line. The section Overview has more than a thousand words."
+        },
+        {
+          "id": "s-problem",
+          "text": "And that's our next problem. If somebody asks one small question, we don't want to give the model a thousand words."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "A PDF contains drawing instructions, and no real structure."
+        },
+        {
+          "id": "u-two",
+          "text": "The size of the letters is a good hint for headings."
+        },
+        {
+          "id": "u-three",
+          "text": "Look at the text, check for scans, and keep the page number."
+        },
+        {
+          "id": "u-next",
+          "text": "Next, we cut these long sections into pieces that fit. It's called chunking."
+        }
+      ]
+    }
+  ]
+}

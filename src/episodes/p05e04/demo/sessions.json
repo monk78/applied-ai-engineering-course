@@ -1,0 +1,42 @@
+{
+  "_setup": [
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "naive": [
+    {
+      "cmd": "uv run naive.py"
+    }
+  ],
+  "show": [
+    {
+      "cmd": "uv run show.py"
+    }
+  ],
+  "overlap": [
+    {
+      "cmd": "uv run overlap.py"
+    }
+  ],
+  "whole": [
+    {
+      "cmd": "uv run ask.py 'Which error bars does it show by default?' 5000"
+    }
+  ],
+  "small": [
+    {
+      "cmd": "uv run ask.py 'Which error bars does it show by default?' 120"
+    }
+  ],
+  "why": [
+    {
+      "cmd": "uv run ask.py 'Why do we need this library?' 120"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py 'Why do we need this library?' 120"
+    }
+  ]
+}

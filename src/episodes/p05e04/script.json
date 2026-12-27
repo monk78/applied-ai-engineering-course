@@ -1,0 +1,313 @@
+{
+  "id": "p05e04",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Chunking",
+      "beats": [
+        {
+          "id": "i-long",
+          "text": "Last time, we cleaned a real paper. And one of its sections has more than a thousand words."
+        },
+        {
+          "id": "i-small",
+          "text": "But a question is usually small. For example: which error bars does it show? The answer is one single sentence, somewhere in the middle."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we cut long texts into pieces. That's a small step, with a big effect on the quality of the search."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-chunk",
+          "text": "A chunk is just a piece of a document. Big enough to make sense alone, and small enough to be about one thing."
+        },
+        {
+          "id": "c-chunking",
+          "text": "And cutting a text into such pieces is called chunking."
+        },
+        {
+          "id": "c-overlap",
+          "text": "Chunk overlap means: the end of one chunk is also the beginning of the next. So nothing gets lost between them."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "One vector for everything?",
+      "beats": [
+        {
+          "id": "w-vector",
+          "text": "Why do we need this at all? Remember, an embedding turns a text into one list of numbers. One list, for the whole text."
+        },
+        {
+          "id": "w-mix",
+          "text": "So if a section is about colours, error bars, themes, and file formats, its vector is a mixture of everything. It's a little bit near to every question, and really near to none."
+        },
+        {
+          "id": "w-model",
+          "text": "And there's a second reason. What we find goes to the language model. Short pieces cost fewer tokens, and the model isn't distracted."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The index of a cookbook",
+      "beats": [
+        {
+          "id": "a-book",
+          "text": "Think of a cookbook. If you ask for a soup, you don't want the whole chapter."
+        },
+        {
+          "id": "a-line",
+          "text": "But you also don't want one line, like: add the salt. Salt to what?"
+        },
+        {
+          "id": "a-recipe",
+          "text": "You want the recipe. It's complete, and it's about one thing. That's a good chunk."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Where we cut",
+      "beats": [
+        {
+          "id": "r-paper",
+          "text": "Here's our plan. We start with the paper."
+        },
+        {
+          "id": "r-section",
+          "text": "First, we cut at the headings. The author has already done that for us. A chunk never mixes two sections."
+        },
+        {
+          "id": "r-sentence",
+          "text": "Then, we cut long sections between two sentences. And never in the middle of one."
+        },
+        {
+          "id": "r-meta",
+          "text": "And every chunk remembers its section, and the page where the section starts. We need that later, for our sources."
+        }
+      ]
+    },
+    {
+      "id": "code-naive",
+      "section": "code",
+      "heading": "The simple way",
+      "beats": [
+        {
+          "id": "k-code",
+          "text": "Let's begin with the simple way, that you'll see in many examples. After every seven hundred characters, we cut."
+        },
+        {
+          "id": "k-out",
+          "text": "And this is what happens. A piece ends with: computes and sho. The next one starts with a w, and a space."
+        },
+        {
+          "id": "k-bad",
+          "text": "The sentence about the error bars is broken in two. And that was exactly our question."
+        }
+      ]
+    },
+    {
+      "id": "lines-split",
+      "section": "line-by-line",
+      "heading": "Cutting between sentences",
+      "beats": [
+        {
+          "id": "l-sentences",
+          "text": "So let's do it better. This line splits the text after a full stop, a question mark, or an exclamation mark."
+        },
+        {
+          "id": "l-collect",
+          "text": "Then we collect sentences, one after the other."
+        },
+        {
+          "id": "l-full",
+          "text": "And if the next one doesn't fit anymore, the chunk is finished, and we save it."
+        },
+        {
+          "id": "l-overlap",
+          "text": "Now the overlap. We don't start with an empty list. We keep the last sentence, and continue from there."
+        },
+        {
+          "id": "l-rest",
+          "text": "And at the end, we add what's left."
+        },
+        {
+          "id": "l-size",
+          "text": "Our limit is one hundred and twenty words. That's about one paragraph."
+        }
+      ]
+    },
+    {
+      "id": "lines-load",
+      "section": "line-by-line",
+      "heading": "Every chunk knows its home",
+      "beats": [
+        {
+          "id": "m-class",
+          "text": "This is our chunk. The section, the page, and the text."
+        },
+        {
+          "id": "m-load",
+          "text": "We go through the sections, skip the references, and split each one. That's all."
+        }
+      ]
+    },
+    {
+      "id": "terminal-show",
+      "section": "terminal",
+      "heading": "Twenty-one chunks",
+      "beats": [
+        {
+          "id": "t-run",
+          "text": "Let's run it. We get twenty-one chunks. The short sections stay in one piece, and the long ones are split."
+        },
+        {
+          "id": "t-overlap",
+          "text": "And here you can see the overlap. The last sentence of one chunk is the first sentence of the next."
+        }
+      ]
+    },
+    {
+      "id": "terminal-search",
+      "section": "terminal",
+      "heading": "Does it help?",
+      "beats": [
+        {
+          "id": "s-whole",
+          "text": "But does it really help? Let's ask our question. First with whole sections, without cutting."
+        },
+        {
+          "id": "s-wrong",
+          "text": "The best result is the section called Example. But the answer isn't there."
+        },
+        {
+          "id": "s-small",
+          "text": "And now with our chunks. Zero point seven four. Clearly the best, and it starts with: seaborn shows ninety-five percent confidence intervals. That's the answer."
+        },
+        {
+          "id": "s-same",
+          "text": "The same paper, the same model, the same question. We've only cut it differently."
+        }
+      ]
+    },
+    {
+      "id": "mistake-small",
+      "section": "mistakes",
+      "heading": "Mistake 1: too small",
+      "beats": [
+        {
+          "id": "x-alone",
+          "text": "Mistake one. If small is good, is smaller even better? Let's look at one sentence from the paper, alone."
+        },
+        {
+          "id": "x-this",
+          "text": "This behavior can be further configured. Which behavior? Without its neighbours, the sentence is worthless."
+        }
+      ]
+    },
+    {
+      "id": "mistake-size",
+      "section": "mistakes",
+      "heading": "Mistake 2: copying a number",
+      "beats": [
+        {
+          "id": "y-magic",
+          "text": "Mistake two. You read somewhere that five hundred is the right size, and you just use it."
+        },
+        {
+          "id": "y-depends",
+          "text": "But a contract isn't a chat, and a chat isn't a paper. So try two or three sizes, with real questions. We'll learn how to measure that soon."
+        }
+      ]
+    },
+    {
+      "id": "mistake-table",
+      "section": "mistakes",
+      "heading": "Mistake 3: tables and code",
+      "beats": [
+        {
+          "id": "z-table",
+          "text": "And mistake three. We cut between sentences. But a table has no sentences, and program code doesn't, either."
+        },
+        {
+          "id": "z-whole",
+          "text": "So keep them in one piece, if you can. Half a table, without its first row, is only numbers."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-ask",
+          "text": "Your turn. Let's ask: why do we need this library? It finds the right section, but the next two results come from somewhere else."
+        },
+        {
+          "id": "e-idea",
+          "text": "The chunks don't know what their heading was. The section is called Statement of need, but that isn't in the text."
+        },
+        {
+          "id": "e-do",
+          "text": "So put the title of the section in front of the text, before you embed it."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and compare the scores."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-code",
+          "text": "It's just one line. The section, a colon, and the text."
+        },
+        {
+          "id": "o-out",
+          "text": "And look. The score goes up from {0.63|zero point six three} to {0.68.|zero point six eight.} And all three results come from the right section now."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "A good chunk is complete, and it's about one thing."
+        },
+        {
+          "id": "u-two",
+          "text": "Cut at the headings first, then between sentences, with a little overlap."
+        },
+        {
+          "id": "u-three",
+          "text": "And let every chunk remember where it comes from."
+        },
+        {
+          "id": "u-next",
+          "text": "Next, we put it all together. We search, and the model answers. That's called RAG."
+        }
+      ]
+    }
+  ]
+}
