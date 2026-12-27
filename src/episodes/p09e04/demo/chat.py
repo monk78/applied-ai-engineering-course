@@ -9,7 +9,10 @@ from mcp.client.streamable_http import streamable_http_client
 from openai import OpenAI
 
 llm = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-RULES = "You help people at work. First use a tool that fits. Then answer in one short sentence, only from its result."
+RULES = (
+    "You help people at work. First use a tool that fits. Then answer in one short sentence, "
+    "only from its result. If the result doesn't answer the question, say: I can't find that."
+)
 
 
 async def main(url: str, question: str) -> None:
