@@ -1,0 +1,30 @@
+{
+  "_setup": [
+    {
+      "cmd": "cp example.env .env"
+    },
+    {
+      "cmd": "uv sync -q"
+    }
+  ],
+  "models": [
+    {
+      "cmd": "uv run models.py"
+    }
+  ],
+  "small": [
+    {
+      "cmd": "uv run compare.py smollm2:1.7b"
+    }
+  ],
+  "big": [
+    {
+      "cmd": "uv run compare.py qwen3:4b-instruct llama3.2:3b"
+    }
+  ],
+  "mine": [
+    {
+      "cmd": "uv run solution.py qwen3:4b-instruct llama3.2:3b smollm2:1.7b"
+    }
+  ]
+}

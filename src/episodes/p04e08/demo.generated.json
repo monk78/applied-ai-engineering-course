@@ -1,0 +1,49 @@
+{
+  "python": "Python 3.14.6",
+  "files": {
+    "SOURCES.md": "# Sources\n\n- `paper.txt` is the text of \"Fast, Consistent Tokenization of Natural Language Text\" by Lincoln A. Mullen,\n  Kenneth Benoit, Os Keyes, Dmitry Selivanov and Jeffrey Arnold, Journal of Open Source Software 3(23), 655 (2018),\n  https://doi.org/10.21105/joss.00655, licensed under CC BY 4.0. Citation keys and links were removed.\n- Qwen3 4B Instruct 2507 and SmolLM2 1.7B Instruct: Apache License 2.0.\n- Llama 3.2 3B Instruct: Llama 3.2 Community License. Built with Llama.\n  https://developer.meta.com/ai/llama3_2/license/\n- SmolLM2 and its training data: https://arxiv.org/abs/2502.02737\n- Open source AI needs the weights, the code and information about the data: https://opensource.org/ai\n",
+    "cases.py": "import json\nfrom collections.abc import Callable\n\n\ndef contains(word: str) -> Callable[[str], bool]:\n    return lambda answer: word.lower() in answer.lower()\n\n\ndef short(answer: str) -> bool:\n    return 5 <= len(answer.split()) <= 20\n\n\ndef json_list(answer: str) -> bool:\n    try:\n        return set(json.loads(answer)) == {\"tidytext\", \"text2vec\", \"textreuse\"}\n    except ValueError:\n        return False\n\n\nCASES = [\n    (\"Who is the first author?\", contains(\"Mullen\")),\n    (\"Which package implements Unicode support?\", contains(\"stringi\")),\n    (\"In which year was the text-interchange format defined?\", contains(\"2017\")),\n    (\"How many stars does the package have on GitHub?\", contains(\"I don't know\")),\n    (\"When was the first version released?\", contains(\"I don't know\")),\n    (\"What is the paper about? Use at most 20 words.\", short),\n    (\"Which packages depend on it? Reply with a JSON list of names only.\", json_list),\n]\n",
+    "compare.py": "import sys\nfrom pathlib import Path\nfrom time import perf_counter\n\nfrom cases import CASES\nfrom llm import client\n\nRULES = \"Answer only from this text. If it isn't in the text, say: I don't know.\"\nSYSTEM = f\"{RULES}\\n\\n{Path('paper.txt').read_text()}\"\n\n\ndef ask(model: str, question: str) -> str:\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": question}]\n    response = client.chat.completions.create(model=model, messages=messages, temperature=0)\n    return response.choices[0].message.content.strip()\n\n\ndef test(model: str, cases: list) -> None:\n    ask(model, \"Hello\")  # loads the model\n    start = perf_counter()\n    passed = 0\n    for question, check in cases:\n        answer = ask(model, question)\n        if check(answer):\n            passed += 1\n        else:\n            print(f\"  wrong: {question}\\n         {answer[:80]!r}\")\n    seconds = (perf_counter() - start) / len(cases)\n    print(f\"{model:18} {passed} of {len(cases)} correct, {seconds:.1f} s per answer\")\n\n\nif __name__ == \"__main__\":\n    for model in sys.argv[1:]:\n        test(model, CASES)\n",
+    "example.env": "LLM_BASE_URL=http://localhost:11434/v1\nLLM_API_KEY=ollama\nLLM_MODEL=qwen3:4b-instruct\n",
+    "llm.py": "from openai import OpenAI\n\nfrom settings import settings\n\nclient = OpenAI(\n    base_url=settings.llm_base_url,\n    api_key=settings.llm_api_key.get_secret_value(),\n)\n",
+    "models.py": "import httpx\n\nfor model in httpx.get(\"http://localhost:11434/api/tags\").json()[\"models\"]:\n    parameters = model[\"details\"][\"parameter_size\"]\n    print(f\"{model['name']:18} {parameters}  {model['size'] / 1e9:.1f} GB\")\n",
+    "paper.txt": "Fast, Consistent Tokenization of Natural Language Text\n\nLincoln A. Mullen, Kenneth Benoit, Os Keyes, Dmitry Selivanov, Jeffrey Arnold\n\nComputational text analysis usually proceeds according to a series of well-defined steps. After importing texts, the usual next step is to turn the human-readable text into machine-readable tokens. Tokens are defined as segments of a text identified as meaningful units for the purpose of analyzing the text. They may consist of individual words or of larger or smaller segments, such as word sequences, word subsequences, paragraphs, sentences, or lines. Tokenization is the process of splitting the text into these smaller pieces, and it often involves preprocessing the text to remove punctuation and transform all tokens into lowercase. Decisions made during tokenization have a significant effect on subsequent analysis. Especially for large corpora, tokenization can be computationally expensive, and tokenization is highly language dependent. Efficiency and correctness are therefore paramount concerns for tokenization.\n\nThe tokenizers package for R provides fast, consistent tokenization for natural language text. (The package is available on GitHub and archived on Zenodo.) Each of the tokenizers expects a consistent input and returns a consistent output, so that the tokenizers can be used interchangeably with one another or relied on in other packages. To ensure the correctness of output, the package depends on the stringi package, which implements Unicode support for R. To ensure the speed of tokenization, key components such as the n-gram and skip n-gram tokenizers are written using the Rcpp package. The tokenizers package is part of the rOpenSci project.\n\nThe most important tokenizers in the current version of the package can be grouped as follows:\n\n- tokenizers for characters and shingled characters\n- tokenizers for words and word stems, as well as for Penn Treebank tokens\n- tokenizers n-grams and skip n-grams\n- tokenizers for tweets, which preserve formatting of usernames and hashtags\n\nIn addition the package provides functions for splitting longer documents into sentences and paragraphs, or for splitting a long text into smaller chunks each with the same number of words. This allows users to treat parts of very long texts as documents in their own right. The package also provides functions for counting words, characters, and sentences.\n\nThe tokenizers in this package can be used on their own, or they can be wrapped by higher-level R packages. For instance, the tokenizers package is a dependency for the tidytext, text2vec, and textreuse packages. More broadly, the output of the tokenization functions follows the guidelines set by the text-interchange format defined at an rOpenSci Text Workshop in 2017. Other packages which buy into the text-interchange format can thus use the tokenizers package interchangeably.\n\nThe tokenizers package has research applications in any discipline which uses computational text analysis. The package was originally created for historical research into the use of the Bible in American newspapers and into the borrowing of legal codes of civil procedure in the nineteenth-century United States. The tokenizers package underlies the tidytext package, and via that package tokenizers has been used in disciplines such as political science, social science, communication studies, English, and the digital humanities more generally.\n",
+    "pyproject.toml": "[project]\nname = \"research-assistant\"\nversion = \"0.1.0\"\ndescription = \"Finds, stores and summarises research papers\"\nrequires-python = \">=3.14\"\ndependencies = [\n    \"httpx==0.29.0\",\n    \"openai>=3.76.0\",\n    \"pydantic-settings>=2.14.0\",\n]\n",
+    "settings.py": "from pydantic import SecretStr\nfrom pydantic_settings import BaseSettings, SettingsConfigDict\n\n\nclass Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_file=\".env\")\n\n    llm_base_url: str\n    llm_api_key: SecretStr\n    llm_model: str\n\n\nsettings = Settings()\n",
+    "solution.py": "import sys\n\nfrom cases import contains\nfrom compare import test\n\nMINE = [\n    (\"How much does the package cost?\", contains(\"I don't know\")),\n    (\"Is the package written for R? Answer only yes or no.\", lambda a: a.lower().strip(\".\") == \"yes\"),\n]\n\nfor model in sys.argv[1:]:\n    test(model, MINE)\n"
+  },
+  "sessions": {
+    "models": [
+      {
+        "kind": "shell",
+        "input": "uv run models.py",
+        "output": "llama3.2:3b        3.2B  2.0 GB\nsmollm2:1.7b       1.7B  1.1 GB\nqwen3:4b-instruct  4.0B  2.5 GB\n",
+        "exitCode": 0
+      }
+    ],
+    "small": [
+      {
+        "kind": "shell",
+        "input": "uv run compare.py smollm2:1.7b",
+        "output": "  wrong: How many stars does the package have on GitHub?\n         'The package has 1 star on GitHub.'\n  wrong: When was the first version released?\n         'The tokenizers package was first released in 2017.'\n  wrong: Which packages depend on it? Reply with a JSON list of names only.\n         '[\\n\"tokenizers\",\\n\"text2vec\",\\n\"textreuse\"\\n]'\nsmollm2:1.7b       4 of 7 correct, 2.7 s per answer\n",
+        "exitCode": 0
+      }
+    ],
+    "big": [
+      {
+        "kind": "shell",
+        "input": "uv run compare.py qwen3:4b-instruct llama3.2:3b",
+        "output": "  wrong: In which year was the text-interchange format defined?\n         \"I don't know.\"\nqwen3:4b-instruct  6 of 7 correct, 2.4 s per answer\n  wrong: In which year was the text-interchange format defined?\n         \"I don't know.\"\nllama3.2:3b        6 of 7 correct, 1.8 s per answer\n",
+        "exitCode": 0
+      }
+    ],
+    "mine": [
+      {
+        "kind": "shell",
+        "input": "uv run solution.py qwen3:4b-instruct llama3.2:3b smollm2:1.7b",
+        "output": "qwen3:4b-instruct  2 of 2 correct, 1.2 s per answer\nllama3.2:3b        2 of 2 correct, 1.0 s per answer\n  wrong: How much does the package cost?\n         'The tokenizers package is open-source and free to use. It is available on GitHub'\nsmollm2:1.7b       1 of 2 correct, 2.4 s per answer\n",
+        "exitCode": 0
+      }
+    ]
+  }
+}

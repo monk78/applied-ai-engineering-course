@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
+import { useCurrentFrame } from "remotion";
+import { ramp } from "../lib/scene";
 import { color, font, toneColor, type Tone } from "../theme/tokens";
 import { Reveal } from "./Reveal";
 
@@ -69,3 +71,16 @@ export const Points = ({
     ))}
   </div>
 );
+
+/** A word in a running text that lights up when the narrator gets to it. */
+export const Mark = ({ at, tone = "green", children }: { at: number; tone?: Tone; children: ReactNode }) => {
+  const lit = ramp(useCurrentFrame(), at, 14);
+  const alpha = Math.round(lit * 70)
+    .toString(16)
+    .padStart(2, "0");
+  return (
+    <span style={{ background: `${toneColor[tone]}${alpha}`, borderRadius: 8, padding: "2px 8px" }}>
+      {children}
+    </span>
+  );
+};

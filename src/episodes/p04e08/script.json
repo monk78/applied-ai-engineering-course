@@ -1,0 +1,310 @@
+{
+  "id": "p04e08",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Proprietary and open models",
+      "beats": [
+        {
+          "id": "i-ask",
+          "text": "Which language model should you use? Ask ten people, and you'll get ten answers. Most of them are just opinions."
+        },
+        {
+          "id": "i-choice",
+          "text": "And it's a real choice. It decides about quality, about cost, and about where your users' data goes."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we don't ask people. We give three models the same test, with our own questions, and look at the numbers."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Closed, open weights, open source",
+      "beats": [
+        {
+          "id": "c-weights",
+          "text": "First, what is a model, really? It's a huge file full of numbers. They're called weights, or parameters. The training has set each of them."
+        },
+        {
+          "id": "c-closed",
+          "text": "With a proprietary model, you never get this file. It stays with the company. You can only send requests to it, and pay for the tokens."
+        },
+        {
+          "id": "c-open",
+          "text": "With an open-weight model, you can download the file, and run it on your own machine."
+        },
+        {
+          "id": "c-source",
+          "text": "And open source is even more. Then you also get the code, and information about the training data. So you could study how it was made, and change it."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "What do you get, and what do you pay?",
+      "beats": [
+        {
+          "id": "w-closed",
+          "text": "So why would you choose a closed model? You get the very big ones, there's nothing to install, and you can start in five minutes."
+        },
+        {
+          "id": "w-price",
+          "text": "But your text leaves the house, you pay for each token, and the company can change or remove the model."
+        },
+        {
+          "id": "w-open",
+          "text": "With an open one, the data stays with you, and nobody can take it away. But the machine, and the work, are now yours."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A restaurant or your own kitchen",
+      "beats": [
+        {
+          "id": "a-rest",
+          "text": "A closed model is like a restaurant. The food can be excellent, but you'll never see the recipe. And you pay for every meal."
+        },
+        {
+          "id": "a-kit",
+          "text": "An open-weight model is a finished meal for your own freezer. You can eat it whenever you want, and nobody knows. But you need the freezer."
+        },
+        {
+          "id": "a-recipe",
+          "text": "And open source means that you get the recipe, too."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The same test for everyone",
+      "beats": [
+        {
+          "id": "r-cases",
+          "text": "Here's our plan. On the left, there are our own questions, each with a check."
+        },
+        {
+          "id": "r-models",
+          "text": "In the middle, the models. All of them speak the same interface, so our code stays the same. Only the name changes."
+        },
+        {
+          "id": "r-hosted",
+          "text": "That's also true for a hosted model. You'd change the address, the key and the name in the settings file. I don't use one here, so that you can do everything without a key."
+        },
+        {
+          "id": "r-score",
+          "text": "And on the right, we count. How many answers are correct, and how long did it take?"
+        }
+      ]
+    },
+    {
+      "id": "code-models",
+      "section": "code",
+      "heading": "Three candidates",
+      "beats": [
+        {
+          "id": "k-list",
+          "text": "These are my three candidates. The B stands for billion. So the smallest one has almost two billion parameters, and the biggest has four."
+        },
+        {
+          "id": "k-size",
+          "text": "Look at the size on the right. More parameters mean a bigger file, more memory, and usually slower answers."
+        },
+        {
+          "id": "k-licence",
+          "text": "Two of them have the Apache licence. You may do almost anything with them. Llama has its own licence, with a few conditions. We'll come back to that."
+        }
+      ]
+    },
+    {
+      "id": "lines-cases",
+      "section": "line-by-line",
+      "heading": "Questions with a check",
+      "beats": [
+        {
+          "id": "l-case",
+          "text": "Every test is a pair. A question, and a small function that looks at the answer, and says yes or no."
+        },
+        {
+          "id": "l-contains",
+          "text": "The simplest check: is this word in the answer? For the first question, that's the name of the first author."
+        },
+        {
+          "id": "l-unknown",
+          "text": "These two are my favourites. The answer isn't in the text. So the only correct answer is: I don't know."
+        },
+        {
+          "id": "l-format",
+          "text": "And the last two test the format. At most twenty words. And a list, that our code can really read."
+        }
+      ]
+    },
+    {
+      "id": "lines-compare",
+      "section": "line-by-line",
+      "heading": "The loop",
+      "beats": [
+        {
+          "id": "m-load",
+          "text": "Now the loop. First, we just say hello. That loads the model into memory, and we don't want to measure that."
+        },
+        {
+          "id": "m-ask",
+          "text": "Then we ask each question, and check the answer. The temperature is zero, so that chance plays a smaller part."
+        },
+        {
+          "id": "m-wrong",
+          "text": "And we print each wrong answer. That's important, as you'll see."
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "section": "terminal",
+      "heading": "The numbers",
+      "beats": [
+        {
+          "id": "t-small",
+          "text": "The smallest model first. Four of seven. And look at this: it has invented a star on GitHub. And a year."
+        },
+        {
+          "id": "t-big",
+          "text": "And now the other two. Both have six of seven. And they both make the same mistake."
+        },
+        {
+          "id": "t-read",
+          "text": "That's strange, so let's look at the text. The year is there: {2017.|twenty seventeen.} But it's hidden at the end of a long sentence."
+        },
+        {
+          "id": "t-honest",
+          "text": "But notice the difference. The small model invents an answer. The bigger ones say: I don't know. For our users, that's far better."
+        },
+        {
+          "id": "t-pick",
+          "text": "Llama was a bit faster, and {Qwen|choowen} has the simpler licence. I'll stay with {Qwen.|choowen.} And now I can say why."
+        }
+      ]
+    },
+    {
+      "id": "mistake-board",
+      "section": "mistakes",
+      "heading": "Mistake 1: trusting the leaderboard",
+      "beats": [
+        {
+          "id": "x-board",
+          "text": "Mistake one. You take the model at the top of some public list. But that list has tested other tasks, and not yours."
+        },
+        {
+          "id": "x-own",
+          "text": "Use such lists to find candidates. Then decide with your own questions."
+        }
+      ]
+    },
+    {
+      "id": "mistake-licence",
+      "section": "mistakes",
+      "heading": "Mistake 2: not reading the licence",
+      "beats": [
+        {
+          "id": "y-open",
+          "text": "Mistake two. It's free to download, so I can do whatever I want. No."
+        },
+        {
+          "id": "y-llama",
+          "text": "Here, for example, you have to show the words, built with Llama. And with more than seven hundred million users, you need a special licence from Meta."
+        },
+        {
+          "id": "y-check",
+          "text": "So read the licence before you build a product on it."
+        }
+      ]
+    },
+    {
+      "id": "mistake-few",
+      "section": "mistakes",
+      "heading": "Mistake 3: seven questions",
+      "beats": [
+        {
+          "id": "z-few",
+          "text": "And mistake three is my own test. Seven questions are a start, but not proof. One lucky answer changes the result a lot."
+        },
+        {
+          "id": "z-more",
+          "text": "For a real decision, collect fifty or a hundred questions from real users. We'll do that properly, when we talk about evaluation."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Write two more tests for this paper. One question that the text doesn't answer."
+        },
+        {
+          "id": "e-format",
+          "text": "And one with a strict format. For example, only yes or no."
+        },
+        {
+          "id": "e-run",
+          "text": "Then test the models with your own questions. And read the wrong answers."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "Here are mine. What does the package cost? And: is it for R, yes or no?"
+        },
+        {
+          "id": "s-out",
+          "text": "The two bigger ones get both right. The small one says that it's free. That may even be true, but it isn't in our text."
+        },
+        {
+          "id": "s-lesson",
+          "text": "So don't only count. Read what went wrong, and ask whether your check is fair."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "Closed models are rented, and open weights are yours to run."
+        },
+        {
+          "id": "u-two",
+          "text": "Choose with your own questions, and not with a leaderboard."
+        },
+        {
+          "id": "u-three",
+          "text": "And always read the licence."
+        },
+        {
+          "id": "u-next",
+          "text": "But how can such a model run on a normal computer? And what does it need? That's next, with {Ollama.|oh-llama.}"
+        }
+      ]
+    }
+  ]
+}
