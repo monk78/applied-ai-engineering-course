@@ -7,118 +7,305 @@
       "heading": "Hybrid search and reranking",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-missed",
+          "text": "Last time, our assistant missed something. The answer was in one of our papers, but the search didn't find it."
+        },
+        {
+          "id": "i-why",
+          "text": "That happens in almost every first version. The language model gets the blame, but the search is the real problem."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we make the search better, in two steps. We search in two ways at once. And then, we look at the best results again, more carefully."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Four new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-full",
+          "text": "Full-text search is a search for words. {PostgreSQL|post-gress Q L} has had it for many years, long before embeddings."
+        },
+        {
+          "id": "c-hybrid",
+          "text": "Hybrid search means that we use both: the search for words, and the search for meaning."
+        },
+        {
+          "id": "c-fusion",
+          "text": "Then we have two lists. Rank fusion makes one list out of them."
+        },
+        {
+          "id": "c-rerank",
+          "text": "And reranking means: a more careful model looks at the best results again, and puts them in a better order."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Each one is blind",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-question",
+          "text": "Let's try an example. Which paper mentions {scikit-learn?|sigh kit learn?} That's the name of a Python library."
+        },
+        {
+          "id": "w-meaning",
+          "text": "The search for meaning gives us four papers. None of them is right. A rare name has no strong meaning, so it gets lost in the vector."
+        },
+        {
+          "id": "w-words",
+          "text": "But the search for words finds it at once. It's the first result."
+        }
+      ]
+    },
+    {
+      "id": "why-other",
+      "section": "why",
+      "heading": "And the other way round",
+      "beats": [
+        {
+          "id": "o-ask",
+          "text": "So are words better? Let's ask another question: which tools use bootstrapping? That's a method from statistics."
+        },
+        {
+          "id": "o-words",
+          "text": "Now the search for words has it all wrong. It finds chunks with the word use, and the word tool. But the right one isn't there."
+        },
+        {
+          "id": "o-meaning",
+          "text": "And the search for meaning? It knows that this is about statistics, and puts the right chunk in first place. So we need both."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "Two librarians",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-first",
+          "text": "Imagine a library with two librarians. One knows every word in every book, but doesn't understand what the books are about."
+        },
+        {
+          "id": "a-second",
+          "text": "The other one understands the topics, but forgets names."
+        },
+        {
+          "id": "a-expert",
+          "text": "You ask both, and put their lists together. And then, an expert opens the first eight books, and really reads them. The expert is slow, so you only give them eight."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Fast first, careful later",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-both",
+          "text": "In our system, that looks like this. The question goes to both searches."
+        },
+        {
+          "id": "r-lists",
+          "text": "Each one gives us its ten best chunks. That's fast."
+        },
+        {
+          "id": "r-fuse",
+          "text": "The fusion makes one list, and keeps the best eight."
+        },
+        {
+          "id": "r-rerank",
+          "text": "Then the reranker reads all eight, together with the question. That's slow, but it's only eight."
+        },
+        {
+          "id": "r-three",
+          "text": "And the best three go into the prompt."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-words",
       "section": "code",
-      "heading": "TODO",
+      "heading": "Searching for words",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-vector",
+          "text": "How does {PostgreSQL|post-gress Q L} search for words? First, it makes a list of word stems. Computing becomes comput. Sizes becomes size. And a small word like for is left out."
+        },
+        {
+          "id": "k-query",
+          "text": "Then it does the same with our question. We put the word or between all words, because one match is enough."
+        },
+        {
+          "id": "k-rank",
+          "text": "And {ts_rank|T S rank} counts: how often do these words appear in the chunk, and that gives us the order."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-fusion",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "One list out of two",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-problem",
+          "text": "Now we have two lists. But we can't just add the scores. One is a distance, and the other one counts words."
+        },
+        {
+          "id": "l-place",
+          "text": "So we ignore the scores, and only look at the place. First, second, third."
+        },
+        {
+          "id": "l-formula",
+          "text": "For each place, a chunk gets points. One, divided by sixty plus its place. The better the place, the more points."
+        },
+        {
+          "id": "l-both",
+          "text": "And if a chunk is in both lists, it gets points twice. So it moves up."
+        },
+        {
+          "id": "l-name",
+          "text": "This is called reciprocal rank fusion. The sixty is a common value. It makes sure that one first place doesn't win alone."
+        }
+      ]
+    },
+    {
+      "id": "lines-rerank",
+      "section": "line-by-line",
+      "heading": "Reading again",
+      "beats": [
+        {
+          "id": "m-prompt",
+          "text": "And now the reranker. We give all eight texts to our language model, and ask: which three help most?"
+        },
+        {
+          "id": "m-numbers",
+          "text": "It only replies with numbers. That's short, and so it's fast."
+        },
+        {
+          "id": "m-special",
+          "text": "There are also special models just for reranking. They're smaller and faster. But the idea is the same."
         }
       ]
     },
     {
       "id": "terminal",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Step by step",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-hybrid",
+          "text": "Let's see it. Our question about {scikit-learn|sigh kit learn} again. After the fusion, the right paper is in the list, in fourth place."
+        },
+        {
+          "id": "t-rerank",
+          "text": "And after the reranking, it's first."
         }
       ]
     },
     {
-      "id": "mistakes",
+      "id": "mistake-names",
       "section": "mistakes",
-      "heading": "TODO",
+      "heading": "Mistake 1: only vectors",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "x-names",
+          "text": "Mistake one: you only use vectors, because they're modern. But your users search for names, for error codes, and for order numbers."
+        },
+        {
+          "id": "x-words",
+          "text": "For all of these, the old search for words is simply better."
+        }
+      ]
+    },
+    {
+      "id": "mistake-many",
+      "section": "mistakes",
+      "heading": "Mistake 2: reranking everything",
+      "beats": [
+        {
+          "id": "y-all",
+          "text": "Mistake two: you let the reranker read a hundred chunks. It takes a long time, and you pay for every token."
+        },
+        {
+          "id": "y-few",
+          "text": "So first a fast search, then a careful one. And the careful one can only improve what the fast one has found."
+        }
+      ]
+    },
+    {
+      "id": "mistake-feel",
+      "section": "mistakes",
+      "heading": "Mistake 3: one good example",
+      "beats": [
+        {
+          "id": "z-one",
+          "text": "And mistake three. We've seen three questions today, and it looks great. But that's no proof. Maybe other questions got worse."
+        },
+        {
+          "id": "z-measure",
+          "text": "So we have to measure it, with many questions. That's our next episode."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. Here's our assistant from last time. Which package can compute effect sizes? And it can't find it."
+        },
+        {
+          "id": "e-do",
+          "text": "So put the new search into it. First hybrid, then rerank. You only need to change one line, and the imports."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "s-code",
+          "text": "That's the line. The sources come from the reranker, and the reranker gets its chunks from the hybrid search."
+        },
+        {
+          "id": "s-out",
+          "text": "And now, the same question again. Pingouin can compute effect sizes. Same papers, same language model. Only the search is better."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "u-one",
+          "text": "Vectors find meaning. Words find names. Use both."
+        },
+        {
+          "id": "u-two",
+          "text": "Rank fusion looks at the places, and not at the scores."
+        },
+        {
+          "id": "u-three",
+          "text": "And a reranker reads the best few again, with the question next to them."
+        },
+        {
+          "id": "u-next",
+          "text": "Next, we stop guessing, and measure how good our system really is."
         }
       ]
     }

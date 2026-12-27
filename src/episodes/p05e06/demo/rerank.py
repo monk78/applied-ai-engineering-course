@@ -1,26 +1,25 @@
+import re
+
 from openai import OpenAI
-from pydantic import BaseModel
 
 from models import Chunk
 
 client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 MODEL = "qwen3:4b-instruct"
+TASK = """Which three of these texts help most to answer the question?
+Reply only with their numbers, best first, like: 5, 2, 7"""
 
 
-class Ranking(BaseModel):
-    best_numbers: list[int]
-
-
-def rerank(question: str, chunks: list[Chunk], limit: int = 4) -> list[Chunk]:
+def rerank(question: str, chunks: list[Chunk]) -> list[Chunk]:
     texts = "\n\n".join(f"[{i}] {chunk.text}" for i, chunk in enumerate(chunks))
-    task = f"Which {limit} texts help most to answer this question? Best first: {question}"
-    response = client.chat.completions.parse(
+    response = client.chat.completions.create(
         model=MODEL,
         temperature=0,
-        response_format=Ranking,
-        messages=[{"role": "user", "content": f"{texts}\n\n{task}"}],
+        max_tokens=30,
+        messages=[
+            {"role": "user", "content": f"{texts}\n\n{TASK}\n\nQuestion: {question}"}
+        ],
     )
-    ranking = response.choices[0].message.parsed
-    numbers = dict.fromkeys(ranking.best_numbers if ranking else [])
-    print(numbers)
-    return [chunks[i] for i in numbers if 0 <= i < len(chunks)][:limit]
+    reply = response.choices[0].message.content or ""
+    numbers = dict.fromkeys(int(number) for number in re.findall(r"\d+", reply))
+    return [chunks[i] for i in numbers if i < len(chunks)] or chunks[:3]

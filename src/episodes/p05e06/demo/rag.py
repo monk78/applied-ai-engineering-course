@@ -1,7 +1,7 @@
 from openai import OpenAI
 
 from models import Chunk
-from search import search
+from search import by_meaning
 
 client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 MODEL = "qwen3:4b-instruct"
@@ -13,7 +13,7 @@ Answer in one or two sentences."""
 
 
 def answer(question: str) -> tuple[str, list[Chunk]]:
-    sources = search(question)
+    sources = by_meaning(question, 4)
     numbered = "\n\n".join(
         f"[{number}] {source.paper}, {source.section}\n{source.text}"
         for number, source in enumerate(sources, start=1)

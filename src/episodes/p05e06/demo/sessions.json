@@ -1,7 +1,52 @@
 {
-  "run": [
+  "_setup": [
     {
-      "cmd": "python3 main.py"
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q; uv run ingest.py"
+    }
+  ],
+  "tsvector": [
+    {
+      "cmd": "docker compose exec db psql -U assistant -tc \"SELECT to_tsvector('english', 'Functions for computing effect sizes')\""
+    }
+  ],
+  "meaning": [
+    {
+      "cmd": "uv run show.py meaning 'Which paper mentions scikit-learn?'"
+    }
+  ],
+  "words": [
+    {
+      "cmd": "uv run show.py words 'Which paper mentions scikit-learn?'"
+    }
+  ],
+  "wordsfail": [
+    {
+      "cmd": "uv run show.py words 'Which tools use bootstrapping?'"
+    }
+  ],
+  "meaninggood": [
+    {
+      "cmd": "uv run show.py meaning 'Which tools use bootstrapping?'"
+    }
+  ],
+  "hybrid": [
+    {
+      "cmd": "uv run show.py hybrid 'Which paper mentions scikit-learn?'"
+    }
+  ],
+  "rerank": [
+    {
+      "cmd": "uv run show.py rerank 'Which paper mentions scikit-learn?'"
+    }
+  ],
+  "before": [
+    {
+      "cmd": "uv run ask.py 'Which package can compute effect sizes?'"
+    }
+  ],
+  "after": [
+    {
+      "cmd": "uv run solution.py 'Which package can compute effect sizes?'"
     }
   ]
 }

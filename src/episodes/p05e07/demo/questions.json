@@ -1,0 +1,14 @@
+[
+  {"question": "Which error bars does seaborn show by default?", "evidence": "95% confidence interval"},
+  {"question": "Which paper mentions scikit-learn?", "evidence": "scikit-learn compatible"},
+  {"question": "Which tools use bootstrapping?", "evidence": "bootstrap algorithm"},
+  {"question": "Can I find clusters of different densities?", "evidence": "varying densities"},
+  {"question": "Which one is faster than t-SNE?", "evidence": "significantly faster"},
+  {"question": "Which package can compute effect sizes?", "evidence": "effect sizes"},
+  {"question": "How do I find unusual points?", "evidence": "outlier detection"},
+  {"question": "Why was Foolbox rewritten?", "evidence": "rewritten from scratch"},
+  {"question": "Where does ArviZ store its data?", "evidence": "netCDF4"},
+  {"question": "Which library has type annotations?", "evidence": "type annotations"},
+  {"question": "How do I choose good colors?", "evidence": "color palette"},
+  {"question": "Is there something for circular statistics?", "evidence": "circular statistics"}
+]
