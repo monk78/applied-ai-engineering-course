@@ -7,118 +7,312 @@
       "heading": "Routing and loops",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-ask",
+          "text": "Here's a question that a normal person might ask. How do I trick a picture recogniser?"
+        },
+        {
+          "id": "i-fail",
+          "text": "We have a paper about exactly that. But our search doesn't find it. Because in the paper, nobody says picture, and nobody says trick. There, it's called an adversarial attack."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, our graph learns to notice that. It asks a better question, and searches again."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-route",
+          "text": "Routing means: a function looks at the state, and chooses the next node."
+        },
+        {
+          "id": "c-grade",
+          "text": "Grading means that we check a result, before we use it. Here, it's one small question to the model. Is this useful, yes or no?"
+        },
+        {
+          "id": "c-limit",
+          "text": "And the recursion limit is an emergency brake. It's the number of steps after which LangGraph stops a graph."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why not simply answer?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-always",
+          "text": "A simple pipeline always goes on. It searches once, and whatever comes out, it writes an answer."
+        },
+        {
+          "id": "w-bad",
+          "text": "If the search was bad, then the answer is bad, too. Or invented."
+        },
+        {
+          "id": "w-human",
+          "text": "You'd never work like that. If a search finds nothing, you try other words. That's all we're building today."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "A good librarian",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-ask",
+          "text": "Think of a librarian. You ask for a book about tricking picture recognition. They look at the shelf, and shake their head."
+        },
+        {
+          "id": "a-word",
+          "text": "Then they say: I think experts call this something else. And they look again."
+        },
+        {
+          "id": "a-stop",
+          "text": "But they don't look all day. After the third try, they tell you: we don't have it. That's also a good answer."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "The graph with a second chance",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-line",
+          "text": "At the top is the way that you know. Search, and then answer. But between them, there's now a new node. It grades what we found."
+        },
+        {
+          "id": "r-good",
+          "text": "Useful? Then we answer."
+        },
+        {
+          "id": "r-bad",
+          "text": "Not useful? Then we rewrite the search, and go back to the start. There's our loop."
+        },
+        {
+          "id": "r-give",
+          "text": "And if we've searched three times, we give up. And we say so."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-state",
       "section": "code",
-      "heading": "TODO",
+      "heading": "The state",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-state",
+          "text": "Look at the state first. There's the question, and there's the query. Those are two things now."
+        },
+        {
+          "id": "k-two",
+          "text": "The question belongs to the user, and never changes. The query is what we search for, and it may change every time."
+        },
+        {
+          "id": "k-tries",
+          "text": "And we count our tries. Without that number, we couldn't stop."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-nodes",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Three small steps",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-search",
+          "text": "The search node uses the query. It returns the evidence, and one more try."
+        },
+        {
+          "id": "l-grade",
+          "text": "The grade node shows the model the text and the question. Does this answer it? Yes or no."
+        },
+        {
+          "id": "l-rewrite",
+          "text": "And the rewrite node says: this search found nothing. Write a better one, with the words that a scientist would use."
+        },
+        {
+          "id": "l-query",
+          "text": "Its answer becomes the new query."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "lines-route",
+      "section": "line-by-line",
+      "heading": "The decision",
+      "beats": [
+        {
+          "id": "m-route",
+          "text": "And here's the routing. It's a normal function, with three ways out. No model decides here. Only our code."
+        },
+        {
+          "id": "m-first",
+          "text": "Useful? Then answer. Not useful, but still a try left? Then rewrite. Otherwise, give up."
+        },
+        {
+          "id": "m-literal",
+          "text": "The type at the end lists all the possible ways. LangGraph uses it to draw the graph."
+        },
+        {
+          "id": "m-edges",
+          "text": "Then we connect everything. After grade comes the decision. And from rewrite, one edge goes back to search. That's the loop."
+        }
+      ]
+    },
+    {
+      "id": "terminal-trick",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "A second chance",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-first",
+          "text": "Let's ask our question. The first search finds something about seaborn. And grade says: false."
+        },
+        {
+          "id": "t-rewrite",
+          "text": "So the model writes a new search. Look at the words. Adversarial examples, and perturbation attacks."
+        },
+        {
+          "id": "t-found",
+          "text": "And now, it finds the paper about Foolbox. Useful: true. And we get an answer."
+        },
+        {
+          "id": "t-same",
+          "text": "The user has noticed nothing of this. Only that it took a little longer."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-peru",
+      "section": "terminal",
+      "heading": "No chance at all",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "p-ask",
+          "text": "And what if the answer isn't there? What is the capital of Peru?"
+        },
+        {
+          "id": "p-three",
+          "text": "Three searches, and three times false. Then our graph gives up. And it says so, instead of inventing something."
+        }
+      ]
+    },
+    {
+      "id": "terminal-limit",
+      "section": "terminal",
+      "heading": "The emergency brake",
+      "beats": [
+        {
+          "id": "b-forget",
+          "text": "And if we'd forgotten to count? Here's a small graph that always goes back to itself."
+        },
+        {
+          "id": "b-error",
+          "text": "LangGraph stops it, with an error. I've set the limit to ten steps. Without that, it's a thousand. With a language model, that's expensive."
+        }
+      ]
+    },
+    {
+      "id": "mistake-limit",
+      "section": "mistakes",
+      "heading": "Mistake 1: the brake as a plan",
+      "beats": [
+        {
+          "id": "x-brake",
+          "text": "Mistake one. You use the recursion limit as your normal way out. But then your user gets an error, and everything is lost."
+        },
+        {
+          "id": "x-count",
+          "text": "Count in the state, and leave the loop with a good sentence. The limit is only for bugs."
+        }
+      ]
+    },
+    {
+      "id": "mistake-question",
+      "section": "mistakes",
+      "heading": "Mistake 2: losing the question",
+      "beats": [
+        {
+          "id": "y-same",
+          "text": "Mistake two. You overwrite the question with the new query. After three rewrites, you answer something that nobody asked."
+        },
+        {
+          "id": "y-keep",
+          "text": "Keep both. Search with the query, but grade and answer with the question."
+        }
+      ]
+    },
+    {
+      "id": "mistake-price",
+      "section": "mistakes",
+      "heading": "Mistake 3: forgetting the price",
+      "beats": [
+        {
+          "id": "z-calls",
+          "text": "Mistake three. Every round costs two more calls to the model. So the user waits longer."
+        },
+        {
+          "id": "z-measure",
+          "text": "Measure it. If most questions need a second search, then don't add more rounds. Repair your search."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. What if the search node fails, because the database is down for a moment? The whole graph would stop."
+        },
+        {
+          "id": "e-find",
+          "text": "LangGraph can try a node again. Look into its documentation for a retry policy, and give one to the search node."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-policy",
+          "text": "It's one argument, when you add the node. A retry policy, with at most three attempts."
+        },
+        {
+          "id": "o-other",
+          "text": "And notice the difference. A retry does the same again, because something was broken. Our loop does something else, because the result was bad."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "u-one",
+          "text": "Check a result before you use it. If it's bad, change something, and try again."
+        },
+        {
+          "id": "u-two",
+          "text": "Let your code decide the way, count your tries, and give up honestly."
+        },
+        {
+          "id": "u-next",
+          "text": "But if our program stops in the middle, everything is gone. Next time, our graph gets a memory, in the database."
         }
       ]
     }

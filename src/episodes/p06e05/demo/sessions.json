@@ -1,0 +1,5 @@
+{"_setup":[{"cmd":"docker compose down -v; docker compose up -d --wait; uv sync -q"}],
+"chat":[{"cmd":"uv run chat.py monday 'I am writing a paper about sleep.'"},{"cmd":"uv run chat.py monday 'What am I writing about?'"},{"cmd":"uv run chat.py tuesday 'What am I writing about?'"}],
+"crash":[{"cmd":"broken=1 uv run crash.py"},{"cmd":"uv run crash.py"}],
+"memory":[{"cmd":"uv run memory.py anna 'Answer in French'"},{"cmd":"uv run memory.py anna"},{"cmd":"uv run memory.py ben"}],
+"tables":[{"cmd":"docker compose exec db psql -U assistant -c 'select thread_id, count(*) from checkpoints group by 1'"}]}

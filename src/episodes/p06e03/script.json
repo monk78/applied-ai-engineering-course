@@ -171,7 +171,7 @@
     },
     {
       "id": "terminal-small",
-      "section": "terminal",
+      "section": "line-by-line",
       "heading": "The tiny graph runs",
       "beats": [
         {
@@ -186,7 +186,7 @@
     },
     {
       "id": "lines-agent",
-      "section": "code",
+      "section": "line-by-line",
       "heading": "The agent again",
       "beats": [
         {

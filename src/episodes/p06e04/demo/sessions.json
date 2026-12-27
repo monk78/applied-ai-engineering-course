@@ -1,7 +1,4 @@
-{
-  "run": [
-    {
-      "cmd": "python3 main.py"
-    }
-  ]
-}
+{"_setup":[{"cmd":"docker compose down -v; docker compose up -d --wait; uv sync -q; uv run ingest.py"}],
+"trick":[{"cmd":"uv run graph.py 'How do I trick a picture recogniser?'"}],
+"peru":[{"cmd":"uv run graph.py 'What is the capital of Peru?' | cut -c-110"}],
+"endless":[{"cmd":"uv run endless.py"}]}

@@ -233,7 +233,7 @@ export const LinesReducer = () => {
           { lines: [9], at: at("d-add"), tone: "green" },
         ]}
       />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 250 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 300 }}>
         <Rows
           split={760}
           rowHeight={130}
@@ -254,19 +254,35 @@ export const TerminalSmall = () => {
 };
 export const LinesAgent = () => {
   const { at } = useCues();
+  const tools = at("m-tools");
   return (
-    <Demo
-      filename="agent.py"
-      from={15}
-      to={32}
-      focus={[
-        { lines: [15, 16], at: at("m-state", "state"), tone: "green" },
-        { lines: [19, 20, 21, 22, 23], at: at("m-model"), tone: "violet" },
-        { lines: [26, 27, 28, 29, 30, 31, 32], at: at("m-tools"), tone: "amber" },
-      ]}
-    />
+    <>
+      <Layer at={4} until={tools}>
+        <Demo
+          filename="agent.py"
+          from={15}
+          to={23}
+          focus={[
+            { lines: [15, 16], at: at("m-state", "state"), tone: "green" },
+            { lines: [19, 20, 21, 22, 23], at: at("m-model"), tone: "violet" },
+          ]}
+        />
+      </Layer>
+      <Layer at={tools}>
+        <Demo
+          filename="agent.py"
+          from={26}
+          to={32}
+          focus={[
+            { lines: [30], at: at("m-tools", "runs"), tone: "amber" },
+            { lines: [31, 32], at: at("m-tools", "results"), tone: "green" },
+          ]}
+        />
+      </Layer>
+    </>
   );
 };
+
 export const LinesRoute = () => {
   const { at } = useCues();
   return (
@@ -303,11 +319,11 @@ export const MistakeReducer = () => {
       <Demo
         filename="forgot.py"
         from={6}
-        to={15}
+        to={11}
         focus={[{ lines: [7], at: at("x-run", "notes"), tone: "red" }]}
-        height={400}
+        height={330}
       />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 430 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 360 }}>
         <Terminals
           height={170}
           panes={[{ title: "Terminal", plays: [{ session: "forgot", at: at("x-run", "notes") }] }]}
