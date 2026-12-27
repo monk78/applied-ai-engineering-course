@@ -132,8 +132,8 @@ export const Architecture = () => {
         {
           id: "p",
           x: 0,
-          y: 40,
-          w: 400,
+          y: 200,
+          w: 360,
           h: 130,
           tone: "neutral",
           at: at("d-people", "People"),
@@ -142,9 +142,9 @@ export const Architecture = () => {
         },
         {
           id: "n",
-          x: 640,
-          y: 40,
-          w: 400,
+          x: 440,
+          y: 200,
+          w: 360,
           h: 130,
           tone: "blue",
           at: at("d-people", "Nginx"),
@@ -153,9 +153,9 @@ export const Architecture = () => {
         },
         {
           id: "a",
-          x: 1280,
-          y: 40,
-          w: 400,
+          x: 880,
+          y: 200,
+          w: 360,
           h: 130,
           tone: "blue",
           at: at("d-people", "API."),
@@ -164,10 +164,10 @@ export const Architecture = () => {
         },
         {
           id: "d",
-          x: 640,
-          y: 400,
-          w: 400,
-          h: 130,
+          x: 1320,
+          y: 40,
+          w: 360,
+          h: 150,
           tone: "amber",
           at: at("d-db", "database."),
           title: "PostgreSQL",
@@ -175,9 +175,9 @@ export const Architecture = () => {
         },
         {
           id: "w",
-          x: 0,
-          y: 400,
-          w: 400,
+          x: 880,
+          y: 0,
+          w: 360,
           h: 130,
           tone: "green",
           at: at("d-worker", "worker"),
@@ -186,9 +186,9 @@ export const Architecture = () => {
         },
         {
           id: "m",
-          x: 1280,
+          x: 1320,
           y: 400,
-          w: 400,
+          w: 360,
           h: 130,
           tone: "violet",
           at: at("d-model", "model"),
@@ -199,9 +199,9 @@ export const Architecture = () => {
       edges={[
         { from: "p", to: "n", at: at("d-people", "Nginx"), tone: "neutral" },
         { from: "n", to: "a", at: at("d-people", "API."), tone: "neutral" },
-        { from: "a", to: "d", at: at("d-db", "database."), tone: "amber", exit: "bottom", enter: "right" },
+        { from: "a", to: "d", at: at("d-db", "database."), tone: "amber" },
         { from: "w", to: "d", at: at("d-worker", "reads"), tone: "green" },
-        { from: "a", to: "m", at: at("d-model", "runs"), tone: "violet", exit: "bottom", enter: "top" },
+        { from: "a", to: "m", at: at("d-model", "runs"), tone: "violet" },
       ]}
     />
   );

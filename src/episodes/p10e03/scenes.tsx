@@ -109,12 +109,7 @@ export const Analogy = () => {
     <Rows
       split={620}
       rows={[
-        {
-          at: at("a-books", "ten", 2),
-          left: "Ten books",
-          right: "The guard takes away seven",
-          tone: "amber",
-        },
+        { at: at("a-books", "bring"), left: "Ten books", right: "The guard takes away seven", tone: "amber" },
         { at: at("a-back", "shrug"), left: "Three are left", right: "“Sorry, that's all”?", tone: "red" },
         { at: at("a-back", "back"), left: "Back to the shelf", right: "Until you have ten", tone: "green" },
       ]}
