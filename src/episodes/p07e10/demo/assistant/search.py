@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from assistant.llm import embed
 from assistant.models import Chunk, engine
+from assistant.settings import settings
 
 
 def by_meaning(question: str, limit: int) -> list[Chunk]:
@@ -33,4 +34,9 @@ def hybrid(question: str, limit: int = 8) -> list[Chunk]:
             chunks[chunk.id] = chunk
             scores[chunk.id] = scores.get(chunk.id, 0) + 1 / (60 + place)
     best = sorted(scores, key=lambda id: scores[id], reverse=True)
-    return [chunks[id] for id in best[:limit]]
+    picked: list[Chunk] = []
+    for id in best:
+        papers = [chunk.paper for chunk in picked]
+        if papers.count(chunks[id].paper) < settings.per_paper:
+            picked.append(chunks[id])
+    return picked[:limit]

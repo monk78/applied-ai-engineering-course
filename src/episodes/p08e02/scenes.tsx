@@ -250,8 +250,8 @@ export const Lines = () => {
           to={13}
           focus={[
             { lines: [8, 9], at: at("l-add", "step,"), tone: "blue" },
-            { lines: [11, 12], at: at("l-add", "step,"), tone: "blue" },
-            { lines: [13], at: at("l-add", "task."), tone: "violet" },
+            { lines: [11], at: at("l-add", "step,"), tone: "blue" },
+            { lines: [12], at: at("l-add", "task."), tone: "violet" },
           ]}
         />
       </Layer>
@@ -259,11 +259,11 @@ export const Lines = () => {
         <Demo
           filename="where.py"
           from={15}
-          to={20}
+          to={19}
           focus={[
-            { lines: [16], at: at("l-sort", "sorts"), tone: "blue" },
-            { lines: [18], at: at("l-sort", "bar"), tone: "violet" },
-            { lines: [20], at: at("l-median", "median."), tone: "green" },
+            { lines: [15], at: at("l-sort", "sorts"), tone: "blue" },
+            { lines: [16, 17], at: at("l-sort", "bar"), tone: "violet" },
+            { lines: [19], at: at("l-median", "median."), tone: "green" },
           ]}
         />
       </Layer>

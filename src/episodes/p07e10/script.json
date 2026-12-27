@@ -7,118 +7,297 @@
       "heading": "Evaluation in production",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-hook",
+          "text": "You change one sentence in your prompt. The answers get shorter, and nicer. Three days later, somebody asks: since when does the assistant invent things?"
+        },
+        {
+          "id": "i-silent",
+          "text": "Normal software breaks loudly, with an error. A prompt breaks silently. Every answer still looks like an answer."
+        },
+        {
+          "id": "i-today",
+          "text": "Today we build a gate that a worse version can't get through. And we learn from the questions of real people."
         }
       ]
     },
     {
-      "id": "concept",
+      "id": "idea",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three ideas",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-gate",
+          "text": "A regression means: something that worked doesn't work anymore. A regression gate runs our test questions before every release. If the result is worse than before, the release stops."
+        },
+        {
+          "id": "c-online",
+          "text": "Our test questions are like an exam at home. Online evaluation measures out there, with the questions of real users. For example, with a thumb up, or a thumb down."
+        },
+        {
+          "id": "c-loop",
+          "text": "And the feedback loop connects the two. Every bad answer from outside becomes a new test question at home."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why do we need both?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-gate",
+          "text": "The gate only knows questions that we've thought of. But it knows them before anybody is hurt."
+        },
+        {
+          "id": "w-online",
+          "text": "Real users ask things that we'd never think of. But then, it has already gone wrong once."
+        },
+        {
+          "id": "w-model",
+          "text": "And it's not only about prompts. A new model, a new way to cut the papers, fewer sources: all of these can make it worse."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The pilot's checklist",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-list",
+          "text": "Before every flight, a pilot goes through a checklist. Not only when something has changed. Always."
+        },
+        {
+          "id": "a-grows",
+          "text": "And why are those points on the list? Because once, somewhere, exactly that went wrong. The list grows with every accident. And the same accident doesn't happen twice."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "The circle",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "d-change",
+          "text": "Here's the circle. It starts with a change: a prompt, a model, or a setting."
+        },
+        {
+          "id": "d-gate",
+          "text": "Before it goes out, it has to go through the gate. If it's worse, it goes back."
+        },
+        {
+          "id": "d-users",
+          "text": "If not, it goes to the users. They vote on the answers."
+        },
+        {
+          "id": "d-case",
+          "text": "And from a thumb down, we make a new case. The gate gets a bit stricter, every week."
         }
       ]
     },
     {
       "id": "code",
       "section": "code",
-      "heading": "TODO",
+      "heading": "The gate",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-cases",
+          "text": "A case is a question, and the words that must be in the answer. That's simple, and it works well for facts. Two of them are questions that our papers can't answer. It has to say so."
+        },
+        {
+          "id": "k-loop",
+          "text": "The gate asks all the questions, and counts the good answers."
+        },
+        {
+          "id": "k-baseline",
+          "text": "Then it compares with the baseline. That's the result of the version that's running now."
+        },
+        {
+          "id": "k-exit",
+          "text": "And if it's worse, sys dot exit stops the program with an error code. In our pipeline from phase seven, that stops the release."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "terminal-baseline",
+      "section": "code",
+      "heading": "The first measurement",
+      "beats": [
+        {
+          "id": "t-base",
+          "text": "First, we measure the version that's running now, and save the result. Eight questions, eight good answers. A hundred percent."
+        }
+      ]
+    },
+    {
+      "id": "terminal-change",
+      "section": "code",
+      "heading": "A small change",
+      "beats": [
+        {
+          "id": "t-change",
+          "text": "And now the change. Somebody found the answers too long, and wrote a shorter prompt. Two lines. It looks harmless."
+        },
+        {
+          "id": "t-blocked",
+          "text": "And the gate says no. Look at the last two. Who won the football match? The new prompt has forgotten to say what to do if nothing is found."
+        },
+        {
+          "id": "t-nobody",
+          "text": "And nobody had to notice that. The old version is still running."
+        }
+      ]
+    },
+    {
+      "id": "lines",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "The other side: votes",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-vote",
+          "text": "Now the other side. In our database, there's a table for votes. The question, the answer, the version, and if it was good."
+        },
+        {
+          "id": "l-version",
+          "text": "The version is important. Only with it can you see if the new one is better than the old one."
+        },
+        {
+          "id": "l-count",
+          "text": "This little program counts them, and shows the bad ones."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "terminal-votes",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "A real question",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-votes",
+          "text": "These votes are invented for our lesson, but the answers are real ones from our assistant. Two thumbs down."
+        },
+        {
+          "id": "t-install",
+          "text": "How do I install seaborn? That's really not in our papers. The answer is correct. A thumb down doesn't always mean that we did something wrong."
+        },
+        {
+          "id": "t-compare",
+          "text": "But the first one hurts. We do have a paper about seaborn, and one about ArviZ. So we add it as case number nine."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-fix",
+      "section": "terminal",
+      "heading": "The gate gets stricter",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "t-now",
+          "text": "And now, our running version fails its own exam. Eight of nine."
+        },
+        {
+          "id": "t-why",
+          "text": "Why? We looked at the sources. All three came from the seaborn paper. The model never saw a word about ArviZ."
+        },
+        {
+          "id": "t-repair",
+          "text": "So the search gets a new rule. At most two sources from the same paper."
+        },
+        {
+          "id": "t-green",
+          "text": "One setting, and the gate again. All nine are good. And the other eight still are! That's exactly why we ask all of them, and not only the new one."
+        }
+      ]
+    },
+    {
+      "id": "mistake-few",
+      "section": "mistakes",
+      "heading": "Mistake 1: changing the test",
+      "beats": [
+        {
+          "id": "m-few",
+          "text": "The first mistake: the gate is red, and you delete the question. That's like turning off the smoke alarm. Only change a case if it's really wrong."
+        }
+      ]
+    },
+    {
+      "id": "mistake-chance",
+      "section": "mistakes",
+      "heading": "Mistake 2: one question more or less",
+      "beats": [
+        {
+          "id": "m-chance",
+          "text": "The second one: too much trust in small numbers. With nine questions, one bad answer is eleven percent. Collect fifty, or a hundred. And with a bigger model, allow a small difference, because answers change a little from run to run."
+        }
+      ]
+    },
+    {
+      "id": "mistake-thumbs",
+      "section": "mistakes",
+      "heading": "Mistake 3: only counting thumbs",
+      "beats": [
+        {
+          "id": "m-thumbs",
+          "text": "And the third one: you only look at the percentage. Most people never vote. Read some answers yourself, every week. Ten are enough."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. A new model comes out. It's twice as fast. Which three steps do you take, before all users get it?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and write them down.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-gate",
+          "text": "First, the gate. The same questions, with the new model."
+        },
+        {
+          "id": "o-part",
+          "text": "Second, only a small part of the users get it. Five percent, for example. That's called a canary release."
+        },
+        {
+          "id": "o-compare",
+          "text": "And third, you compare the votes of the two versions. If the new one is as good, everybody gets it. If not, you change one setting, and it's gone."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "s-one",
+          "text": "A prompt breaks silently. So a gate has to be loud."
+        },
+        {
+          "id": "s-two",
+          "text": "Real users find the questions that you'd never think of."
+        },
+        {
+          "id": "s-three",
+          "text": "Every bad answer becomes a new test. That's how your assistant gets better, and stays better."
+        },
+        {
+          "id": "s-next",
+          "text": "That was phase seven. Our assistant is ready for the world. In phase eight, we take it to a customer."
         }
       ]
     }

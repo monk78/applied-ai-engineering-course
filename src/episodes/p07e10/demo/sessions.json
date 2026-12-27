@@ -1,7 +1,8 @@
-{
-  "run": [
-    {
-      "cmd": "python3 main.py"
-    }
-  ]
-}
+{"_up":[{"cmd":"cp .env.example .env; uv sync -q; docker compose down -v; docker compose up -d --wait; uv run load_papers.py; cp prompts/answer.txt /tmp/answer.txt"}],
+"save":[{"cmd":"uv run -m evaluation.gate --save"}],
+"change":[{"cmd":"cp prompts/shorter.txt prompts/answer.txt"},{"cmd":"uv run -m evaluation.gate"}],
+"_back":[{"cmd":"cp /tmp/answer.txt prompts/answer.txt; uv run ~/practice/seed-votes.py"}],
+"votes":[{"cmd":"uv run votes.py"},{"cmd":"uv run -m evaluation.add 'What is the difference between seaborn and ArviZ?' seaborn bayes"}],
+"blocked":[{"cmd":"uv run -m evaluation.gate | tail -3"}],
+"fix":[{"cmd":"echo PER_PAPER=2 >> .env"},{"cmd":"uv run -m evaluation.gate"}],
+"_down":[{"cmd":"docker compose down -v"}]}
