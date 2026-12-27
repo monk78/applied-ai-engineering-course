@@ -1,0 +1,4 @@
+{"_setup":[{"cmd":"docker compose down -v; docker compose up -d --wait; uv sync -q; uv run ingest.py"}],
+"record":[{"cmd":"uv run record.py repair 'What does the section Statement of Need of the seaborn paper say?'"}],
+"test":[{"cmd":"uv run pytest -q"}],
+"evaluate":[{"cmd":"uv run evaluate.py"}]}

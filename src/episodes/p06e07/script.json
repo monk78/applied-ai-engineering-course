@@ -7,118 +7,309 @@
       "heading": "Multi-step research",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-one",
+          "text": "One question, one search, one answer. That's what we have. But real research doesn't work like that."
+        },
+        {
+          "id": "i-real",
+          "text": "How can Python libraries help with medical data? There's no single text with the answer. You'd split the question, read several papers, and then write something."
+        },
+        {
+          "id": "i-plan",
+          "text": "And that's what our assistant learns today. It makes a plan, investigates the parts at the same time, and writes a report with sources."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-planner",
+          "text": "A planner is a node that splits a big question into smaller ones."
+        },
+        {
+          "id": "c-branch",
+          "text": "Parallel branches are parts of the graph that run at the same time. Nobody waits for the others."
+        },
+        {
+          "id": "c-synth",
+          "text": "And synthesis means: many small results become one text."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why not one big prompt?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-prompt",
+          "text": "Couldn't we give all the papers to the model, and ask once? With six papers, maybe. With six thousand, no."
+        },
+        {
+          "id": "w-focus",
+          "text": "And with small questions, the model works better. One question, one text, one sentence. There's not much that can go wrong."
+        },
+        {
+          "id": "w-check",
+          "text": "You can also check every part on its own. In one big answer, you can't."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "A team in a newsroom",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-editor",
+          "text": "Think of a newsroom. The editor gets a big topic, and splits it into three small ones."
+        },
+        {
+          "id": "a-report",
+          "text": "Three reporters go out, at the same time. Each one comes back with one note, and with its source."
+        },
+        {
+          "id": "a-write",
+          "text": "Then somebody writes the article. Only from these notes. And every sentence says where it comes from."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Split, and join again",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-plan",
+          "text": "First, the planner. It writes three questions."
+        },
+        {
+          "id": "r-send",
+          "text": "For every question, LangGraph starts the same node. Three branches, at the same time."
+        },
+        {
+          "id": "r-join",
+          "text": "And when all three are done, their findings come together again."
+        },
+        {
+          "id": "r-report",
+          "text": "Only then, the report is written. LangGraph waits for the last one by itself."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-parallel",
       "section": "code",
-      "heading": "TODO",
+      "heading": "At the same time",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-send",
+          "text": "How do you start branches, if you don't know how many there will be? With Send. It says: start this node, with this data."
+        },
+        {
+          "id": "k-list",
+          "text": "We return a list of them. Four words, four branches."
+        },
+        {
+          "id": "k-sleep",
+          "text": "Every branch sleeps for one second. So how long do four of them take?"
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-plan",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Plan and investigate",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-plan",
+          "text": "Now for real. The planner gets the topic, and writes three questions."
+        },
+        {
+          "id": "l-fan",
+          "text": "Then we make one Send for each question."
+        },
+        {
+          "id": "l-task",
+          "text": "And this is one branch. It doesn't get the whole state, only its own question. It searches, and answers from one text."
+        },
+        {
+          "id": "l-source",
+          "text": "The source comes from our database, not from the model. So it can't be invented."
+        },
+        {
+          "id": "l-reducer",
+          "text": "All branches return findings. And in the state, there's a reducer that adds them. Without it, three branches would write to the same field, and LangGraph would stop with an error."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "lines-report",
+      "section": "line-by-line",
+      "heading": "The report",
+      "beats": [
+        {
+          "id": "m-notes",
+          "text": "For the report, we number the notes. The model sees only them, and writes the number after every sentence."
+        },
+        {
+          "id": "m-cited",
+          "text": "Then our code looks at the text. Which numbers did the model use? Only for those, we print the source."
+        },
+        {
+          "id": "m-known",
+          "text": "And if it invents a number that doesn't exist, we leave it out."
+        }
+      ]
+    },
+    {
+      "id": "terminal-parallel",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "One second, not four",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-one",
+          "text": "First, the small example. Four branches, one second each. Together: one second."
+        },
+        {
+          "id": "t-order",
+          "text": "And the results have the right order. LangGraph takes care of that."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-research",
+      "section": "terminal",
+      "heading": "A real research",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "g-run",
+          "text": "And now the research. The planner takes a while. Then come three questions, about three libraries."
+        },
+        {
+          "id": "g-local",
+          "text": "Our local model answers one request after the other. So here, the branches don't save time. With a model in the cloud, they would."
+        },
+        {
+          "id": "g-report",
+          "text": "And here's the report. Every sentence has a number, and below are the papers and the pages."
+        },
+        {
+          "id": "g-last",
+          "text": "It wasn't always that nice. In an earlier run, the planner wrote HDBSCAN with a spelling mistake. And the search returned the wrong paper."
+        },
+        {
+          "id": "g-honest",
+          "text": "But then, the report said: my text doesn't mention this. That's exactly what we want. A gap that you can see is better than an invention."
+        }
+      ]
+    },
+    {
+      "id": "mistake-many",
+      "section": "mistakes",
+      "heading": "Mistake 1: too many branches",
+      "beats": [
+        {
+          "id": "x-many",
+          "text": "Mistake one. The planner may write as many questions as it likes. One day, there are forty. And you've sent forty requests at once."
+        },
+        {
+          "id": "x-cut",
+          "text": "So we cut the list after three. That's a limit in the code, once again."
+        }
+      ]
+    },
+    {
+      "id": "mistake-order",
+      "section": "mistakes",
+      "heading": "Mistake 2: one broken branch",
+      "beats": [
+        {
+          "id": "y-broken",
+          "text": "Mistake two. One branch fails, and the whole research is lost."
+        },
+        {
+          "id": "y-catch",
+          "text": "So give the node a retry policy. And if it still fails, return a finding that says: this didn't work."
+        }
+      ]
+    },
+    {
+      "id": "mistake-believe",
+      "section": "mistakes",
+      "heading": "Mistake 3: trusting every number",
+      "beats": [
+        {
+          "id": "z-number",
+          "text": "Mistake three. There's a number after the sentence, so it must be right? No. The model can choose the wrong one."
+        },
+        {
+          "id": "z-check",
+          "text": "With our evaluation from phase five, you can check whether the source really supports the sentence."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. Sometimes, a branch finds the wrong paper, like in my earlier run. Improve that. Every branch should check its text, like our graph with the second chance."
+        },
+        {
+          "id": "e-hint",
+          "text": "Think first. Where does this check belong? And what should happen if it fails?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and draw the graph."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-where",
+          "text": "The check belongs into the branch, right after the search. The other branches don't have to know about it."
+        },
+        {
+          "id": "o-graph",
+          "text": "And here's the nice part. A node can be a complete graph itself. So you can use the graph from episode fifty-seven for every question."
+        },
+        {
+          "id": "o-fail",
+          "text": "If it gives up, the finding says: nothing found. And the report can say that, too."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "u-one",
+          "text": "Split a big question, investigate the parts, and join the results."
+        },
+        {
+          "id": "u-two",
+          "text": "Send starts as many branches as you need. A reducer brings them together."
+        },
+        {
+          "id": "u-three",
+          "text": "And the sources come from your data, never from the model."
+        },
+        {
+          "id": "u-next",
+          "text": "This agent has many steps now. How do you test something like that? That's next, in the last episode of this phase."
         }
       ]
     }
