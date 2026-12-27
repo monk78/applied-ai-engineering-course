@@ -35,7 +35,7 @@
       {
         "kind": "shell",
         "input": "docker compose --progress quiet up -d",
-        "output": "time=\"2026-12-27T09:52:33Z\" level=warning msg=\"Found orphan containers (assistant-db-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up.\"\n",
+        "output": "",
         "exitCode": 0
       },
       {
@@ -55,7 +55,7 @@
       {
         "kind": "shell",
         "input": "docker compose --progress quiet up -d",
-        "output": "time=\"2026-12-27T09:52:48Z\" level=warning msg=\"Found orphan containers (assistant-db-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up.\"\n",
+        "output": "",
         "exitCode": 0
       },
       {

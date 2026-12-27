@@ -1,0 +1,7 @@
+{"_up":[{"cmd":"uv sync -q; docker compose down -v; docker compose up -d --wait; sleep 2; uv run load.py"}],
+"leak":[{"cmd":"uv run main.py nearest Jonas 'Who gets a raise?'"}],
+"after":[{"cmd":"uv run main.py after Jonas 'Who gets a raise?'"}],
+"inside":[{"cmd":"uv run main.py inside Jonas 'Who gets a raise?'"}],
+"policy":[{"cmd":"docker compose exec -T db psql -U postgres < policy.sql"},{"cmd":"uv run main.py nearest Jonas 'Who gets a raise?'"}],
+"both":[{"cmd":"uv run main.py policy Jonas 'Who gets a raise?'"},{"cmd":"uv run main.py policy Maria 'Who gets a raise?'"}],
+"_down":[{"cmd":"docker compose down -v"}]}

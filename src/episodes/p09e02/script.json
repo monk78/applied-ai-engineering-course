@@ -1,0 +1,282 @@
+{
+  "id": "p09e02",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Permissions-aware retrieval",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Jonas asks our assistant: who gets a raise? And it answers, friendly and with a source: Lena gets nine percent, and you get two."
+        },
+        {
+          "id": "i-how",
+          "text": "Nobody has broken in. The assistant has done exactly what we built. It searched all the documents. Also the ones that Jonas should never see."
+        },
+        {
+          "id": "i-today",
+          "text": "Today we make sure that this can't happen. And not with a sentence in the prompt, but in the database."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-acl",
+          "text": "An access control list says for each document who may read it. In our case: which team may see which paper."
+        },
+        {
+          "id": "c-rls",
+          "text": "Row-level security means: the database itself decides, for each row, whether you may see it. No matter how you ask."
+        },
+        {
+          "id": "c-tenant",
+          "text": "And multi-tenancy means that several companies use the same program. Then the most important rule is: one never sees anything of the other."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not in the prompt?",
+      "beats": [
+        {
+          "id": "w-prompt",
+          "text": "You could write: don't tell Jonas anything about money. But you know from the episode about security: that's a request, not a lock."
+        },
+        {
+          "id": "w-rule",
+          "text": "So there's one simple rule. What a person isn't allowed to see never reaches the model. What it doesn't know, it can't tell."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The librarian",
+      "beats": [
+        {
+          "id": "a-tell",
+          "text": "Imagine a librarian who fetches files for you. The first one brings you everything, and says: please don't look at the red ones."
+        },
+        {
+          "id": "a-throw",
+          "text": "The second one fetches three files, looks at them, and throws away the red ones in front of the door. Often, you get nothing at all."
+        },
+        {
+          "id": "a-key",
+          "text": "And the third one has only the keys for your shelves. They can't bring you anything wrong, even if they try."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Where do we filter?",
+      "beats": [
+        {
+          "id": "d-question",
+          "text": "Here's the way of a question. The question becomes a vector, the database searches, and the model writes."
+        },
+        {
+          "id": "d-three",
+          "text": "We could filter in three places. In the prompt, that's too late. After the search, that's safe, but bad."
+        },
+        {
+          "id": "d-inside",
+          "text": "Or inside the search. The database looks only at what this person may see, and takes the best of that."
+        },
+        {
+          "id": "d-who",
+          "text": "For that, the search has to know who's asking. That's what we did last time, with single sign-on."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Two tables",
+      "beats": [
+        {
+          "id": "k-access",
+          "text": "So we need a second table. A paper, and a team. If two teams may see a paper, it has two rows."
+        },
+        {
+          "id": "k-role",
+          "text": "And we make our own user for the assistant. It may only read, and it doesn't own the tables. That will be important in a moment."
+        },
+        {
+          "id": "k-nearest",
+          "text": "And this is the search from phase five. The three nearest pieces, for a question. There's no person in it at all!"
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Two ways to filter",
+      "beats": [
+        {
+          "id": "l-after",
+          "text": "The first idea is this one. We search as always. And then, in Python, we throw away what Jonas may not see."
+        },
+        {
+          "id": "l-inside",
+          "text": "The second idea is one line in the query. Only papers that one of his teams may see. And only then comes the sorting, and the limit."
+        }
+      ]
+    },
+    {
+      "id": "terminal-leak",
+      "section": "terminal",
+      "heading": "The leak",
+      "beats": [
+        {
+          "id": "t-leak",
+          "text": "First, the search as we had it until now. Jonas asks who gets a raise. And there it is, in the third line."
+        },
+        {
+          "id": "t-after",
+          "text": "Now the first idea, throwing away afterwards. It's safe. But from three results, only one is left. The other places are lost."
+        },
+        {
+          "id": "t-inside",
+          "text": "And the second one, inside the search. Three results, and he may see all of them. That's what we want."
+        }
+      ]
+    },
+    {
+      "id": "policy",
+      "section": "terminal",
+      "heading": "The lock in the database",
+      "beats": [
+        {
+          "id": "p-forget",
+          "text": "But there's still a danger. Our program has ten queries, and next month eleven. One of them will forget the line."
+        },
+        {
+          "id": "p-policy",
+          "text": "So we put the rule into the database. A policy says: from this table, you only get rows from papers of your teams."
+        },
+        {
+          "id": "p-setting",
+          "text": "And the teams come from a setting that our program sets for each question."
+        }
+      ]
+    },
+    {
+      "id": "terminal-policy",
+      "section": "terminal",
+      "heading": "Forgetting is no problem",
+      "beats": [
+        {
+          "id": "t-policy",
+          "text": "Now look. We use the old query again, the one that forgets everything. And it finds nothing. Zero!"
+        },
+        {
+          "id": "t-safe",
+          "text": "That's the beautiful thing. Before, a mistake meant: everybody sees everything. Now it means: nobody sees anything. That, you'll notice, and it hurts nobody."
+        },
+        {
+          "id": "t-both",
+          "text": "And if we say who's asking, it works. Jonas gets his three, and Maria gets hers. The same question, the same query, and two different answers."
+        }
+      ]
+    },
+    {
+      "id": "mistake-owner",
+      "section": "mistakes",
+      "heading": "Mistake 1: the wrong user",
+      "beats": [
+        {
+          "id": "m-owner",
+          "text": "The first mistake: your program connects as the owner of the tables. For the owner, the policy doesn't count, and you don't notice it. So give your program its own user, and test with that one."
+        }
+      ]
+    },
+    {
+      "id": "mistake-set",
+      "section": "mistakes",
+      "heading": "Mistake 2: the setting stays",
+      "beats": [
+        {
+          "id": "m-set",
+          "text": "The second one: connections are used again, by the next person. If the setting stays, Jonas suddenly has Maria's teams. That's what the word true is for. It's only valid until the end of this transaction."
+        }
+      ]
+    },
+    {
+      "id": "mistake-copies",
+      "section": "mistakes",
+      "heading": "Mistake 3: the forgotten copies",
+      "beats": [
+        {
+          "id": "m-copies",
+          "text": "And the third one: caches. The answer for Maria is saved, and Jonas asks the same question. So the teams always belong in the key of the cache. Logs and traces are such copies, too."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Tomorrow, a second company uses the same database. They have papers, too, and also a team called management. What do you have to change, so that nothing goes wrong?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and look at the two tables.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-column",
+          "text": "Both tables get a new column, tenant, with the name of the company. And the policy gets a second condition: only rows of your own company."
+        },
+        {
+          "id": "o-token",
+          "text": "And where do we get the company from? From the ID token, so from the sign-in. Never from the question, or from the address in the browser."
+        },
+        {
+          "id": "o-test",
+          "text": "And then you write a test that tries to do it. Company A asks for a word that's only in the papers of company B. The right answer is: nothing."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "What a person may not see never reaches the model."
+        },
+        {
+          "id": "s-two",
+          "text": "Filter inside the search, and not afterwards."
+        },
+        {
+          "id": "s-three",
+          "text": "And let the database guard it, for the day when you forget something."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, the papers come by themselves, from the systems of the company. And if something changes there, we should know about it."
+        }
+      ]
+    }
+  ]
+}
