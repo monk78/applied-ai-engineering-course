@@ -1,0 +1,3 @@
+{"_sync":[{"cmd":"uv sync -q; uv run python -c \"from assistant import ask; ask('hi')\""}],
+"rehearse":[{"cmd":"uv run rehearse.py"}],
+"ready":[{"cmd":"uv run ready.py"}]}

@@ -1,0 +1,290 @@
+{
+  "id": "p08e09",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Demos, trust and handover",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Friday, the big meeting room. Fourteen people want to see our assistant. And you know: with these thirty minutes, it's decided whether they'll ever trust it."
+        },
+        {
+          "id": "i-two",
+          "text": "And after that comes something that's even harder. You leave. And it has to keep running without you."
+        },
+        {
+          "id": "i-today",
+          "text": "Today, we prepare both. A demo that shows the limits, too. And a handover that's more than a folder full of documents."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three ideas",
+      "beats": [
+        {
+          "id": "c-demo",
+          "text": "A demo isn't a tour through all the buttons. It's one real question of a real person, from the beginning to the end."
+        },
+        {
+          "id": "c-trust",
+          "text": "Trust doesn't come from perfect answers. It comes when people know what the thing can't do, and when it says so itself."
+        },
+        {
+          "id": "c-handover",
+          "text": "And handover means: other people can run it. Not that you've explained it to them. That they've done it."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why show the limits?",
+      "beats": [
+        {
+          "id": "w-first",
+          "text": "Suppose you only show what works. On Monday, Tom asks something else, and gets a wrong answer. From then on, he doesn't believe the good ones either."
+        },
+        {
+          "id": "w-know",
+          "text": "If he's seen on Friday that it sometimes finds nothing, that's no surprise on Monday. It works as promised."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Driving lessons",
+      "beats": [
+        {
+          "id": "a-explain",
+          "text": "Think of driving lessons. Your teacher can explain the clutch for hours. You learn it only when you're behind the wheel."
+        },
+        {
+          "id": "a-seat",
+          "text": "First, you watch. Then you drive, and the teacher sits next to you. And one day, the seat next to you is empty. That's a handover."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The last two weeks",
+      "beats": [
+        {
+          "id": "d-rehearse",
+          "text": "This is our plan. First, we rehearse the demo, with the real assistant, in the real room."
+        },
+        {
+          "id": "d-demo",
+          "text": "Then comes the demo. Jonas should give it, not us. If one of them shows it, everybody listens differently."
+        },
+        {
+          "id": "d-together",
+          "text": "After that, Priya runs it for a week, and we only watch."
+        },
+        {
+          "id": "d-alone",
+          "text": "And then, she's alone, and we can be reached by phone. Only now is it handed over."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "A demo is a script",
+      "beats": [
+        {
+          "id": "k-say",
+          "text": "Here's our demo. For every step, there's one sentence to say, a question, and what should come out."
+        },
+        {
+          "id": "k-real",
+          "text": "The first one is a real question. Jonas had it last week, and it took him ninety minutes. Everybody in the room knows that feeling."
+        },
+        {
+          "id": "k-limit",
+          "text": "The second one shows a limit, on purpose. There's nothing in the papers about chocolate."
+        },
+        {
+          "id": "k-check",
+          "text": "And the third one is about thinking for yourself. The nap study was only made with young students. Would it help people over sixty, too?"
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "The rehearsal",
+      "beats": [
+        {
+          "id": "l-ask",
+          "text": "This program plays the demo once. It asks the real assistant every question, and measures the time."
+        },
+        {
+          "id": "l-expect",
+          "text": "If we don't find in the answer what we expect, it says: not as planned."
+        }
+      ]
+    },
+    {
+      "id": "terminal-rehearse",
+      "section": "terminal",
+      "heading": "Not as planned",
+      "beats": [
+        {
+          "id": "t-good",
+          "text": "Let's rehearse. The nap: good, with its source. Chocolate: it doesn't find anything, just as we want it."
+        },
+        {
+          "id": "t-surprise",
+          "text": "And the third one? Not as planned! We thought that it would explain the study. But it says that it can't find that."
+        },
+        {
+          "id": "t-honest",
+          "text": "If you think about it, it's right. Nobody over sixty was in the study. Its answer is more honest than our plan."
+        },
+        {
+          "id": "t-change",
+          "text": "But imagine that moment in front of fourteen people. Now we know it, and we can change the sentence that we say before it. That's what rehearsals are for."
+        }
+      ]
+    },
+    {
+      "id": "promise",
+      "section": "terminal",
+      "heading": "What you say about the limits",
+      "beats": [
+        {
+          "id": "p-can",
+          "text": "And at the end of the demo, you say three sentences. This is what it's good at: finding the place in your two hundred papers."
+        },
+        {
+          "id": "p-cannot",
+          "text": "This is what it can't do: read scans and tables. And it doesn't know if a study was a good one."
+        },
+        {
+          "id": "p-you",
+          "text": "And this stays your job: click on the source, before you write it in a report."
+        }
+      ]
+    },
+    {
+      "id": "terminal-handover",
+      "section": "terminal",
+      "heading": "Who can do what?",
+      "beats": [
+        {
+          "id": "h-list",
+          "text": "And now the handover. This is a list of tasks. For each one, we write down who has already done it alone, while we only watched."
+        },
+        {
+          "id": "h-run",
+          "text": "And that's the truth, two weeks before the end. Five of six tasks aren't ready."
+        },
+        {
+          "id": "h-one",
+          "text": "Most of them hang on Priya alone. So what happens when she's on vacation? We need a second person."
+        },
+        {
+          "id": "h-backup",
+          "text": "And nobody has ever restored the backup. That's the most dangerous line of all. You'd find out on the worst day of the year."
+        }
+      ]
+    },
+    {
+      "id": "mistake-live",
+      "section": "mistakes",
+      "heading": "Mistake 1: improvising",
+      "beats": [
+        {
+          "id": "m-live",
+          "text": "The first mistake: somebody calls out a question, and you type it in. That's fine, and people love it. But only after your own three. And say before it: I don't know what's coming now either."
+        }
+      ]
+    },
+    {
+      "id": "mistake-human",
+      "section": "mistakes",
+      "heading": "Mistake 2: it sounds like a person",
+      "beats": [
+        {
+          "id": "m-human",
+          "text": "The second one: you say, it knows, or it thinks. Then people trust it like a colleague. Better say: it has found this in the papers."
+        }
+      ]
+    },
+    {
+      "id": "mistake-doc",
+      "section": "mistakes",
+      "heading": "Mistake 3: documents instead of practice",
+      "beats": [
+        {
+          "id": "m-doc",
+          "text": "And the third one: a hundred pages of documentation, on the last day. Write one page for each task, and let Priya work with it. Where she gets stuck, the page is wrong, and not Priya."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Plan the next week, so that all six tasks turn to okay. Who does what, on which day? And what do you do while they're working?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and make a small plan.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-lena",
+          "text": "First, a second person: Lena, because she already knows how to add users. On Monday, she starts and stops it, and reads the logs. Tuesday, she installs a new version."
+        },
+        {
+          "id": "o-backup",
+          "text": "On Wednesday, Priya restores the backup, on a second machine. On Thursday, Lena does the same. On Friday, they change the model together."
+        },
+        {
+          "id": "o-you",
+          "text": "And you? You sit next to them, and keep your hands off the keyboard. That's the hardest part."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "A good demo is one real question, and an honest limit."
+        },
+        {
+          "id": "s-two",
+          "text": "Rehearse with the real system. There's always a surprise."
+        },
+        {
+          "id": "s-three",
+          "text": "It's handed over when two people have done it alone."
+        },
+        {
+          "id": "s-next",
+          "text": "Next time, we go home with a full notebook. What of all this belongs in our product?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[[step]]
+say = "Jonas asked this last week. It took him 90 minutes."
+question = "Does a short nap help the memory?"
+expect = "[nap]"
+
+[[step]]
+say = "And this is what happens when we don't know."
+question = "Does chocolate help against tiredness?"
+expect = "can't find"
+
+[[step]]
+say = "Never trust it blindly. Look at who was in the study."
+question = "Would a nap help our colleagues over 60, too?"
+expect = "[nap]"

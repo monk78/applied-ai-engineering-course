@@ -1,0 +1,8 @@
+# who has done it alone, while we only watched?
+[tasks]
+"start and stop it" = ["Priya", "Sam"]
+"read the logs" = ["Priya", "Sam"]
+"install a new version" = ["Priya"]
+"restore the backup" = []
+"add a new user" = ["Priya", "Lena"]
+"change the model" = []
