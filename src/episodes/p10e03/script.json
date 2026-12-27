@@ -1,0 +1,293 @@
+{
+  "id": "p10e03",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Ingestion and search",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "The house is standing, and the lock works. But it's still empty. Today, the papers move in, and we search them."
+        },
+        {
+          "id": "i-parts",
+          "text": "You've already built all the parts for that. Reading the PDFs, the vectors, the worker, the hybrid search. Now they have to live behind the lock."
+        },
+        {
+          "id": "i-trap",
+          "text": "And there, a trap is waiting. It makes no error, and no test turns red. The search simply finds less. I'll show you how it looks."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three words, one new",
+      "beats": [
+        {
+          "id": "c-ingestion",
+          "text": "Ingestion, you know: from a PDF to chunks with vectors in our database."
+        },
+        {
+          "id": "c-hybrid",
+          "text": "Hybrid search, you know, too: by meaning and by words, together."
+        },
+        {
+          "id": "c-iterative",
+          "text": "New is the iterative scan. The search looks into the index, and if it hasn't found enough, it goes back, and gets more. Why it needs that, you'll see in a moment."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why filter in the database?",
+      "beats": [
+        {
+          "id": "w-after",
+          "text": "We could also search first, and throw away what Jonas isn't allowed to see. But one forgotten line, and he reads the raises."
+        },
+        {
+          "id": "w-inside",
+          "text": "Our lock is deeper. The search never gets the forbidden chunks at all. It can't forget anything, because it doesn't know that they exist."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Ten books from the shelf",
+      "beats": [
+        {
+          "id": "a-books",
+          "text": "Imagine a librarian. You ask for the best ten books about sleep. They bring you ten, and at the door, a guard takes away seven that aren't for you."
+        },
+        {
+          "id": "a-back",
+          "text": "Three are left. A good librarian doesn't shrug their shoulders. They go back to the shelf, again and again, until you have ten. That's an iterative scan."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "The way of a paper",
+      "beats": [
+        {
+          "id": "d-file",
+          "text": "A PDF lies in the folder of its team. That's how we know who may read it."
+        },
+        {
+          "id": "d-job",
+          "text": "For every file, there's a job."
+        },
+        {
+          "id": "d-worker",
+          "text": "The worker takes it, reads the text, and gets the vectors."
+        },
+        {
+          "id": "d-save",
+          "text": "And it saves the paper with its team. From here on, the lock works by itself."
+        },
+        {
+          "id": "d-search",
+          "text": "On the other side, there's Jonas, and his search goes through the same lock."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Saving a paper",
+      "beats": [
+        {
+          "id": "k-replace",
+          "text": "Here's how a paper is saved. If it's already there, the old one goes, and its chunks go with it. Then the new one comes."
+        },
+        {
+          "id": "k-together",
+          "text": "Both in one transaction. So there's never a moment with two versions, or with none. If you upload a paper twice, nothing bad happens."
+        },
+        {
+          "id": "k-worker",
+          "text": "And here's the worker. Look at who it is: a person that's only in the team of this paper. Not an admin who can do everything."
+        },
+        {
+          "id": "k-small",
+          "text": "So even if there's a mistake in the worker, a paper of the sleep lab can never land at the management."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "One search, two lists",
+      "beats": [
+        {
+          "id": "l-meaning",
+          "text": "The search by meaning. It sorts by distance, and takes the nearest. There's not a single word about teams here!"
+        },
+        {
+          "id": "l-scan",
+          "text": "Only this line is new: the iterative scan. We come back to it."
+        },
+        {
+          "id": "l-hybrid",
+          "text": "Then the two lists, by meaning and by words, become one. You know this from phase five."
+        },
+        {
+          "id": "l-paper",
+          "text": "And at most two chunks from the same paper. Otherwise, one long paper would take all the places."
+        }
+      ]
+    },
+    {
+      "id": "terminal-in",
+      "section": "terminal",
+      "heading": "The papers move in",
+      "beats": [
+        {
+          "id": "t-load",
+          "text": "Let's start. For each PDF, one job, and then the worker."
+        },
+        {
+          "id": "t-done",
+          "text": "Eight papers, from three teams. All done."
+        }
+      ]
+    },
+    {
+      "id": "terminal-ask",
+      "section": "terminal",
+      "heading": "Who finds what?",
+      "beats": [
+        {
+          "id": "q-nap",
+          "text": "Jonas asks: how long is the best nap? The paper from his sleep lab is at the top."
+        },
+        {
+          "id": "q-raise",
+          "text": "And now he asks what raise Lena gets. He gets something about charts. Not very helpful, but exactly right: he doesn't even notice that there's another paper."
+        },
+        {
+          "id": "q-maria",
+          "text": "Maria asks the same question. And there it is: nine percent."
+        }
+      ]
+    },
+    {
+      "id": "crowd",
+      "section": "terminal",
+      "heading": "Now it gets crowded",
+      "beats": [
+        {
+          "id": "r-crowd",
+          "text": "Now the trap. Another team moves in, with two hundred papers about almost the same topic. They're invented, just for practice. And Jonas can't see them."
+        },
+        {
+          "id": "r-off",
+          "text": "We want five results. The normal index search looks at the nearest forty chunks. Almost all of them belong to the other team, and the lock takes them away. Three are left."
+        },
+        {
+          "id": "r-on",
+          "text": "And with the iterative scan, it goes on searching: five of five."
+        },
+        {
+          "id": "r-silent",
+          "text": "Here, the two missing ones weren't important. But with twelve thousand papers, it could be exactly the right one. And there's no error, only a worse answer."
+        }
+      ]
+    },
+    {
+      "id": "mistake-late",
+      "section": "mistakes",
+      "heading": "Mistake 1: filter too late",
+      "beats": [
+        {
+          "id": "m-late",
+          "text": "The first mistake: search first, then filter in Python. Then you have too few results again, and the forbidden text was already in your program, and maybe in your logs."
+        }
+      ]
+    },
+    {
+      "id": "mistake-one",
+      "section": "mistakes",
+      "heading": "Mistake 2: tested alone",
+      "beats": [
+        {
+          "id": "m-one",
+          "text": "The second one: you only test with your own account and ten papers. This trap needs neighbours. So test with a lot of data, and as a person with few permissions."
+        }
+      ]
+    },
+    {
+      "id": "mistake-tell",
+      "section": "mistakes",
+      "heading": "Mistake 3: the friendly hint",
+      "beats": [
+        {
+          "id": "m-tell",
+          "text": "And the third one sounds so friendly: “There are two more results, but you may not see them.” Then Jonas knows that there's a paper about his raise. And sometimes, that's already the secret."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Write a small program that removes a paper. With a person, and the name of the paper. What should it say when Jonas tries to remove the raises?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here. Hint: you need no line of code for the permissions."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-code",
+          "text": "Here it is. We delete by name, in the session of the person. And we ask how many rows are gone."
+        },
+        {
+          "id": "o-jonas",
+          "text": "Jonas tries it: there's no such paper. It doesn't say “forbidden”, because even that would be a hint."
+        },
+        {
+          "id": "o-maria",
+          "text": "Maria is allowed to do it. And her next search doesn't find it anymore: the chunks went with the paper."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "z-one",
+          "text": "The team comes with the file, and the lock does the rest."
+        },
+        {
+          "id": "z-two",
+          "text": "The worker gets only the permissions for its paper."
+        },
+        {
+          "id": "z-three",
+          "text": "An index and a filter need an iterative scan. Otherwise, you quietly find less."
+        },
+        {
+          "id": "z-next",
+          "text": "Now we have papers, and we find the right passages. Next time, somebody starts to think with them: the research agent."
+        }
+      ]
+    }
+  ]
+}

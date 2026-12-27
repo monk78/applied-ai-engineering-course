@@ -199,7 +199,7 @@ export const Architecture = () => {
       edges={[
         { from: "p", to: "n", at: at("d-people", "Nginx"), tone: "neutral" },
         { from: "n", to: "a", at: at("d-people", "API."), tone: "neutral" },
-        { from: "a", to: "d", at: at("d-db", "database."), tone: "amber", exit: "left", enter: "top" },
+        { from: "a", to: "d", at: at("d-db", "database."), tone: "amber", exit: "bottom", enter: "right" },
         { from: "w", to: "d", at: at("d-worker", "reads"), tone: "green" },
         { from: "a", to: "m", at: at("d-model", "runs"), tone: "violet", exit: "bottom", enter: "top" },
       ]}

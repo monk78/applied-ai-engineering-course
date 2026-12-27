@@ -1,0 +1,8 @@
+{"_up":[{"cmd":"docker stop final-db-1 >/dev/null 2>&1; cp .env.example .env; uv lock -q; uv sync -q; docker compose down -v; docker compose --progress quiet up -d --wait; bash migrate.sh"}],
+"ingest":[{"cmd":"uv run load_papers.py"},{"cmd":"uv run -m assistant.worker --stop-when-empty"}],
+"jonas":[{"cmd":"uv run search.py Jonas 'How long is the best nap?'"},{"cmd":"uv run search.py Jonas 'What raise does Lena get?'"}],
+"maria":[{"cmd":"uv run search.py Maria 'What raise does Lena get?'"}],
+"crowd":[{"cmd":"docker compose exec -T db psql -qU postgres < database/big_archive.sql"},{"cmd":"uv run compare.py"}],
+"_solve":[{"cmd":"cp solution/remove.py ."}],
+"solution":[{"cmd":"uv run remove.py Jonas raises"},{"cmd":"uv run remove.py Maria raises"},{"cmd":"uv run search.py Maria 'What raise does Lena get?'"}],
+"_down":[{"cmd":"docker compose exec -T db psql -U postgres -c 'select team,count(*) from chunks right join papers p on p.id=paper_id group by 1'; docker compose down -v"}]}
