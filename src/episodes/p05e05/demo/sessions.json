@@ -1,0 +1,58 @@
+{
+  "_setup": [
+    {
+      "cmd": "docker compose down -v; docker compose up -d --wait; uv sync -q"
+    }
+  ],
+  "alone": [
+    {
+      "cmd": "uv run alone.py 'Which error bars does seaborn show by default?'"
+    }
+  ],
+  "ingest": [
+    {
+      "cmd": "uv run ingest.py"
+    }
+  ],
+  "_warm": [
+    {
+      "cmd": "uv run ask.py 'hello'"
+    },
+    {
+      "start": {
+        "cmd": "uv run uvicorn main:app",
+        "ready": "startup complete"
+      }
+    }
+  ],
+  "ask": [
+    {
+      "cmd": "uv run ask.py 'Which error bars does seaborn show by default?'"
+    }
+  ],
+  "unknown": [
+    {
+      "cmd": "uv run ask.py 'How much does seaborn cost?'"
+    }
+  ],
+  "noexit": [
+    {
+      "cmd": "uv run noexit.py 'How much does seaborn cost?'"
+    }
+  ],
+  "lost": [
+    {
+      "cmd": "uv run ask.py 'Which effect sizes are supported?'"
+    }
+  ],
+  "api": [
+    {
+      "cmd": "curl -s localhost:8000/questions --json '{\"text\": \"What is EagerPy?\"}' | jq -c '.text, .sources[0]'"
+    }
+  ],
+  "solution": [
+    {
+      "cmd": "uv run solution.py 'Can HDBSCAN find clusters of different densities?'"
+    }
+  ]
+}
