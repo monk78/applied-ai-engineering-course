@@ -7,118 +7,286 @@
       "heading": "Testing and evaluating agents",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-hard",
+          "text": "How do you test something that decides by itself? That may take another way tomorrow? And that needs a minute for every answer?"
+        },
+        {
+          "id": "i-answer",
+          "text": "Many people only look at the final answer. If it sounds right, they're happy. Today you'll see why that's dangerous."
+        },
+        {
+          "id": "i-plan",
+          "text": "We do two things. Fast tests for our own code, with no model at all. And an evaluation for the way that the agent takes."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Three new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-path",
+          "text": "The trajectory is the way of an agent. Which tools did it call, and in which order? I'll simply call it the path."
+        },
+        {
+          "id": "c-eval",
+          "text": "Trajectory evaluation means: we check the path, and not only the answer."
+        },
+        {
+          "id": "c-record",
+          "text": "And a recorded response is a real answer of the model, saved in a file. In a test, we play it back."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Right answer, wrong way",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-know",
+          "text": "Imagine that your agent answers a question about seaborn. The answer is correct. But it never searched. It just remembered something from its training."
+        },
+        {
+          "id": "w-luck",
+          "text": "So it was luck. For the next question, it does the same, and invents something. If you only check answers, you don't notice."
+        },
+        {
+          "id": "w-both",
+          "text": "The answer tells you what came out. The path tells you if you can trust it."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "A maths exam",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-exam",
+          "text": "You know this from school. In a maths exam, the result alone wasn't enough. You had to show your work."
+        },
+        {
+          "id": "a-copy",
+          "text": "Because the right number can also be copied from your neighbour, or guessed."
+        },
+        {
+          "id": "a-work",
+          "text": "The teacher wants to see the steps. And we want to see them from our agent."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Two kinds of checks",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-agent",
+          "text": "In the middle is our agent. It has two connections to the world: the model, and the tools."
+        },
+        {
+          "id": "r-test",
+          "text": "For a test, we replace both. The model is a recording, and the tools are small fakes. That's fast, and it always gives the same result."
+        },
+        {
+          "id": "r-code",
+          "text": "So a test checks our code: the loop, the limits, and the errors."
+        },
+        {
+          "id": "r-eval",
+          "text": "For an evaluation, everything is real. It's slow, and it can change. But it checks the model, and our rules."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-agent",
       "section": "code",
-      "heading": "TODO",
+      "heading": "An agent that can be tested",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-same",
+          "text": "This is our loop by hand. Only two things are new."
+        },
+        {
+          "id": "k-inject",
+          "text": "First, the model and the tool are parameters now. Normally, they're the real ones. A test can put something else there."
+        },
+        {
+          "id": "k-path",
+          "text": "Second, the agent writes down its path. Every tool that it calls goes into a list. And the result has both, the answer and the path."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-record",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Recording and playing back",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-record",
+          "text": "The recorder is simple. It asks the real model, and saves every reply. In the end, they're all in a file."
+        },
+        {
+          "id": "l-replay",
+          "text": "And in the test, we do the opposite. We read the file, and give back one reply after the other."
+        },
+        {
+          "id": "l-tool",
+          "text": "The tool is a fake, too. The wrong title gives an error, and the right one gives some text."
+        },
+        {
+          "id": "l-assert",
+          "text": "And then we check. Did the agent ask twice? First with the wrong title, then with the right one? Yes, that's the repair from episode fifty-five."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "terminal-test",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Two tests without a model",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-record",
+          "text": "We record once. That takes some time, because the real model answers. Three replies are saved."
+        },
+        {
+          "id": "t-test",
+          "text": "And now the tests. Two passed, in less than two seconds. Without a model, without a database, and without costs."
+        },
+        {
+          "id": "t-stop",
+          "text": "The second one checks our limit, by the way. A fake model asks for a tool forever. And after six steps, the loop stops."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "code-evaluate",
+      "section": "terminal",
+      "heading": "The way of the real agent",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "e-cases",
+          "text": "Now the evaluation. For every question, we write down the path that we expect. For the last one, the path is empty. Nobody needs a paper to say hello."
+        },
+        {
+          "id": "e-run",
+          "text": "Then the real agent answers all five. And look. Two of them are bad."
+        },
+        {
+          "id": "e-bad",
+          "text": "For seaborn and for Pingouin, there was no tool at all. The agent answered from its memory. And our rules say very clearly that it must not."
+        },
+        {
+          "id": "e-learn",
+          "text": "Both answers sound good. The one about Pingouin was even right. But the one about seaborn was wrong. Only the path told me that something is strange."
+        }
+      ]
+    },
+    {
+      "id": "mistake-exact",
+      "section": "mistakes",
+      "heading": "Mistake 1: one way only",
+      "beats": [
+        {
+          "id": "x-exact",
+          "text": "Mistake one. You expect exactly one path, for a question with many good ones. Then two searches instead of one are suddenly an error."
+        },
+        {
+          "id": "x-loose",
+          "text": "Check what matters. This tool must be there. And that one must not."
+        }
+      ]
+    },
+    {
+      "id": "mistake-live",
+      "section": "mistakes",
+      "heading": "Mistake 2: the real model in every test",
+      "beats": [
+        {
+          "id": "y-live",
+          "text": "Mistake two. Your normal tests ask the real model. Then they're slow, they cost money, and sometimes they fail for no reason."
+        },
+        {
+          "id": "y-split",
+          "text": "Recorded tests run with every change. The evaluation runs when you change the prompt, the tools, or the model."
+        }
+      ]
+    },
+    {
+      "id": "mistake-old",
+      "section": "mistakes",
+      "heading": "Mistake 3: old recordings",
+      "beats": [
+        {
+          "id": "z-old",
+          "text": "Mistake three. You change the prompt, but you keep the old recording. The test is still green. But the real model would now say something else."
+        },
+        {
+          "id": "z-new",
+          "text": "So record again, when something changes that the model can see."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "u-task",
+          "text": "Your turn. Our evaluation compares the whole path. Make it more relaxed. One set of tools that must be used, and one set that must not be used."
+        },
+        {
+          "id": "u-hint",
+          "text": "One hint. In Python, you can compare sets directly."
+        },
+        {
+          "id": "u-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-need",
+          "text": "Everything that we need must be in the set of used tools. That's the first part."
+        },
+        {
+          "id": "o-not",
+          "text": "And between the used tools and the forbidden ones, there must be nothing in common."
+        },
+        {
+          "id": "o-both",
+          "text": "So two searches are fine. But a search and a delete are not."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "v-one",
+          "text": "Test your own code with recorded replies. That's fast, and always the same."
+        },
+        {
+          "id": "v-two",
+          "text": "Evaluate the real agent, and look at its path. A good answer alone can be luck."
+        },
+        {
+          "id": "v-end",
+          "text": "And that's the end of phase six. You've built an agent by hand, and with LangGraph. With memory, with a human, and with tests."
+        },
+        {
+          "id": "v-next",
+          "text": "But it only runs on your computer. In phase seven, we bring it to production. And we start by putting it into a box, with Docker."
         }
       ]
     }

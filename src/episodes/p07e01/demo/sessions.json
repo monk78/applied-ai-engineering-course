@@ -1,0 +1,6 @@
+{"_setup":[{"cmd":"docker compose down -v; docker image rm -f big assistant; docker build -q -t big -f big.Dockerfile .; docker build -q -t assistant ."}],
+"size":[{"cmd":"docker images --format 'table {{.Repository}}\\t{{.Size}}' | grep -e REPO -e big -e assistant"}],
+"cache":[{"cmd":"echo '# one new line' >> assistant/main.py"},{"cmd":"time docker build -q -t big -f big.Dockerfile ."},{"cmd":"time docker build -q -t assistant ."}],
+"up":[{"cmd":"docker compose --progress quiet up -d --wait"},{"cmd":"docker compose ps -a --format 'table {{.Service}}\\t{{.Status}}'"}],
+"use":[{"cmd":"curl -F file=@papers/seaborn.pdf localhost:8000/papers"},{"cmd":"sleep 20; curl localhost:8000/jobs/1"},{"cmd":"curl localhost:8000/questions --json '{\"text\": \"Which error bars does seaborn show by default?\"}'"}],
+"who":[{"cmd":"docker compose exec api whoami"},{"cmd":"docker compose exec api ls"}]}

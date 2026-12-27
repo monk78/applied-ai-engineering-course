@@ -444,7 +444,7 @@ const capture = (id: string) => {
       const served = serverStep(step) ?? consoleStep(step);
       if (served) return served;
       if (step.cmd) {
-        const r = spawnSync("bash", ["-c", `${step.cmd} 2>&1`], { cwd: demoDir, env, encoding: "utf8" });
+        const r = spawnSync("bash", ["-c", `exec 2>&1; ${step.cmd}`], { cwd: demoDir, env, encoding: "utf8" });
         return [{ kind: "shell", input: step.cmd, output: clean(r.stdout), exitCode: r.status ?? 1 }];
       }
       if (step.ask) {

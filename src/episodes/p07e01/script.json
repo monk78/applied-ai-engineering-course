@@ -1,0 +1,321 @@
+{
+  "id": "p07e01",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Packaging with Docker",
+      "beats": [
+        {
+          "id": "i-works",
+          "text": "Welcome to phase seven. Our assistant works. On my computer. And probably on yours."
+        },
+        {
+          "id": "i-other",
+          "text": "But a server has another Python version, or none at all. Other libraries, other settings. And suddenly, the same program doesn't start."
+        },
+        {
+          "id": "i-plan",
+          "text": "So today, we pack everything that it needs into one box. Then it runs the same way everywhere."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Four words",
+      "beats": [
+        {
+          "id": "c-image",
+          "text": "You already know Docker from our database. An image is a finished box, with a program and everything around it. A container is a running copy of it."
+        },
+        {
+          "id": "c-file",
+          "text": "New is the Dockerfile. It's the recipe for an image. Line by line, it says how to build it."
+        },
+        {
+          "id": "c-layer",
+          "text": "Every line in this recipe makes a layer. Docker remembers each layer, and uses it again next time, if nothing has changed."
+        },
+        {
+          "id": "c-compose",
+          "text": "And with Docker Compose, we start several containers together. For our database, we've already used it."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not simply copy the code?",
+      "beats": [
+        {
+          "id": "w-copy",
+          "text": "You could copy the code to a server, and install Python there by hand. For one server, on one day, that works."
+        },
+        {
+          "id": "w-second",
+          "text": "But with the second server, you forget one step. And in half a year, nobody knows what's installed there."
+        },
+        {
+          "id": "w-same",
+          "text": "An image never changes. The one that you've tested is exactly the one that runs in production."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "Lasagne",
+      "beats": [
+        {
+          "id": "a-lasagne",
+          "text": "Think of a lasagne. It has layers, one above the other. And every layer needs time."
+        },
+        {
+          "id": "a-top",
+          "text": "If you only want different cheese on top, that's easy. You change the last layer. But if you want to change the bottom, you have to start again."
+        },
+        {
+          "id": "a-rule",
+          "text": "So what rarely changes goes to the bottom. And what changes every day goes to the top."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Our application in boxes",
+      "beats": [
+        {
+          "id": "r-db",
+          "text": "This is our whole application. The database, as before."
+        },
+        {
+          "id": "r-api",
+          "text": "Next to it, the API. And the worker, which reads new papers. Both use the same image, with a different start command."
+        },
+        {
+          "id": "r-setup",
+          "text": "Then there's one small helper. It creates the tables, and stops. Only after that, the others start."
+        },
+        {
+          "id": "r-model",
+          "text": "The language model stays outside. Our containers reach it over the network, like any other service."
+        }
+      ]
+    },
+    {
+      "id": "code-big",
+      "section": "code",
+      "heading": "The first try",
+      "beats": [
+        {
+          "id": "b-first",
+          "text": "Here's a Dockerfile that many people write. It works. We take a big Python image, copy everything, and install the libraries."
+        },
+        {
+          "id": "b-two",
+          "text": "But it has two problems. It copies the code first, and installs after that. So every small change installs everything again."
+        },
+        {
+          "id": "b-tools",
+          "text": "And the finished image contains many tools that our program never needs."
+        }
+      ]
+    },
+    {
+      "id": "lines-small",
+      "section": "line-by-line",
+      "heading": "A better recipe",
+      "beats": [
+        {
+          "id": "l-slim",
+          "text": "Now the better one. We start with the slim image. It has Python, and not much more."
+        },
+        {
+          "id": "l-deps",
+          "text": "Then we copy only two files, the ones that list our libraries. And we install them. This layer only changes when a library changes."
+        },
+        {
+          "id": "l-byte",
+          "text": "This line lets Python prepare the libraries now, and not at every start. On my busy computer, the start went from more than twenty seconds to a few."
+        },
+        {
+          "id": "l-second",
+          "text": "Here, a second image begins. It takes only the finished libraries from the first one. Tools like {uv|you vee} stay behind."
+        },
+        {
+          "id": "l-user",
+          "text": "Then we create a normal user. Inside a container, you're the administrator by default. If somebody breaks in, that's not what you want."
+        },
+        {
+          "id": "l-code",
+          "text": "And only at the end comes our code. The part that changes every day."
+        }
+      ]
+    },
+    {
+      "id": "lines-compose",
+      "section": "line-by-line",
+      "heading": "All containers together",
+      "beats": [
+        {
+          "id": "m-app",
+          "text": "In the compose file, we describe once what all our containers have in common. The image, and the settings."
+        },
+        {
+          "id": "m-env",
+          "text": "Look at the address of the database. It isn't localhost anymore. Inside Compose, every service is reachable by its name."
+        },
+        {
+          "id": "m-order",
+          "text": "The API waits until the setup is finished. And the health check asks our API regularly if it's still alive."
+        }
+      ]
+    },
+    {
+      "id": "terminal-size",
+      "section": "terminal",
+      "heading": "Big and small",
+      "beats": [
+        {
+          "id": "t-size",
+          "text": "First, the size. The simple image has almost two gigabytes. The better one has about four hundred megabytes."
+        },
+        {
+          "id": "t-change",
+          "text": "Now I change one line of code, and build both again. The big one installs everything again."
+        },
+        {
+          "id": "t-fast",
+          "text": "And the small one is done almost at once. It takes all the layers from last time, and only copies our code."
+        }
+      ]
+    },
+    {
+      "id": "terminal-up",
+      "section": "terminal",
+      "heading": "One command",
+      "beats": [
+        {
+          "id": "u-up",
+          "text": "And now, one command starts everything. The database, the setup, the API and the worker."
+        },
+        {
+          "id": "u-status",
+          "text": "The setup has finished with zero, so without an error. And the others are running."
+        },
+        {
+          "id": "u-paper",
+          "text": "Let's use it. We upload a paper, and the worker reads it in the background. A moment later, it's done."
+        },
+        {
+          "id": "u-ask",
+          "text": "Then we ask a question. And the answer comes from our container, with sources."
+        }
+      ]
+    },
+    {
+      "id": "mistake-secret",
+      "section": "mistakes",
+      "heading": "Mistake 1: secrets in the image",
+      "beats": [
+        {
+          "id": "x-secret",
+          "text": "Mistake one. You copy everything, and your file with the keys is copied, too. Now everybody who gets the image has your keys. Even if you delete the file in a later layer."
+        },
+        {
+          "id": "x-ignore",
+          "text": "So we have a dockerignore file. What's in there never gets into the image."
+        }
+      ]
+    },
+    {
+      "id": "mistake-data",
+      "section": "mistakes",
+      "heading": "Mistake 2: data in the container",
+      "beats": [
+        {
+          "id": "y-data",
+          "text": "Mistake two. You save files inside the container. With the next version, there's a new container, and the files are gone."
+        },
+        {
+          "id": "y-volume",
+          "text": "Data belongs into a volume, or into a database. A container is something that you can throw away."
+        }
+      ]
+    },
+    {
+      "id": "mistake-latest",
+      "section": "mistakes",
+      "heading": "Mistake 3: any version",
+      "beats": [
+        {
+          "id": "z-any",
+          "text": "Mistake three. You write only python, without a version. Today, you get one version, and next year another one."
+        },
+        {
+          "id": "z-fix",
+          "text": "Write the version down. And install from the lock file, so the libraries are the same, too."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Somebody changes one word in our code, and another person adds a library. Which layers are built again, in each case?"
+        },
+        {
+          "id": "e-look",
+          "text": "Look at the better Dockerfile again, and go through it from top to bottom."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and think about it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-code",
+          "text": "With a change in the code, only the last copy is done again. Everything above comes from memory."
+        },
+        {
+          "id": "o-lib",
+          "text": "With a new library, the list of libraries changes. So from there, everything has to be built again."
+        },
+        {
+          "id": "o-why",
+          "text": "One changed layer means that all layers after it are new, too. That's why the order matters so much."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "v-one",
+          "text": "A Dockerfile is a recipe. Every line is a layer, and what rarely changes comes first."
+        },
+        {
+          "id": "v-two",
+          "text": "Build in one image, and run in a small second one. As a normal user, and without secrets."
+        },
+        {
+          "id": "v-next",
+          "text": "Now our box runs everywhere. Next time, we choose a place for it, and bring it to the internet."
+        }
+      ]
+    }
+  ]
+}
