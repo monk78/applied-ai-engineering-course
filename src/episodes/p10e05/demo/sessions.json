@@ -1,0 +1,7 @@
+{"_up":[{"cmd":"docker stop final-db-1 >/dev/null 2>&1; cp .env.example .env; uv lock -q; uv sync -q; docker compose down -v; docker compose --progress quiet up -d --wait; bash migrate.sh; uv run load_papers.py; uv run -m assistant.worker --stop-when-empty; uv run -m assistant.security Lena everybody > lena.txt"}],
+"api":[{"start":{"cmd":"uv run fastapi run assistant/main.py","ready":"Application startup complete","name":"api"}},{"cmd":"curl localhost:8000/research/1"},{"cmd":"uv run -m assistant.security Jonas everybody sleep-lab > jonas.txt"},{"cmd":"uv run client.py $(cat jonas.txt) 'Does a short nap help the memory?'"}],
+"evaluate":[{"cmd":"uv run evaluate.py"}],
+"broken":[{"cmd":"sed -i 's/ After every sentence, write .*\\[1\\]\\.//' assistant/agent.py"},{"cmd":"uv run pytest -q"},{"cmd":"uv run evaluate.py"}],
+"_solve":[{"cmd":"cp solution/my_list.py assistant/my_list.py"}],
+"solution":[{"start":{"cmd":"uv run fastapi run assistant/my_list.py","ready":"Application startup complete","name":"api"}},{"cmd":"curl localhost:8000/research -H \"Authorization: Bearer $(cat jonas.txt)\""},{"cmd":"curl localhost:8000/research -H \"Authorization: Bearer $(cat lena.txt)\""}],
+"_down":[{"cmd":"docker compose down -v"}]}

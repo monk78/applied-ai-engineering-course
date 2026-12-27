@@ -1,0 +1,16 @@
+services:
+  db:
+    image: pgvector/pgvector:pg19
+    environment:
+      POSTGRES_PASSWORD: only-for-development
+    ports:
+      - "5432:5432"
+    volumes:
+      - database:/var/lib/postgresql
+      - ./database/roles.sql:/docker-entrypoint-initdb.d/roles.sql
+    healthcheck:
+      test: pg_isready -U postgres
+      interval: 2s
+
+volumes:
+  database:

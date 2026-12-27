@@ -1,0 +1,304 @@
+{
+  "id": "p10e05",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "API, streaming and evaluation",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Our agent works. But only for people who like to type commands. At Halden, that's one person, and it's Priya."
+        },
+        {
+          "id": "i-door",
+          "text": "So today, the agent gets a door for everybody: an API, with a login, and with live updates."
+        },
+        {
+          "id": "i-exam",
+          "text": "And it gets something that most AI projects forget: an exam. Before every change goes out, it has to pass it."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three parts that you know",
+      "beats": [
+        {
+          "id": "c-api",
+          "text": "The API with FastAPI, from phase two. Whoever comes in has to show a token."
+        },
+        {
+          "id": "c-stream",
+          "text": "Streaming, from phase four: we send every step as soon as it's done. One line, one piece of JSON."
+        },
+        {
+          "id": "c-eval",
+          "text": "The evaluation, from phase five: questions with known answers."
+        },
+        {
+          "id": "c-new",
+          "text": "What's new is the exam for permissions. The same question, asked by two different people, has to get two different answers."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why isn't a test enough?",
+      "beats": [
+        {
+          "id": "w-tests",
+          "text": "Our tests check the code. They're fast, and they're always right. But they don't know if the answers are any good."
+        },
+        {
+          "id": "w-prompt",
+          "text": "One changed sentence in a prompt breaks no test at all. And still, everything can get worse. I'll show you that today, live."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The driving test",
+      "beats": [
+        {
+          "id": "a-theory",
+          "text": "It's like a driving licence. The tests are the theory: do you know the rules? The evaluation is the real drive, with an examiner in the car."
+        },
+        {
+          "id": "a-both",
+          "text": "You need both. And nobody would say: they've passed the theory, so let them drive the bus."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Two calls, one pause",
+      "beats": [
+        {
+          "id": "d-start",
+          "text": "The first call starts a research. The answer is the plan, and a number."
+        },
+        {
+          "id": "d-pause",
+          "text": "Now the pause. The browser can be closed, and the server restarted. Everything is in the database."
+        },
+        {
+          "id": "d-approve",
+          "text": "The second call says: yes, this plan. And from now on, the answer comes piece by piece."
+        },
+        {
+          "id": "d-lines",
+          "text": "Each step is one line: a note, another note, and then the report."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "The door",
+      "beats": [
+        {
+          "id": "k-token",
+          "text": "First: who's there? The token comes with every request. If it's wrong or too old: please sign in again."
+        },
+        {
+          "id": "k-person",
+          "text": "And from it comes the person, with their teams. From here on, everything runs with the borrowed card."
+        },
+        {
+          "id": "k-team",
+          "text": "And here you see what you get for the careful work before: this function only asks for the research. If it's someone else's, the database says there's nothing. So: four hundred four."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "The second call",
+      "beats": [
+        {
+          "id": "l-approve",
+          "text": "This is the second call. Is it my research, and is it still open? Only then does it start."
+        },
+        {
+          "id": "l-stream",
+          "text": "The graph gives us its steps, one after another. And we pass each one on at once, as a line of JSON."
+        },
+        {
+          "id": "l-save",
+          "text": "When the report comes, we save it. Then it's still there tomorrow."
+        },
+        {
+          "id": "l-order",
+          "text": "And note the order: all the checks come before the stream. Once the first line is out, we can't say four hundred four anymore."
+        }
+      ]
+    },
+    {
+      "id": "terminal-api",
+      "section": "terminal",
+      "heading": "Watching the agent work",
+      "beats": [
+        {
+          "id": "t-closed",
+          "text": "The API is running. Without a token, nobody comes in."
+        },
+        {
+          "id": "t-token",
+          "text": "At Halden, the token comes from the company's login. For our test, we make one ourselves."
+        },
+        {
+          "id": "t-watch",
+          "text": "And now Jonas asks. Look at the times on the left. First the plan, then one note after another, and at the end the report."
+        },
+        {
+          "id": "t-feel",
+          "text": "It isn't faster. But you see that something is happening. Waiting feels much shorter when something moves."
+        }
+      ]
+    },
+    {
+      "id": "exam",
+      "section": "terminal",
+      "heading": "The exam",
+      "beats": [
+        {
+          "id": "x-cases",
+          "text": "Here's the exam: a question, the teams, and what has to be in the report. Look at the first two: the same question. With the sleep lab, there has to be a source. Without it: “I can't find that.”"
+        },
+        {
+          "id": "x-run",
+          "text": "Five questions. In the exam, the plan is approved automatically. And all five are correct."
+        }
+      ]
+    },
+    {
+      "id": "broken",
+      "section": "terminal",
+      "heading": "One small sentence",
+      "beats": [
+        {
+          "id": "b-change",
+          "text": "Now I'm the nice colleague who tidies up. This prompt is so long! I take out one sentence. It's only a prompt, what could happen?"
+        },
+        {
+          "id": "b-tests",
+          "text": "The tests: all green. The review: looks good. Off to production!"
+        },
+        {
+          "id": "b-eval",
+          "text": "But the exam says something else. Suddenly, the right answers are missing. Without this sentence, the model doesn't write its sources anymore, and our code throws the sentences away."
+        },
+        {
+          "id": "b-tricky",
+          "text": "And look closely: the forbidden questions are still “correct”. An assistant that never answers never tells a secret, either. So you always need both kinds of questions."
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "section": "terminal",
+      "heading": "An exam for every change",
+      "beats": [
+        {
+          "id": "p-when",
+          "text": "So the exam goes into the pipeline. It runs when the assistant or the exam itself has changed."
+        },
+        {
+          "id": "p-where",
+          "text": "And it runs on Halden's own computer. Because it needs the model, and neither the papers nor the questions leave the building."
+        }
+      ]
+    },
+    {
+      "id": "mistake-stream",
+      "section": "mistakes",
+      "heading": "Mistake 1: an error in the middle",
+      "beats": [
+        {
+          "id": "m-stream",
+          "text": "The first mistake: you think that “two hundred” means that everything went well. In a stream, it only says: it has begun. If the last line isn't a report, something went wrong, and your page has to say so."
+        }
+      ]
+    },
+    {
+      "id": "mistake-easy",
+      "section": "mistakes",
+      "heading": "Mistake 2: an exam that's too kind",
+      "beats": [
+        {
+          "id": "m-easy",
+          "text": "The second one: five questions that you've chosen because they work. Take the ones from real life. Every complaint from Halden becomes a new case."
+        }
+      ]
+    },
+    {
+      "id": "mistake-hundred",
+      "section": "mistakes",
+      "heading": "Mistake 3: always one hundred percent",
+      "beats": [
+        {
+          "id": "m-hundred",
+          "text": "And the third one: with two hundred questions, you'll never have a hundred percent. Then set a limit, for quality. But for the permissions, there's no limit. One single secret is one too many."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Jonas closes his browser, and forgets the number of his research. Add an address that gives him a list: his questions, and if they're done."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here. How do you make sure that he only sees his own?"
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-code",
+          "text": "Here it is. We simply ask for all of them! And because it's the session of this person, “all” means: all of theirs."
+        },
+        {
+          "id": "o-run",
+          "text": "Jonas sees his research, and it's done. And Lena gets an empty list."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "z-one",
+          "text": "Two calls, with a pause between them that may take days."
+        },
+        {
+          "id": "z-two",
+          "text": "Send every step at once, and check everything before the first line."
+        },
+        {
+          "id": "z-three",
+          "text": "Tests check the code, and the exam checks the answers. And also who gets them."
+        },
+        {
+          "id": "z-next",
+          "text": "Everything is ready. There's only one thing left, and it's the last episode: launch."
+        }
+      ]
+    }
+  ]
+}

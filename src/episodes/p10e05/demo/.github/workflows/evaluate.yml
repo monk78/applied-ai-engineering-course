@@ -1,0 +1,16 @@
+name: evaluate
+on:
+  pull_request:
+    paths: ["assistant/**", "evaluation/**"]
+jobs:
+  evaluate:
+    runs-on: [self-hosted, gpu] # Halden's own computer: the papers and the model stay in the building
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: cp .env.example .env
+      - run: docker compose up -d --wait
+      - run: bash migrate.sh
+      - run: uv run load_papers.py
+      - run: uv run -m assistant.worker --stop-when-empty
+      - run: uv run evaluate.py
