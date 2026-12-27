@@ -2,6 +2,7 @@ import re
 import sys
 import time
 from operator import add
+from pathlib import Path
 from typing import Annotated, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -79,4 +80,4 @@ if __name__ == "__main__":
             print(f"{time.monotonic() - begin:3.0f}s {node}")
             for finding in update.get("findings", []):
                 print("    ", finding["question"], "->", finding["source"])
-    print(update["report"])
+    Path("report.md").write_text(update["report"])

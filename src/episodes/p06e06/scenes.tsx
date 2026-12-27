@@ -280,8 +280,8 @@ export const TerminalTwice = () => {
         />
       </Layer>
       <Layer at={run}>
-        <Terminals height={260} panes={[{ title: "Terminal", plays: [{ session: "twice", at: run + 4 }] }]} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 330 }}>
+        <Terminals height={320} panes={[{ title: "Terminal", plays: [{ session: "twice", at: run + 4 }] }]} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 370 }}>
           <Phrases
             lines={[
               { at: at("p-why", "first"), text: "The node starts again from its first line", tone: "red" },

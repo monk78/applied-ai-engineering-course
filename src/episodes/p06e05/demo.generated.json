@@ -68,8 +68,8 @@
       {
         "kind": "shell",
         "input": "docker compose exec db psql -U assistant -c 'select thread_id, count(*) from checkpoints group by 1'",
-        "output": "ERROR:  relation \"checkpoints\" does not exist\nLINE 1: select thread_id, count(*) from checkpoints group by 1\n                                        ^\n",
-        "exitCode": 1
+        "output": " thread_id  | count \n------------+-------\n research-1 |     4\n monday     |     6\n tuesday    |     3\n(3 rows)\n\n",
+        "exitCode": 0
       }
     ]
   }
