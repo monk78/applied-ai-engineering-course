@@ -161,7 +161,7 @@
         },
         {
           "id": "t-cost",
-          "text": "But look at the last line. Two model calls instead of one, and more than twice as many tokens."
+          "text": "But look at the last line. Two model calls instead of one, and more than three times as many tokens."
         }
       ]
     },
