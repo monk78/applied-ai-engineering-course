@@ -1,14 +1,35 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "agenda.toml": "minutes = 90\n\n[[block]]\ntitle = \"What we have seen: 98 minutes per question\"\nminutes = 10\nwho = \"us\"\nresult = \"Everybody knows the numbers\"\n\n[[block]]\ntitle = \"Which step hurts most? Notes, then votes\"\nminutes = 20\nwho = \"them\"\nresult = \"One step that we work on\"\n\n[[block]]\ntitle = \"Break\"\nminutes = 5\n\n[[block]]\ntitle = \"What must never happen?\"\nminutes = 15\nwho = \"them\"\nresult = \"A list of limits\"\n\n[[block]]\ntitle = \"Sketch the pilot: who, what, how long?\"\nminutes = 25\nwho = \"them\"\nresult = \"Names, papers, and a date\"\n\n[[block]]\ntitle = \"Read the decisions aloud\"\nminutes = 10\nwho = \"all\"\nresult = \"Decision log, with owners\"\n",
+    "check.py": "import sys\nimport tomllib\nfrom pathlib import Path\n\nagenda = tomllib.loads(Path(sys.argv[1]).read_text())\nproblems = []\n\nfor block in agenda[\"block\"]:\n    print(f\"{block['minutes']:4} min  {block['title']}\")\n    if block[\"title\"] != \"Break\" and \"result\" not in block:\n        problems.append(f\"no result: {block['title']}\")\n\nplanned = sum(block[\"minutes\"] for block in agenda[\"block\"])\nif planned > agenda[\"minutes\"] - 5:\n    problems.append(f\"{planned} of {agenda['minutes']} minutes planned, no room for delays\")\n\nours = sum(block[\"minutes\"] for block in agenda[\"block\"] if block.get(\"who\") == \"us\")\nif ours > planned / 3:\n    problems.append(f\"we talk for {100 * ours // planned} percent of the time\")\n\nprint(\"\\n\" + (\"\\n\".join(f\"- {problem}\" for problem in problems) or \"A good plan\"))\n",
+    "decisions.csv": "decision,why,owner,until\n\"We work on: find the place again\",11 of 14 votes,Maria,done\n\"Pilot with Jonas, Lena and Tom\",three different topics,Maria,8 January\n\"Start with 6 papers, then add scans\",scans need one more step,Jonas,8 January\nPapers don't leave our building,contracts with hospitals,Priya,done\nEvery answer shows its source,nobody trusts it otherwise,Jonas,done\nWhich server may we use?,,Priya,\nWho answers questions in the pilot?,,,15 January\n",
+    "first_agenda.toml": "minutes = 90\n\n[[block]]\ntitle = \"Welcome, and who we are\"\nminutes = 20\nwho = \"us\"\n\n[[block]]\ntitle = \"Demo of our product\"\nminutes = 40\nwho = \"us\"\n\n[[block]]\ntitle = \"Technology and roadmap\"\nminutes = 25\nwho = \"us\"\n\n[[block]]\ntitle = \"Questions\"\nminutes = 15\nwho = \"all\"\n",
+    "log.py": "import csv\nfrom pathlib import Path\n\nfor row in csv.DictReader(Path(\"decisions.csv\").open()):\n    missing = [name for name in (\"owner\", \"until\") if not row[name]]\n    status = \"OPEN, no \" + \" and no \".join(missing) if missing else f\"{row['owner']}, {row['until']}\"\n    print(f\"{row['decision']:37} {status}\")\n",
+    "pyproject.toml": "[project]\nname = \"workshop\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\n"
   },
   "sessions": {
-    "run": [
+    "first": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
-        "output": "",
+        "input": "uv run check.py first_agenda.toml",
+        "output": "  20 min  Welcome, and who we are\n  40 min  Demo of our product\n  25 min  Technology and roadmap\n  15 min  Questions\n\n- no result: Welcome, and who we are\n- no result: Demo of our product\n- no result: Technology and roadmap\n- no result: Questions\n- 100 of 90 minutes planned, no room for delays\n- we talk for 85 percent of the time\n",
+        "exitCode": 0
+      }
+    ],
+    "second": [
+      {
+        "kind": "shell",
+        "input": "uv run check.py agenda.toml",
+        "output": "  10 min  What we have seen: 98 minutes per question\n  20 min  Which step hurts most? Notes, then votes\n   5 min  Break\n  15 min  What must never happen?\n  25 min  Sketch the pilot: who, what, how long?\n  10 min  Read the decisions aloud\n\nA good plan\n",
+        "exitCode": 0
+      }
+    ],
+    "log": [
+      {
+        "kind": "shell",
+        "input": "uv run log.py",
+        "output": "We work on: find the place again      Maria, done\nPilot with Jonas, Lena and Tom        Maria, 8 January\nStart with 6 papers, then add scans   Jonas, 8 January\nPapers don't leave our building       Priya, done\nEvery answer shows its source         Jonas, done\nWhich server may we use?              OPEN, no until\nWho answers questions in the pilot?   OPEN, no owner\n",
         "exitCode": 0
       }
     ]

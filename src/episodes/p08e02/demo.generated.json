@@ -1,14 +1,33 @@
 {
   "python": "Python 3.14.6",
   "files": {
-    "main.py": "# TODO\n"
+    "observed.csv": "task,step,minutes,who\nnap study,search for papers,9,Jonas\nnap study,open and skim papers,31,Jonas\nnap study,find the exact place again,42,Jonas\nnap study,copy it with the source,8,Jonas\ncoffee and sleep,search for papers,12,Jonas\ncoffee and sleep,open and skim papers,24,Jonas\ncoffee and sleep,ask a colleague,6,Jonas\ncoffee and sleep,find the exact place again,55,Jonas\ncoffee and sleep,copy it with the source,11,Jonas\nnight shifts,search for papers,7,Lena\nnight shifts,open and skim papers,38,Lena\nnight shifts,find the exact place again,29,Lena\nnight shifts,copy it with the source,9,Lena\nlight at night,search for papers,10,Tom\nlight at night,open and skim papers,27,Tom\nlight at night,ask a colleague,14,Tom\nlight at night,find the exact place again,47,Tom\nlight at night,copy it with the source,7,Tom\n",
+    "pyproject.toml": "[project]\nname = \"discovery\"\nversion = \"0.1.0\"\nrequires-python = \">=3.14\"\n",
+    "what_if.py": "from where import steps, total\n\nfor step, minutes in steps.items():\n    print(f\"{step:27} twice as fast saves {100 * minutes / 2 / total:3.0f}%\")\n",
+    "where.py": "import csv\nfrom collections import defaultdict\nfrom pathlib import Path\nfrom statistics import median\n\nrows = list(csv.DictReader(Path(\"observed.csv\").open()))\n\nsteps: dict[str, int] = defaultdict(int)\ntasks: dict[str, int] = defaultdict(int)\nfor row in rows:\n    steps[row[\"step\"]] += int(row[\"minutes\"])\n    tasks[row[\"task\"]] += int(row[\"minutes\"])\n\ntotal = sum(steps.values())\nfor step, minutes in sorted(steps.items(), key=lambda item: item[1], reverse=True):\n    share = 100 * minutes // total\n    print(f\"{step:27} {minutes:4} min  {share:3}%  {'█' * (share // 2)}\")\n\nprint(f\"\\nminutes per task: {sorted(tasks.values())}, median {median(tasks.values()):.0f}\")\n"
   },
   "sessions": {
-    "run": [
+    "see": [
       {
         "kind": "shell",
-        "input": "python3 main.py",
-        "output": "",
+        "input": "head -6 observed.csv",
+        "output": "task,step,minutes,who\nnap study,search for papers,9,Jonas\nnap study,open and skim papers,31,Jonas\nnap study,find the exact place again,42,Jonas\nnap study,copy it with the source,8,Jonas\ncoffee and sleep,search for papers,12,Jonas\n",
+        "exitCode": 0
+      }
+    ],
+    "where": [
+      {
+        "kind": "shell",
+        "input": "uv run where.py",
+        "output": "find the exact place again   173 min   44%  ██████████████████████\nopen and skim papers         120 min   31%  ███████████████\nsearch for papers             38 min    9%  ████\ncopy it with the source       35 min    9%  ████\nask a colleague               20 min    5%  ██\n\nminutes per task: [83, 90, 105, 108], median 98\n",
+        "exitCode": 0
+      }
+    ],
+    "what_if": [
+      {
+        "kind": "shell",
+        "input": "uv run what_if.py | grep twice",
+        "output": "search for papers           twice as fast saves   5%\nopen and skim papers        twice as fast saves  16%\nfind the exact place again  twice as fast saves  22%\ncopy it with the source     twice as fast saves   5%\nask a colleague             twice as fast saves   3%\n",
         "exitCode": 0
       }
     ]

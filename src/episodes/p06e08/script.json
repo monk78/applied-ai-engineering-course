@@ -153,7 +153,7 @@
         },
         {
           "id": "t-test",
-          "text": "And now the tests. Two passed, in less than two seconds. Without a model, without a database, and without costs."
+          "text": "And now the tests. Two passed, in about three seconds. Without a model, without a database, and without costs."
         },
         {
           "id": "t-stop",
