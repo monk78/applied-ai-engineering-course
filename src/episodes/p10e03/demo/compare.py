@@ -1,8 +1,7 @@
-from people import PEOPLE
-
 from assistant.database import session_for
 from assistant.llm import embed
 from assistant.search import by_meaning
+from people import PEOPLE
 
 vector = embed(["How long is the best nap?"], kind="query")[0]
 for scan in ["off", "strict_order"]:

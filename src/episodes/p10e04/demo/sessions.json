@@ -1,0 +1,10 @@
+{"_up":[{"cmd":"docker stop final-db-1 >/dev/null 2>&1; cp .env.example .env; uv lock -q; uv sync -q; docker compose down -v; docker compose --progress quiet up -d --wait; bash migrate.sh; uv run load_papers.py; uv run -m assistant.worker --stop-when-empty"}],
+"test":[{"cmd":"uv run pytest -q tests/test_report.py"}],
+"ask":[{"cmd":"uv run ask.py Jonas nap 'Does a short nap help the memory, and for whom?'"}],
+"other":[{"cmd":"uv run approve.py Lena nap"}],
+"approve":[{"cmd":"uv run approve.py Jonas nap"}],
+"lena":[{"cmd":"uv run ask.py Lena sleep 'Does a short nap help the memory, and for whom?'"},{"cmd":"uv run approve.py Lena sleep"}],
+"audit":[{"cmd":"docker compose exec db psql -U postgres -c 'SELECT person, action, paper FROM audit ORDER BY id'"}],
+"_solve":[{"cmd":"cp solution/approve.py ."}],
+"solution":[{"cmd":"uv run ask.py Jonas nap2 'How long should a nap be?'"},{"cmd":"uv run approve.py Jonas nap2 2 3"}],
+"_down":[{"cmd":"docker compose down -v"}]}

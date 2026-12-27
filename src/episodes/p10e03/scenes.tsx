@@ -307,11 +307,11 @@ export const Crowd = () => {
       <Layer at={0} until={at("r-crowd", "moves")}>
         <Demo
           filename="compare.py"
-          from={7}
-          to={12}
+          from={6}
+          to={10}
           focus={[
-            { lines: [8], at: at("r-crowd", "trap."), tone: "amber" },
-            { lines: [10], at: at("r-off", "five"), tone: "blue" },
+            { lines: [7], at: at("r-crowd", "trap."), tone: "amber" },
+            { lines: [9], at: at("r-off", "five"), tone: "blue" },
           ]}
         />
       </Layer>

@@ -1,10 +1,10 @@
 import sys
 
-from people import PEOPLE
 from sqlalchemy import delete
 
 from assistant.database import session_for
 from assistant.models import Paper
+from people import PEOPLE
 
 name, paper = sys.argv[1:]
 with session_for(PEOPLE[name]) as session:

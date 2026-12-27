@@ -1,9 +1,8 @@
 import sys
 
-from people import PEOPLE
-
 from assistant.database import session_for
 from assistant.search import hybrid
+from people import PEOPLE
 
 name, question = sys.argv[1:]
 with session_for(PEOPLE[name]) as session:
