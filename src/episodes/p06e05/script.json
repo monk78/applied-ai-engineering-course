@@ -7,118 +7,293 @@
       "heading": "Persistence and memory",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-chat",
+          "text": "Until now, our agent forgets everything. You ask a question, you get an answer, and the program is over."
+        },
+        {
+          "id": "i-need",
+          "text": "But a real assistant should remember what you said yesterday. And if the server restarts in the middle of a long research, it shouldn't start again from zero."
+        },
+        {
+          "id": "i-plan",
+          "text": "Both problems have the same solution. We save the state, after every step. And we already have a place for it: our {PostgreSQL|post-gress Q L} database."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Four new words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-check",
+          "text": "A checkpoint is a saved copy of the state. LangGraph makes one after every step."
+        },
+        {
+          "id": "c-saver",
+          "text": "The checkpointer is the part that saves it. Ours writes into {PostgreSQL.|post-gress Q L.}"
+        },
+        {
+          "id": "c-thread",
+          "text": "A thread is one conversation, with its own checkpoints. Every thread has an ID. It has nothing to do with the threads of an operating system."
+        },
+        {
+          "id": "c-store",
+          "text": "And a store is for things that you want to remember across all conversations."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why not simply a list?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-list",
+          "text": "Couldn't we keep the messages in a list, in the memory of our program? Yes, until the program restarts."
+        },
+        {
+          "id": "w-many",
+          "text": "Or until there are two servers. The first question goes to one server, and the second question to the other one. And that one knows nothing."
+        },
+        {
+          "id": "w-db",
+          "text": "In the database, every server finds the same state."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "Saving a game",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-game",
+          "text": "You know this from computer games. The game saves after every level. If the power goes out, you don't start at level one."
+        },
+        {
+          "id": "a-slot",
+          "text": "And there are several save slots. One for you, and one for your sister. Those are the threads."
+        },
+        {
+          "id": "a-profile",
+          "text": "But your name and your language are in your profile. They're the same in every game. That's the store."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Two kinds of memory",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-graph",
+          "text": "On the left is our graph. After every step, a checkpoint goes to the database."
+        },
+        {
+          "id": "r-thread",
+          "text": "The checkpoints belong to a thread. Monday has its own, and Tuesday has its own."
+        },
+        {
+          "id": "r-short",
+          "text": "This is the short-term memory. It only knows one conversation."
+        },
+        {
+          "id": "r-long",
+          "text": "And below, there's the store. It belongs to a user, and not to a thread. That's the long-term memory."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-graph",
       "section": "code",
-      "heading": "TODO",
+      "heading": "A graph that chats",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "k-state",
+          "text": "This graph is as small as possible. The state is a list of messages. And there's one node, which answers."
+        },
+        {
+          "id": "k-nothing",
+          "text": "And look, there's nothing about saving in here. The node doesn't know that somebody saves its state."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-save",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Four new lines",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-config",
+          "text": "First, the config. It says which thread we mean."
+        },
+        {
+          "id": "l-saver",
+          "text": "Then, we open the checkpointer, with the address of our database. And setup creates its tables, if they aren't there yet."
+        },
+        {
+          "id": "l-compile",
+          "text": "Here's the important part. We compile the graph with the checkpointer. From now on, every step is saved."
+        },
+        {
+          "id": "l-only",
+          "text": "And when we call it, we only send the new message. The old ones come from the database."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "terminal-chat",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Monday and Tuesday",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-monday",
+          "text": "On Monday, I tell it about my paper. It's about sleep. Then the program ends."
+        },
+        {
+          "id": "t-again",
+          "text": "Now I start it again, in the same thread. What am I writing about? And it still knows."
+        },
+        {
+          "id": "t-tuesday",
+          "text": "But in the thread Tuesday, it knows nothing. Another thread, another memory."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-crash",
+      "section": "terminal",
+      "heading": "A power cut",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "p-graph",
+          "text": "And now the power cut. This graph has two steps. A long search, and then a summary."
+        },
+        {
+          "id": "p-gone",
+          "text": "The search is done. But in the summary, the program dies."
+        },
+        {
+          "id": "p-resume",
+          "text": "We start it again. It sees that the summary is still waiting, and does only that. The long search doesn't run a second time."
+        },
+        {
+          "id": "p-none",
+          "text": "For that, we call the graph with None instead of new data. That means: go on where you stopped."
+        }
+      ]
+    },
+    {
+      "id": "terminal-store",
+      "section": "terminal",
+      "heading": "Across all threads",
+      "beats": [
+        {
+          "id": "s-put",
+          "text": "The last part is the store. For the user Anna, we save one fact. She wants answers in French."
+        },
+        {
+          "id": "s-get",
+          "text": "Another start of the program, and the fact is still there. Without any thread."
+        },
+        {
+          "id": "s-ben",
+          "text": "And for Ben, there's nothing. The memory of one user must never reach another one."
+        }
+      ]
+    },
+    {
+      "id": "mistake-ram",
+      "section": "mistakes",
+      "heading": "Mistake 1: saving in memory",
+      "beats": [
+        {
+          "id": "x-ram",
+          "text": "Mistake one. In many examples, you'll see an in-memory saver. It's nice for tests. But after a restart, everything is gone."
+        }
+      ]
+    },
+    {
+      "id": "mistake-thread",
+      "section": "mistakes",
+      "heading": "Mistake 2: trusting the thread ID",
+      "beats": [
+        {
+          "id": "y-id",
+          "text": "Mistake two. The browser sends you the ID of a thread, and you simply open it. But whose thread is it?"
+        },
+        {
+          "id": "y-check",
+          "text": "With a guessed ID, somebody could read a stranger's conversation. Always check that the thread belongs to the user."
+        }
+      ]
+    },
+    {
+      "id": "mistake-grow",
+      "section": "mistakes",
+      "heading": "Mistake 3: remembering everything",
+      "beats": [
+        {
+          "id": "z-long",
+          "text": "Mistake three. A thread gets longer and longer. And you send all of it to the model, every time."
+        },
+        {
+          "id": "z-cut",
+          "text": "That's slow and expensive. So summarise the old messages, or send only the last ones. And delete old threads."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-task",
+          "text": "Your turn. Bring both memories together. The chat should know the language of the user, even in a new thread."
+        },
+        {
+          "id": "e-hint",
+          "text": "One hint. Read the fact from the store before you ask the model, and put it into the rules."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and try it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-read",
+          "text": "We open the store, and get the fact of this user. If there's nothing, then we take English."
+        },
+        {
+          "id": "o-rules",
+          "text": "And it becomes part of the system message. The messages of the thread come after it."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "u-one",
+          "text": "A checkpointer saves the state after every step. So a graph can go on after a crash."
+        },
+        {
+          "id": "u-two",
+          "text": "A thread remembers one conversation. A store remembers a user."
+        },
+        {
+          "id": "u-next",
+          "text": "And if a graph can stop and go on later, then it can also wait. Next time, it waits for a human, who says yes or no."
         }
       ]
     }

@@ -294,15 +294,15 @@ export const TerminalLimit = () => {
     <>
       <Demo
         filename="endless.py"
-        from={10}
-        to={18}
+        from={12}
+        to={16}
         focus={[
           { lines: [13], at: at("b-forget", "goes"), tone: "red" },
           { lines: [16], at: at("b-error", "ten"), tone: "amber" },
         ]}
-        height={390}
+        height={430}
       />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 415 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 340 }}>
         <Terminals
           height={170}
           panes={[{ title: "Terminal", plays: [{ session: "endless", at: at("b-forget", "always") }] }]}
@@ -381,12 +381,12 @@ export const Solution = () => {
     <>
       <Demo
         filename="retry.py"
-        from={1}
+        from={6}
         to={9}
         focus={[{ lines: [7], at: at("o-policy", "argument,"), tone: "green" }]}
-        height={370}
+        height={280}
       />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 400 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 350 }}>
         <Phrases
           lines={[
             { at: at("o-other", "same"), text: "Broken? The same again", tone: "blue" },

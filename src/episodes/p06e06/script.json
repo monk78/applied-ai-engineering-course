@@ -1,0 +1,321 @@
+{
+  "id": "p06e06",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Human in the loop",
+      "beats": [
+        {
+          "id": "i-free",
+          "text": "Our agent decides more and more by itself. That's nice, as long as it only reads."
+        },
+        {
+          "id": "i-more",
+          "text": "But what if it sends an email? Or starts a research that takes an hour, and costs real money? Then somebody should look at it first."
+        },
+        {
+          "id": "i-plan",
+          "text": "Today, our graph makes a plan, stops, and asks a human. Yes, no, or like this, please."
+        }
+      ]
+    },
+    {
+      "id": "concept",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-loop",
+          "text": "Human in the loop means: at an important point, a person decides, not the model."
+        },
+        {
+          "id": "c-inter",
+          "text": "An interrupt is a stop in the middle of a graph. The graph saves its state, and waits. A minute, or a week."
+        },
+        {
+          "id": "c-resume",
+          "text": "And to resume means that the graph goes on. With the answer of the human."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not simply input?",
+      "beats": [
+        {
+          "id": "w-input",
+          "text": "Python can already ask a question, with the function input. So why don't we use that?"
+        },
+        {
+          "id": "w-block",
+          "text": "Because then, the program has to stay open and wait. On a server, for every user. And if it restarts, the question is gone."
+        },
+        {
+          "id": "w-stop",
+          "text": "An interrupt really stops. Nothing is running anymore. Only the state is there, in the database."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "A form on a desk",
+      "beats": [
+        {
+          "id": "a-form",
+          "text": "Imagine that you need a signature. You put the form on your boss's desk, and you go home."
+        },
+        {
+          "id": "a-sign",
+          "text": "The next day, it's signed. Or there's a note on it: only half as much, please."
+        },
+        {
+          "id": "a-stand",
+          "text": "You didn't stand in front of the desk all night. That would be the function input."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "A plan, and a stop",
+      "beats": [
+        {
+          "id": "r-plan",
+          "text": "First, the model makes a plan. Three searches, for example."
+        },
+        {
+          "id": "r-stop",
+          "text": "Then comes the node approve. There, the graph stops. The question goes out to the human."
+        },
+        {
+          "id": "r-yes",
+          "text": "If they say yes, we search. And they can also change the plan."
+        },
+        {
+          "id": "r-no",
+          "text": "And if they say stop, we go straight to the end."
+        }
+      ]
+    },
+    {
+      "id": "code-plan",
+      "section": "code",
+      "heading": "The plan",
+      "beats": [
+        {
+          "id": "k-ask",
+          "text": "The first node is an old friend. The model gets the question, and writes three short searches."
+        },
+        {
+          "id": "k-state",
+          "text": "They go into the state, as the plan. Until here, nothing has cost much."
+        }
+      ]
+    },
+    {
+      "id": "lines-approve",
+      "section": "line-by-line",
+      "heading": "One line that waits",
+      "beats": [
+        {
+          "id": "l-inter",
+          "text": "And here's the new part. The function interrupt. We give it what the human should see: a question, and the plan."
+        },
+        {
+          "id": "l-wait",
+          "text": "In this line, the graph stops. Everything after it happens later. Maybe in another program."
+        },
+        {
+          "id": "l-back",
+          "text": "When it goes on, interrupt returns what the human has answered."
+        },
+        {
+          "id": "l-stop",
+          "text": "Then we decide. Stop? Then we go to the end."
+        },
+        {
+          "id": "l-command",
+          "text": "Otherwise, we return a command. It does two things in one: it says where to go, and it changes the state. If the human has sent a new plan, we take that one."
+        }
+      ]
+    },
+    {
+      "id": "lines-ask",
+      "section": "line-by-line",
+      "heading": "Asking and answering",
+      "beats": [
+        {
+          "id": "m-ask",
+          "text": "Now the program around it. For a new question, we send the question. You know that."
+        },
+        {
+          "id": "m-resume",
+          "text": "But for an answer, we send a command with resume. What's inside comes out of interrupt."
+        },
+        {
+          "id": "m-thread",
+          "text": "Both need the same thread. That's how the graph finds its state again. So this only works with a checkpointer."
+        },
+        {
+          "id": "m-result",
+          "text": "And if the graph is waiting, there's an interrupt in the result. We show it to the user."
+        }
+      ]
+    },
+    {
+      "id": "terminal-ask",
+      "section": "terminal",
+      "heading": "Is this plan okay?",
+      "beats": [
+        {
+          "id": "t-ask",
+          "text": "Let's ask how we can compare two groups of patients. The model makes a plan. And then, the program is over."
+        },
+        {
+          "id": "t-look",
+          "text": "Look at the plan. The second search wants to use ArviZ. But that's a library for a special kind of statistics, and nobody asked for it. You know that. The model doesn't."
+        },
+        {
+          "id": "t-change",
+          "text": "So we change it. Two searches, in our own words. This is a new start of the program, with the same thread."
+        },
+        {
+          "id": "t-done",
+          "text": "And it goes on, with our plan. It finds Pingouin for the test, and seaborn for the picture."
+        }
+      ]
+    },
+    {
+      "id": "terminal-twice",
+      "section": "terminal",
+      "heading": "A trap",
+      "beats": [
+        {
+          "id": "p-code",
+          "text": "There's one trap that you should know. This node first sends an email, and then asks."
+        },
+        {
+          "id": "p-run",
+          "text": "Let's run it. The email is sent. The boss says yes. And the email is sent again."
+        },
+        {
+          "id": "p-why",
+          "text": "Why? When a graph goes on, the node starts again from its first line. Only interrupt remembers its answer."
+        },
+        {
+          "id": "p-fix",
+          "text": "So everything that must happen only once belongs after the interrupt. Or better, into its own node."
+        }
+      ]
+    },
+    {
+      "id": "mistake-late",
+      "section": "mistakes",
+      "heading": "Mistake 1: asking too late",
+      "beats": [
+        {
+          "id": "x-late",
+          "text": "Mistake one. You ask after the expensive step. Then the human can only say: too bad."
+        },
+        {
+          "id": "x-before",
+          "text": "Ask before the money is gone, or before something can't be undone."
+        }
+      ]
+    },
+    {
+      "id": "mistake-often",
+      "section": "mistakes",
+      "heading": "Mistake 2: asking too often",
+      "beats": [
+        {
+          "id": "y-often",
+          "text": "Mistake two. You ask before every small step. After ten questions, people click yes without reading."
+        },
+        {
+          "id": "y-rare",
+          "text": "So let the agent read and search freely. And ask only where it matters."
+        }
+      ]
+    },
+    {
+      "id": "mistake-try",
+      "section": "mistakes",
+      "heading": "Mistake 3: catching the interrupt",
+      "beats": [
+        {
+          "id": "z-try",
+          "text": "Mistake three. You put a try around interrupt, and catch every exception. But inside, LangGraph uses an exception to stop."
+        },
+        {
+          "id": "z-swallow",
+          "text": "So you catch it, and the graph never waits. Keep interrupt outside of such a block."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Suppose that our assistant can delete a paper. Design the approve step for that. What does the human see? And what can they answer?"
+        },
+        {
+          "id": "e-hint",
+          "text": "One hint. They need enough to decide. The ID alone isn't enough."
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and write it down."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-see",
+          "text": "Show the title of the paper, who uploaded it, and that this can't be undone."
+        },
+        {
+          "id": "o-answer",
+          "text": "Two answers are enough. Delete, or keep. And if nobody answers, then nothing happens."
+        },
+        {
+          "id": "o-node",
+          "text": "The deleting itself is in its own node, after the approval. So it can't happen twice."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "u-one",
+          "text": "Interrupt stops the graph, and shows something to a human. Resume brings the answer back."
+        },
+        {
+          "id": "u-two",
+          "text": "Between them, nothing runs. The state waits in the database."
+        },
+        {
+          "id": "u-three",
+          "text": "And after the stop, the node starts again from the beginning. So be careful with what comes before."
+        },
+        {
+          "id": "u-next",
+          "text": "Now we have all the parts. Next time, we put them together: a research with several steps, and a report with sources."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{"_setup":[{"cmd":"docker compose down -v; docker compose up -d --wait; uv sync -q; uv run ingest.py"}],
+"plan":[{"cmd":"uv run ask.py job-1 ask 'How can I compare two groups of patients, and draw the result?'"},
+{"cmd":"uv run ask.py job-1 change 't-test for two groups' 'error bars in a plot'"}],
+"twice":[{"cmd":"uv run twice.py"}]}
