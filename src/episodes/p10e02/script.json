@@ -140,7 +140,7 @@
     },
     {
       "id": "migrate",
-      "section": "code",
+      "section": "line-by-line",
       "heading": "Two different users",
       "beats": [
         {
