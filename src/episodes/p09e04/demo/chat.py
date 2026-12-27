@@ -10,20 +10,22 @@ from openai import OpenAI
 
 llm = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 RULES = (
-    "You help people at work. First use a tool that fits. Then answer in one short sentence, "
-    "only from its result. If the result doesn't answer the question, say: I can't find that."
+    "You help people at Halden Biolabs. If a tool fits the question, use it, and answer in one "
+    "short sentence from its result. If no tool fits, say that you can't help."
 )
 
 
-async def main(url: str, question: str) -> None:
-    login = {"Authorization": f"Bearer {os.environ.get('TOKEN', '')}"}
-    transport = streamable_http_client(url, http_client=httpx2.AsyncClient(headers=login))
-    async with Client(transport) as server:
+async def main(server: str, question: str) -> None:
+    login = {"Authorization": f"Bearer {os.environ.get('TOKEN', 'nobody')}"}
+    transport = streamable_http_client(
+        f"http://{server}/mcp", http_client=httpx2.AsyncClient(headers=login)
+    )
+    async with Client(transport) as client:
         tools = [
             {"type": "function", "function": {
                 "name": tool.name, "description": tool.description, "parameters": tool.input_schema,
             }}
-            for tool in (await server.list_tools()).tools
+            for tool in (await client.list_tools()).tools
         ]
         messages = [{"role": "system", "content": RULES}, {"role": "user", "content": question}]
         while True:
@@ -35,7 +37,7 @@ async def main(url: str, question: str) -> None:
             messages.append(reply)
             for call in reply.tool_calls:
                 print(f"-> {call.function.name} {call.function.arguments}")
-                result = await server.call_tool(call.function.name, json.loads(call.function.arguments))
+                result = await client.call_tool(call.function.name, json.loads(call.function.arguments))
                 text = "\n".join(part.text for part in result.content)
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": text})
 

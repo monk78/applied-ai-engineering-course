@@ -8,9 +8,9 @@ PEOPLE = {
     "token-of-maria": ("Maria", ["everybody", "sleep-lab", "management"]),
 }
 
+HERE = "http://localhost:8000/mcp"
 settings = AuthSettings(
-    issuer_url="http://localhost:5556",
-    resource_server_url="http://localhost:8000/mcp",
+    issuer_url="http://localhost:5556", resource_server_url=HERE, validate_token_resource=True
 )
 
 
@@ -19,7 +19,7 @@ class Tokens:
         if token not in PEOPLE:
             return None
         name, teams = PEOPLE[token]
-        return AccessToken(token=token, client_id=name, scopes=teams)
+        return AccessToken(token=token, client_id=name, scopes=teams, resource=HERE)
 
 
 def my_teams() -> list[str]:

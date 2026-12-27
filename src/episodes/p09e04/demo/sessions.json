@@ -1,7 +1,10 @@
-{
-  "run": [
-    {
-      "cmd": "python3 main.py"
-    }
-  ]
-}
+{"_sync":[{"cmd":"uv sync -q; uv run python -c 'import papers'"}],
+"first":[{"start":{"cmd":"uv run first.py","ready":"startup complete"}},
+{"cmd":"curl -s localhost:8000/mcp -d '{}'"},
+{"cmd":"TOKEN=token-of-jonas uv run chat.py localhost:8000 'Does a short nap help the memory?'"},
+{"cmd":"TOKEN=token-of-jonas uv run chat.py localhost:8000 'Who gets a raise at Halden?'"}],
+"clock":[{"start":{"cmd":"uv run clock.py","ready":"startup complete"}},
+{"cmd":"uv run chat.py localhost:8001 'Which day is today?'"}],
+"second":[{"start":{"cmd":"uv run main.py","ready":"startup complete"}},
+{"cmd":"TOKEN=token-of-jonas uv run chat.py localhost:8000 'Who gets a raise at Halden?'"},
+{"cmd":"TOKEN=token-of-maria uv run chat.py localhost:8000 'Who gets a raise at Halden?'"}]}
