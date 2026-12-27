@@ -14,3 +14,4 @@ export * from "./Subtitles";
 export * from "./Terminal";
 export * from "./Text";
 export * from "./Tokens";
+export * from "./Timeline";
