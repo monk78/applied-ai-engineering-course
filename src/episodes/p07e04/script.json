@@ -7,118 +7,309 @@
       "heading": "Secrets management",
       "beats": [
         {
-          "id": "intro-1",
-          "text": "TODO"
+          "id": "i-file",
+          "text": "On our server, there's a small file with a password. And on my laptop. And on the laptop of a colleague, who has left the company."
+        },
+        {
+          "id": "i-who",
+          "text": "Who has read it? We don't know. And can we change it? Better not. Nobody knows what would break."
+        },
+        {
+          "id": "i-plan",
+          "text": "Today, we move all our secrets to one safe place. And we change a password while the application is running."
         }
       ]
     },
     {
       "id": "concept",
       "section": "concept",
-      "heading": "TODO",
+      "heading": "Four words",
       "beats": [
         {
-          "id": "concept-1",
-          "text": "TODO"
+          "id": "c-secret",
+          "text": "A secret is everything that opens a door. Passwords, keys for a language model, certificates."
+        },
+        {
+          "id": "c-manager",
+          "text": "A secrets manager is a safe for them. It keeps them encrypted, gives them out one by one, and writes down who asked. Every big cloud has one."
+        },
+        {
+          "id": "c-least",
+          "text": "Least privilege means: everybody gets only what they really need. And nothing more."
+        },
+        {
+          "id": "c-rotation",
+          "text": "And rotation means that you change a secret regularly. Then an old copy is worth nothing."
         }
       ]
     },
     {
       "id": "why",
       "section": "why",
-      "heading": "TODO",
+      "heading": "Why isn't a file enough?",
       "beats": [
         {
-          "id": "why-1",
-          "text": "TODO"
+          "id": "w-copy",
+          "text": "Files get copied. Into a backup, into a chat, into an image. And you never notice."
+        },
+        {
+          "id": "w-env",
+          "text": "Environment variables are better, but they aren't safe either. Some error tools send all of them along."
+        },
+        {
+          "id": "w-change",
+          "text": "And with ten programs, you need to change a new password in ten places. So nobody does it."
         }
       ]
     },
     {
       "id": "analogy",
       "section": "analogy",
-      "heading": "TODO",
+      "heading": "The key cabinet",
       "beats": [
         {
-          "id": "analogy-1",
-          "text": "TODO"
+          "id": "a-cabinet",
+          "text": "Think of a hotel. The keys don't lie around. They hang in a cabinet, and somebody watches it."
+        },
+        {
+          "id": "a-card",
+          "text": "The cleaner has a card. It opens some rooms, but not the safe of the hotel."
+        },
+        {
+          "id": "a-lost",
+          "text": "And when somebody loses a card, you don't change all the doors. You block the card, and make a new one."
         }
       ]
     },
     {
       "id": "architecture",
       "section": "architecture",
-      "heading": "TODO",
+      "heading": "Who asks, and who may",
       "beats": [
         {
-          "id": "architecture-1",
-          "text": "TODO"
+          "id": "r-store",
+          "text": "In the middle is our store. I use OpenBao. It's open source, and speaks the same language as Vault, which many companies use."
+        },
+        {
+          "id": "r-api",
+          "text": "Our API has a token. That's its card. With it, it asks for the password, just when it needs one."
+        },
+        {
+          "id": "r-db",
+          "text": "And with this password, it opens a connection to the database."
+        },
+        {
+          "id": "r-rotator",
+          "text": "A second small program may also write. It has its own card, and changes the password in both places."
         }
       ]
     },
     {
-      "id": "code",
+      "id": "code-policy",
       "section": "code",
-      "heading": "TODO",
+      "heading": "What the API may do",
       "beats": [
         {
-          "id": "code-1",
-          "text": "TODO"
+          "id": "b-path",
+          "text": "This is a policy. It says who may do what. Our API may read one single path. That's all."
+        },
+        {
+          "id": "b-rotator",
+          "text": "And the program that rotates may also write there."
+        },
+        {
+          "id": "b-token",
+          "text": "The token itself comes from Docker, as a small file in the container. In a cloud, you often don't even need that. There, the machine itself proves who it is."
         }
       ]
     },
     {
-      "id": "line-by-line",
+      "id": "lines-read",
       "section": "line-by-line",
-      "heading": "TODO",
+      "heading": "Asking for a secret",
       "beats": [
         {
-          "id": "line-by-line-1",
-          "text": "TODO"
+          "id": "l-client",
+          "text": "In our code, that's an ordinary HTTP client. It sends the token along with every request."
+        },
+        {
+          "id": "l-read",
+          "text": "And read secret asks for a name, and gets a dictionary. That's all."
+        },
+        {
+          "id": "l-event",
+          "text": "The interesting part is here. Every time {SQLAlchemy|sequel alchemy} opens a new connection, it calls this function first."
+        },
+        {
+          "id": "l-fresh",
+          "text": "And we give it the password that's valid right now. Not the one from this morning."
+        },
+        {
+          "id": "l-key",
+          "text": "We do the same for the key of our language model. This library also accepts a function here."
         }
       ]
     },
     {
-      "id": "terminal",
+      "id": "lines-rotate",
+      "section": "line-by-line",
+      "heading": "A new password",
+      "beats": [
+        {
+          "id": "m-new",
+          "text": "Now the rotation. First, we make a long, random password. No human ever has to type it."
+        },
+        {
+          "id": "m-alter",
+          "text": "We tell the database about it. And then we close all the other connections. If somebody stole the old password, they're out now, too."
+        },
+        {
+          "id": "m-write",
+          "text": "And finally, we write the new one into our store. The next one who asks gets it."
+        }
+      ]
+    },
+    {
+      "id": "terminal-policy",
       "section": "terminal",
-      "heading": "TODO",
+      "heading": "Allowed and forbidden",
       "beats": [
         {
-          "id": "terminal-1",
-          "text": "TODO"
+          "id": "t-policy",
+          "text": "Let's try it. We save the policy, and make a token that belongs to it."
+        },
+        {
+          "id": "t-peek",
+          "text": "Then our API asks. It gets the password and the key. I only show the first letters."
+        },
+        {
+          "id": "t-forbidden",
+          "text": "And now the same program asks for something that's none of its business. The salaries. Forbidden."
         }
       ]
     },
     {
-      "id": "mistakes",
-      "section": "mistakes",
-      "heading": "TODO",
+      "id": "terminal-rotate",
+      "section": "terminal",
+      "heading": "Changing the lock",
       "beats": [
         {
-          "id": "mistakes-1",
-          "text": "TODO"
+          "id": "u-rotate",
+          "text": "And now I change the password, while everything runs. It takes about two seconds."
+        },
+        {
+          "id": "u-works",
+          "text": "I ask a question, without any restart. And it still works. Our API has simply asked for the new password."
+        },
+        {
+          "id": "u-old",
+          "text": "With the old password, nobody gets in anymore."
+        },
+        {
+          "id": "u-long",
+          "text": "And the new one has forty-three characters. I've never seen it, and I don't have to."
+        }
+      ]
+    },
+    {
+      "id": "mistake-log",
+      "section": "mistakes",
+      "heading": "Mistake 1: secrets in the log",
+      "beats": [
+        {
+          "id": "x-log",
+          "text": "Mistake one. For debugging, you print all the settings. Now the password is in the log, and the log is often open for the whole team."
+        },
+        {
+          "id": "x-type",
+          "text": "Never print secrets. Pydantic has a type for this, SecretStr. It only shows stars."
+        }
+      ]
+    },
+    {
+      "id": "mistake-one",
+      "section": "mistakes",
+      "heading": "Mistake 2: one key for everything",
+      "beats": [
+        {
+          "id": "y-one",
+          "text": "Mistake two. All programs, and all people, share one key. If it's stolen, everything is open. And nobody can say who it was."
+        },
+        {
+          "id": "y-each",
+          "text": "So one key for each program. And another one for tests than for production."
+        }
+      ]
+    },
+    {
+      "id": "mistake-delete",
+      "section": "mistakes",
+      "heading": "Mistake 3: only deleting",
+      "beats": [
+        {
+          "id": "z-delete",
+          "text": "Mistake three. A key was public for five minutes. You delete the page, and think that's enough."
+        },
+        {
+          "id": "z-rotate",
+          "text": "But somebody may have copied it. So a key that was public must be changed. Always, and at once."
         }
       ]
     },
     {
       "id": "exercise",
       "section": "exercise",
-      "heading": "TODO",
+      "heading": "Your turn",
       "beats": [
         {
-          "id": "exercise-1",
-          "text": "TODO"
+          "id": "e-gap",
+          "text": "Your turn. In our rotation, there's a tiny gap. The database already knows the new password, but the store doesn't yet. If a connection is opened in this moment, it fails."
+        },
+        {
+          "id": "e-task",
+          "text": "How could you change the password without this gap?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Here's a hint: a database can have more than one user. Pause here, and think about it."
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-two",
+          "text": "We use two users, blue and green. The application works with blue. Now green gets a new password. Nobody notices, because nobody uses it."
+        },
+        {
+          "id": "o-switch",
+          "text": "Then we write green into the store. From now on, all new connections use green. The old ones may finish in peace."
+        },
+        {
+          "id": "o-next",
+          "text": "And next time, it's the other way around."
         }
       ]
     },
     {
       "id": "summary",
       "section": "summary",
-      "heading": "TODO",
+      "heading": "What you know now",
       "beats": [
         {
-          "id": "summary-1",
-          "text": "TODO"
+          "id": "v-one",
+          "text": "Secrets belong into a secrets manager. The program asks for them when it needs them."
+        },
+        {
+          "id": "v-two",
+          "text": "Everybody gets only what they need. And a password that changes easily is changed often."
+        },
+        {
+          "id": "v-next",
+          "text": "Up to now, I've started every deployment by hand. Next time, a machine does it, after every change."
         }
       ]
     }

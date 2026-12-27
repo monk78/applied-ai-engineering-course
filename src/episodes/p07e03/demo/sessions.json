@@ -1,8 +1,8 @@
-{"_setup":[{"cmd":"ssh server 'docker compose down -v; rm -rf compose.yaml nginx.conf web; mkdir -p certs'; scp -q ~/practice/site.crt ~/practice/site.key server:certs/; docker build -q -t assistant . ; docker save assistant | ssh server docker load"}],
-"deploy":[{"cmd":"bash deploy.sh"}],
-"http":[{"cmd":"curl -I http://assistant.example.com"}],
-"https":[{"cmd":"curl https://assistant.example.com/api/health"},{"cmd":"curl -vI https://assistant.example.com 2>&1 | grep -E 'subject:|expire|issuer|verify'"}],
-"_paper":[{"cmd":"curl -s -F file=@papers/seaborn.pdf https://assistant.example.com/api/papers; sleep 20; curl -s -o /dev/null --json @question.json https://assistant.example.com/api/questions"}],
-"log":[{"cmd":"ssh server docker compose logs api | grep papers"}],
-"stream":[{"cmd":"curl -so answer.txt -w 'first %{time_starttransfer} s, all %{time_total} s\\n' --json @question.json https://assistant.example.com/api/questions"}],
-"buffer":[{"cmd":"ssh server \"sed -i 's/proxy_buffering off/proxy_buffering on/' nginx.conf && docker compose restart web\" 2>&1 | tail -1"},{"cmd":"sleep 3; curl -so answer.txt -w 'first %{time_starttransfer} s, all %{time_total} s\\n' --json @question.json https://assistant.example.com/api/questions"}]}
+{"_setup": [{"cmd": "ssh server 'docker compose down -v; rm -rf compose.yaml nginx.conf web; mkdir -p certs'; scp -q ~/practice/site.crt ~/practice/site.key server:certs/; docker build -q -t assistant . ; docker save assistant | ssh server docker load"}],
+"deploy": [{"cmd": "bash deploy.sh"}],
+"http": [{"cmd": "curl -I http://assistant.example.com"}],
+"https": [{"cmd": "curl https://assistant.example.com/api/health"}, {"cmd": "curl -vI https://assistant.example.com 2>&1 | grep -E 'subject:|expire|issuer|verify'"}],
+"_paper": [{"cmd": "curl -s -F file=@papers/seaborn.pdf https://assistant.example.com/api/papers; sleep 20; curl -s -o /dev/null --json @question.json https://assistant.example.com/api/questions"}],
+"log": [{"cmd": "ssh server docker compose logs api | grep papers"}],
+"stream": [{"cmd": "bash measure.sh"}],
+"buffer": [{"cmd": "ssh server \"sed -i 's/buffering off/buffering on/' nginx.conf; docker restart deploy-web-1\""}, {"cmd": "sleep 3; bash measure.sh"}]}

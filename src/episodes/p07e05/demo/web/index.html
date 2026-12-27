@@ -1,0 +1,22 @@
+<!doctype html>
+<meta name="color-scheme" content="light dark" />
+<link rel="stylesheet" href="style.css" />
+<title>Research Assistant</title>
+<h1>Research Assistant</h1>
+<form><input name="text" size="60" /> <button>Ask</button></form>
+<pre></pre>
+<script>
+  const form = document.querySelector("form");
+  const answer = document.querySelector("pre");
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    answer.textContent = "";
+    const response = await fetch("/api/questions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: form.text.value }),
+    });
+    const text = response.body.pipeThrough(new TextDecoderStream());
+    for await (const part of text) answer.textContent += part;
+  };
+</script>

@@ -1,0 +1,27 @@
+name: Release
+on:
+  push:
+    branches: [main]
+
+env:
+  IMAGE: git.example.com:3000/anna/assistant:${{ github.sha }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run pytest
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: echo ${{ secrets.REGISTRY_TOKEN }} | docker login git.example.com:3000 -u anna --password-stdin
+      - run: docker build -t $IMAGE .
+      - run: docker push $IMAGE
+      - run: scp -r compose.yaml nginx.conf web release.sh server:
+      - run: ssh server bash release.sh $IMAGE

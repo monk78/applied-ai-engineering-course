@@ -162,7 +162,7 @@ export const Architecture = () => {
           w: 360,
           h: 130,
           title: "Web page",
-          detail: "index.html",
+          detail: "/",
           tone: "amber",
           at: at("r-page", "page,"),
         },
@@ -173,7 +173,7 @@ export const Architecture = () => {
           w: 360,
           h: 130,
           title: "api",
-          detail: "port 8000, inside",
+          detail: "/api/, port 8000",
           tone: "violet",
           at: at("r-api", "program."),
         },
@@ -185,7 +185,6 @@ export const Architecture = () => {
           to: "p",
           at: at("r-page", "sends"),
           tone: "amber",
-          label: "/",
           exit: "right",
           enter: "left",
         },
@@ -194,7 +193,6 @@ export const Architecture = () => {
           to: "a",
           at: at("r-api", "program."),
           tone: "violet",
-          label: "/api/",
           exit: "right",
           enter: "left",
         },
@@ -277,13 +275,13 @@ export const TerminalStream = () => {
     <>
       <Layer at={4} until={measure}>
         <Browser
-          height={500}
+          height={560}
           pages={[
             { image: "images/p07e03/part.png", url: "https://assistant.example.com", at: 0 },
             {
               image: "images/p07e03/full.png",
               url: "https://assistant.example.com",
-              at: at("u-page", "piece."),
+              at: at("u-page", "piece"),
             },
           ]}
         />
