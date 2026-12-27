@@ -183,7 +183,8 @@
         },
         {
           "id": "t-compare",
-          "text": "But the first one hurts. We do have a paper about seaborn, and one about ArviZ. So we add it as case number nine."
+          "text": "But the first one hurts. We do have a paper about seaborn, and one about ArviZ. So we add it as case number nine.",
+          "holdSec": 1.5
         }
       ]
     },

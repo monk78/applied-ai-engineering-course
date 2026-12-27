@@ -1,0 +1,6 @@
+[project]
+name = "assistant"
+version = "0.1.0"
+description = "The search of our assistant as an MCP server"
+requires-python = ">=3.14"
+dependencies = ["mcp==2.4.1", "openai>=3.76.0"]

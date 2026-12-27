@@ -298,7 +298,7 @@ export const TerminalVotes = () => {
           title: "Terminal",
           plays: [
             { session: "votes", step: 0, at: at("t-votes") },
-            { session: "votes", step: 1, at: at("t-compare", "add") },
+            { session: "votes", step: 1, at: at("t-compare", "first") },
           ],
         },
       ]}
