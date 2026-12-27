@@ -1,0 +1,23 @@
+issuer: http://localhost:5556
+frontend:
+  issuer: Halden Biolabs
+
+staticClients:
+  - id: assistant
+    name: Research Assistant
+    secret: only-for-development
+    redirectURIs: [http://localhost:8000/callback]
+
+enablePasswordDB: true
+staticPasswords:
+  - userID: "17"
+    username: Jonas
+    email: jonas@halden.example
+    hash: $2b$12$Vw7cY.0sx3ShfYR6Qq/CUOzqu7uZ5keeb1RzIscA0gL.Iiw9nQ14q
+
+oauth2:
+  skipApprovalScreen: true
+storage:
+  type: memory
+web:
+  http: 0.0.0.0:5556

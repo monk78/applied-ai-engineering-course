@@ -1,15 +1,5 @@
 import { AbsoluteFill } from "remotion";
-import {
-  Cards,
-  Demo,
-  Diagram,
-  EpisodeTitle,
-  ExerciseTasks,
-  Layer,
-  Recap,
-  Rows,
-  Terminals,
-} from "../../components";
+import { Demo, Diagram, EpisodeTitle, ExerciseTasks, Layer, Recap, Rows, Terminals } from "../../components";
 import { useCues } from "../../lib/scene";
 import { STAGE } from "../../theme/tokens";
 
@@ -46,41 +36,38 @@ export const Intro = () => {
 export const Idea = () => {
   const { at } = useCues();
   return (
-    <Cards
-      cards={[
+    <Rows
+      split={620}
+      rowHeight={112}
+      rows={[
         {
           at: at("c-incident", "users"),
-          name: "Incident",
-          example: "users can't work",
-          meaning: "Because of our system",
+          left: "Incident",
+          right: "Users can't work, because of our system",
           tone: "red",
         },
         {
           at: at("c-severity", "bad"),
-          name: "Severity",
-          example: "1, 2 or 3",
-          meaning: "Nobody can work, something is broken, annoying",
+          left: "Severity",
+          right: "1: nobody can work, 2: broken, 3: annoying",
           tone: "amber",
         },
         {
           at: at("c-mitigate", "stop."),
-          name: "Mitigate",
-          example: "make it stop",
-          meaning: "Not: understand the reason",
+          left: "Mitigate",
+          right: "Make it stop, not: understand it",
           tone: "green",
         },
         {
           at: at("c-runbook", "list"),
-          name: "Runbook",
-          example: "steps 1 to 5",
-          meaning: "Written when calm, read when not",
+          left: "Runbook",
+          right: "Written when calm, read when not",
           tone: "blue",
         },
         {
           at: at("c-blameless", "what"),
-          name: "Blameless review",
-          example: "what, and why",
-          meaning: "Not: whose fault",
+          left: "Blameless review",
+          right: "What, and why, not: whose fault",
           tone: "violet",
         },
       ]}
@@ -197,7 +184,7 @@ export const Architecture = () => {
           tone: "blue",
           at: at("d-check", "check"),
           title: "Check",
-          detail: "with somebody who had the problem",
+          detail: "with somebody who had it",
         },
         {
           id: "r",
@@ -214,9 +201,9 @@ export const Architecture = () => {
       edges={[
         { from: "n", to: "s", at: at("d-notice", "severe"), tone: "neutral" },
         { from: "s", to: "t", at: at("d-tell", "tell"), tone: "neutral" },
-        { from: "t", to: "m", at: at("d-tell", "stop."), tone: "green" },
-        { from: "m", to: "c", at: at("d-check", "check"), tone: "neutral" },
-        { from: "c", to: "r", at: at("d-learn", "cause."), tone: "violet" },
+        { from: "t", to: "m", at: at("d-tell", "stop."), tone: "green", exit: "bottom", enter: "top" },
+        { from: "m", to: "c", at: at("d-check", "check"), tone: "neutral", exit: "left", enter: "right" },
+        { from: "c", to: "r", at: at("d-learn", "cause."), tone: "violet", exit: "left", enter: "right" },
       ]}
     />
   );
@@ -359,17 +346,28 @@ export const TerminalTest = () => {
 export const Review = () => {
   const { at } = useCues();
   return (
-    <Demo
-      filename="review.md"
-      from={1}
-      to={17}
-      focus={[
-        { lines: [3], at: at("r-impact", "impact."), tone: "red" },
-        { lines: [5, 6, 7, 8, 9, 10], at: at("r-timeline", "timeline,"), tone: "blue" },
-        { lines: [7, 8], at: at("r-timeline", "gap:"), tone: "amber" },
-        { lines: [14, 15, 16, 17], at: at("r-actions", "steps."), tone: "green" },
-      ]}
-    />
+    <>
+      <Layer at={0} until={at("r-actions") - 8}>
+        <Demo
+          filename="review.md"
+          from={1}
+          to={10}
+          focus={[
+            { lines: [3], at: at("r-impact", "impact."), tone: "red" },
+            { lines: [5, 6, 7, 8, 9, 10], at: at("r-timeline", "timeline,"), tone: "blue" },
+            { lines: [7, 8], at: at("r-timeline", "gap:"), tone: "amber" },
+          ]}
+        />
+      </Layer>
+      <Layer at={at("r-actions") - 8}>
+        <Demo
+          filename="review.md"
+          from={12}
+          to={17}
+          focus={[{ lines: [14, 15, 16, 17], at: at("r-actions", "steps."), tone: "green" }]}
+        />
+      </Layer>
+    </>
   );
 };
 

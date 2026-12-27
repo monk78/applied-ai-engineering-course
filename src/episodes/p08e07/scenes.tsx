@@ -298,8 +298,8 @@ export const TerminalSecond = () => {
               title: "Terminal",
               plays: [
                 { session: "third", step: 0, at: at("t-model") },
-                { session: "third", step: 1, at: at("t-model", "line") },
-                { session: "third", step: 2, at: at("t-model", "now,") },
+                { session: "third", step: 1, at: at("t-model", "server.") },
+                { session: "third", step: 2, at: at("t-model", "settings,") },
               ],
             },
           ]}

@@ -1,0 +1,8 @@
+services:
+  company:
+    image: dexidp/dex:v2.46.0
+    command: dex serve /etc/dex/dex.yaml
+    volumes:
+      - ./dex.yaml:/etc/dex/dex.yaml:ro
+    ports:
+      - "5556:5556"

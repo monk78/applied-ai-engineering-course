@@ -1,0 +1,302 @@
+{
+  "id": "p09e01",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "Single sign-on",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Halden Biolabs is growing. Now eighty people want to use our assistant. Do we give everybody a new password?"
+        },
+        {
+          "id": "i-no",
+          "text": "Please don't. They'd write it on a yellow note. And when somebody leaves the company, who thinks of deleting their account at our place?"
+        },
+        {
+          "id": "i-today",
+          "text": "The company already has a place where people sign in every morning. Today, we use that one. And our assistant never sees a password again."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-sso",
+          "text": "Single sign-on means: you sign in once, and after that, all programs of the company know you."
+        },
+        {
+          "id": "c-oauth",
+          "text": "Behind it is {OAuth|oh auth} two. That's a set of rules for how a program gets permission from another one, without ever seeing the password."
+        },
+        {
+          "id": "c-oidc",
+          "text": "{OAuth|oh auth} only answers the question: what is this program allowed to do? OpenID Connect adds the other one: who is this person?"
+        },
+        {
+          "id": "c-token",
+          "text": "The answer comes as an ID token. It's a small, signed text. You know the format already, it's a JSON web token, like in phase three."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why does the company want that?",
+      "beats": [
+        {
+          "id": "w-one",
+          "text": "One place for all passwords. There, they check for a second factor, and whether a sign-in from the other end of the world is normal."
+        },
+        {
+          "id": "w-leave",
+          "text": "When Tom leaves, Priya closes one account. And he can't sign in anywhere anymore, not even at our place."
+        },
+        {
+          "id": "w-us",
+          "text": "And for us, it's great, too. What we don't have, nobody can steal from us."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The badge at the front desk",
+      "beats": [
+        {
+          "id": "a-desk",
+          "text": "You're visiting a big company. You show your passport at the front desk, once. Then you get a badge."
+        },
+        {
+          "id": "a-door",
+          "text": "On the third floor, nobody wants to see your passport anymore. They look at the badge. They trust the front desk, not you."
+        },
+        {
+          "id": "a-badge",
+          "text": "And on the badge, it says who made it, whom it's for, and how long it's valid. Remember these three. We'll see them again."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Three parties",
+      "beats": [
+        {
+          "id": "d-parties",
+          "text": "There are three parties. The browser, our assistant, and the sign-in server of the company."
+        },
+        {
+          "id": "d-send",
+          "text": "Jonas clicks on sign in. We send his browser away, to the company. He types his password there, and only there."
+        },
+        {
+          "id": "d-code",
+          "text": "The company sends the browser back to us, with a code. This code works once, and only for a short time."
+        },
+        {
+          "id": "d-swap",
+          "text": "Then our server goes directly to the company, and swaps the code for the ID token. For that, it also shows its own secret."
+        },
+        {
+          "id": "d-why",
+          "text": "Why this detour? The browser's address line isn't a safe place. A stolen code alone is worth nothing."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "Registering our program",
+      "beats": [
+        {
+          "id": "k-dex",
+          "text": "For our lesson, we need a sign-in server. We take Dex, a small, free one. In a real company, it's a big one from their IT. The rules are the same."
+        },
+        {
+          "id": "k-client",
+          "text": "Priya enters our program there. A name, a secret, and the most important line: the only address that a code may be sent to."
+        },
+        {
+          "id": "k-meta",
+          "text": "On our side, we use the library Authlib. We only give it one address. Behind it, there's a public page with everything else that it needs to know."
+        },
+        {
+          "id": "k-scope",
+          "text": "And we say what we'd like to know: who it is, the email address, and the name. Not more."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "Two small routes",
+      "beats": [
+        {
+          "id": "l-login",
+          "text": "Login sends the browser away. The library adds a random value, called state."
+        },
+        {
+          "id": "l-callback",
+          "text": "And here, the person comes back. The library checks the state, swaps the code, and checks the token. The signature, who made it, whom it's for, and how long it's valid."
+        },
+        {
+          "id": "l-session",
+          "text": "After that, we save three things in our own session. From now on, everything works like in phase three."
+        },
+        {
+          "id": "l-user",
+          "text": "And current user is the same small function that you know. No other route in our program has to change."
+        }
+      ]
+    },
+    {
+      "id": "terminal-no",
+      "section": "terminal",
+      "heading": "Without a badge",
+      "beats": [
+        {
+          "id": "t-no",
+          "text": "Let's try it. Without signing in, there's a four oh one. Good."
+        },
+        {
+          "id": "t-page",
+          "text": "So we go to log in. And look at the address: this page doesn't belong to us. It belongs to the company."
+        }
+      ]
+    },
+    {
+      "id": "terminal-follow",
+      "section": "terminal",
+      "heading": "Following every step",
+      "beats": [
+        {
+          "id": "t-follow",
+          "text": "Normally, it all happens in one second. This little program plays the browser, and writes down every address."
+        },
+        {
+          "id": "t-away",
+          "text": "First, we're sent away, with our name, and with the state. And a third value, the code challenge. With it, only the program that asked can use the code later."
+        },
+        {
+          "id": "t-back",
+          "text": "Then Jonas types his password. And he comes back to us, with a code."
+        },
+        {
+          "id": "t-hello",
+          "text": "Hello, Jonas. And our program has never seen his password."
+        }
+      ]
+    },
+    {
+      "id": "terminal-claims",
+      "section": "terminal",
+      "heading": "What's on the badge?",
+      "beats": [
+        {
+          "id": "t-claims",
+          "text": "And this is what's in the ID token. Who made it. For whom, that's us. How long it's valid. The three points from the front desk!"
+        },
+        {
+          "id": "t-sub",
+          "text": "And sub is the person. It looks strange, but it never changes. Save this one as the user in your database, and not the email address. People marry, and their address changes."
+        }
+      ]
+    },
+    {
+      "id": "mistake-claims",
+      "section": "mistakes",
+      "heading": "Mistake 1: reading without checking",
+      "beats": [
+        {
+          "id": "m-read",
+          "text": "The first mistake: you read the token, but you don't check it. Anybody can write a text in which they're the boss. So always use a library that checks it, and never do it by hand."
+        }
+      ]
+    },
+    {
+      "id": "mistake-redirect",
+      "section": "mistakes",
+      "heading": "Mistake 2: any address is fine",
+      "beats": [
+        {
+          "id": "m-redirect",
+          "text": "The second one: in the settings, you allow every address to come back to, because it's comfortable. Then an attacker sends the code to their own. Only allow exactly your own address."
+        }
+      ]
+    },
+    {
+      "id": "mistake-roles",
+      "section": "mistakes",
+      "heading": "Mistake 3: signed in means allowed",
+      "beats": [
+        {
+          "id": "m-roles",
+          "text": "And the third one: signed in, so they may see everything. No! We only know who it is now. What they may see is a different question."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. Tom's last day was yesterday. Priya has closed his account at the company. But this morning, he can still ask our assistant questions. How can that be? And what do you change?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and think about our session.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-session",
+          "text": "He still has our own session, from the day before. We checked his badge once, at the door. After that, nobody has asked again."
+        },
+        {
+          "id": "o-short",
+          "text": "So let it end sooner. After eight hours, for example, everybody goes to the company again. As long as they're signed in there, they won't even notice it."
+        },
+        {
+          "id": "o-now",
+          "text": "And for a serious case, you need a way to end all sessions of one person at once. So save them in your database."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "The company checks the password. We only get a signed badge."
+        },
+        {
+          "id": "s-two",
+          "text": "A code comes through the browser, and the token directly, from server to server."
+        },
+        {
+          "id": "s-three",
+          "text": "And we check who made it, whom it's for, and how long it's valid."
+        },
+        {
+          "id": "s-next",
+          "text": "Now we know who's asking. Next time: which papers may this person see at all?"
+        }
+      ]
+    }
+  ]
+}

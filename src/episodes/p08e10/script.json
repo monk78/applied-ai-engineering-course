@@ -1,0 +1,267 @@
+{
+  "id": "p08e10",
+  "scenes": [
+    {
+      "id": "intro",
+      "section": "intro",
+      "heading": "From one customer to a product",
+      "beats": [
+        {
+          "id": "i-hook",
+          "text": "Halden Biolabs is happy. And because Maria talks about it, two new customers call: a clinic, and a law firm. Each of them has wishes."
+        },
+        {
+          "id": "i-trap",
+          "text": "If you say yes to everything, you'll soon have three programs, and no time. If you say no to everything, you'll soon have no customers."
+        },
+        {
+          "id": "i-today",
+          "text": "Today you'll learn how to decide that. And we build one feature for all three, although each of them asked for something else."
+        }
+      ]
+    },
+    {
+      "id": "idea",
+      "section": "concept",
+      "heading": "Three new words",
+      "beats": [
+        {
+          "id": "c-field",
+          "text": "Field notes are what you've seen and heard at the customer. The wish in their words. And next to it, the problem behind it."
+        },
+        {
+          "id": "c-general",
+          "text": "To generalize means: from several special cases, you build one thing that fits all of them."
+        },
+        {
+          "id": "c-core",
+          "text": "The core is the part that every customer gets. Everything that's in there has to be tested, explained, and repaired. For years."
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "section": "why",
+      "heading": "Why not everything?",
+      "beats": [
+        {
+          "id": "w-cost",
+          "text": "Writing a feature takes a day. Keeping it takes years. Every new model, every new version has to work with it, too."
+        },
+        {
+          "id": "w-three",
+          "text": "And there's an old rule for it. Once is chance. Twice is interesting. When you see it a third time, build it."
+        }
+      ]
+    },
+    {
+      "id": "analogy",
+      "section": "analogy",
+      "heading": "The tailor",
+      "beats": [
+        {
+          "id": "a-tailor",
+          "text": "A tailor makes a coat for one person. It fits perfectly, and it doesn't fit anybody else."
+        },
+        {
+          "id": "a-shop",
+          "text": "A clothes shop sells three sizes, and a belt. It fits nearly everybody. The belt is the interesting part. A small piece that you can adjust, on something that's the same for all."
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "section": "architecture",
+      "heading": "Four places for a wish",
+      "beats": [
+        {
+          "id": "d-core",
+          "text": "So for each wish, there are four places. The core, for what everybody needs."
+        },
+        {
+          "id": "d-setting",
+          "text": "A setting, for what's different, but in the same few ways. Like our folders per year."
+        },
+        {
+          "id": "d-outside",
+          "text": "Outside, for what only one customer needs. A small extra program that uses our interface, and isn't part of the product."
+        },
+        {
+          "id": "d-no",
+          "text": "And no. Politely, and with a reason."
+        },
+        {
+          "id": "d-move",
+          "text": "And things can move. What's outside today can come into the core tomorrow, if two others ask for it."
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "section": "code",
+      "heading": "From wishes to problems",
+      "beats": [
+        {
+          "id": "k-wish",
+          "text": "Here are our field notes. Copy as Word. A button for our report form. Footnotes instead of brackets. Those look like three different wishes."
+        },
+        {
+          "id": "k-problem",
+          "text": "But look at the column next to it. All three people have the same problem! They have the answer, and it has to go into a report."
+        },
+        {
+          "id": "k-hours",
+          "text": "And the last column says how many hours a month it costs them. Not exactly, but we've asked."
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "section": "line-by-line",
+      "heading": "A rule that you can discuss",
+      "beats": [
+        {
+          "id": "l-group",
+          "text": "This program puts the notes together, by problem, and not by wish."
+        },
+        {
+          "id": "l-rule",
+          "text": "And here's our rule. Almost no time lost? We say no. Only one customer? It stays outside. Otherwise, it depends on the hours: build it in, or make it a setting."
+        },
+        {
+          "id": "l-talk",
+          "text": "The numbers aren't a law of nature. But now you can discuss a rule, and not whose voice is the loudest."
+        }
+      ]
+    },
+    {
+      "id": "terminal-decide",
+      "section": "terminal",
+      "heading": "Nine wishes, five problems",
+      "beats": [
+        {
+          "id": "t-first",
+          "text": "Nine wishes have become five problems. And one is far ahead: answers have to go into a report. Three of three customers, fifty-one hours a month."
+        },
+        {
+          "id": "t-logo",
+          "text": "And look at the logo, at the end. Behind it is a real worry, that people don't trust a strange tool. But a logo doesn't save any time."
+        },
+        {
+          "id": "t-free",
+          "text": "The laboratory without free hands is exciting. Still, only one customer needs it. So we help them outside the product, and keep our ears open."
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "section": "terminal",
+      "heading": "One feature for three customers",
+      "beats": [
+        {
+          "id": "b-table",
+          "text": "So what do we build? Not three buttons. One table of formats. Each format is a small function: it gets the answer and the sources, and returns a text."
+        },
+        {
+          "id": "b-run",
+          "text": "Brackets for Halden, footnotes for the law firm, and the form for the clinic."
+        },
+        {
+          "id": "b-next",
+          "text": "And the fourth customer? One more function, one more line. Everything else stays as it is."
+        }
+      ]
+    },
+    {
+      "id": "mistake-loud",
+      "section": "mistakes",
+      "heading": "Mistake 1: the loudest customer",
+      "beats": [
+        {
+          "id": "m-loud",
+          "text": "The first mistake: you build what the biggest customer wants. Then one day, it's their program, and not your product. Write down every wish, from everybody, in the same list."
+        }
+      ]
+    },
+    {
+      "id": "mistake-early",
+      "section": "mistakes",
+      "heading": "Mistake 2: general too early",
+      "beats": [
+        {
+          "id": "m-early",
+          "text": "The second one: with the first customer, you already build something for all the future ones. You don't know them yet. So build it simply, and generalize when the second one comes."
+        }
+      ]
+    },
+    {
+      "id": "mistake-silent",
+      "section": "mistakes",
+      "heading": "Mistake 3: no answer",
+      "beats": [
+        {
+          "id": "m-silent",
+          "text": "And the third one: a wish disappears, and nobody ever hears about it again. A clear no, with a reason, is better than a maybe. And when you've built something, tell the person who asked for it."
+        }
+      ]
+    },
+    {
+      "id": "exercise",
+      "section": "exercise",
+      "heading": "Your turn",
+      "beats": [
+        {
+          "id": "e-task",
+          "text": "Your turn. A fourth customer calls, a university. They'd like to have the assistant read out loud, for a blind colleague. In our list, there's already the laboratory without free hands. What do you do now?"
+        },
+        {
+          "id": "e-pause",
+          "text": "Pause here, and think about it.",
+          "holdSec": 2.5
+        }
+      ]
+    },
+    {
+      "id": "solution",
+      "section": "exercise",
+      "heading": "One solution",
+      "beats": [
+        {
+          "id": "o-same",
+          "text": "Two different wishes, but nearly the same problem: somebody can't look at the screen. Now it's two of four customers."
+        },
+        {
+          "id": "o-not",
+          "text": "And hours aren't everything here. For the laboratory, it's comfortable. For the colleague, it decides if they can use it at all. So it moves up, even without many hours."
+        },
+        {
+          "id": "o-small",
+          "text": "Start with the smallest thing. Does our page work with the screen reader that's already on their computer? Often, that's only a few hours of work, and everybody gets a better page."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "section": "summary",
+      "heading": "What you know now",
+      "beats": [
+        {
+          "id": "s-one",
+          "text": "Write down the wish, and the problem behind it."
+        },
+        {
+          "id": "s-two",
+          "text": "Core, setting, outside, or no. Every wish gets a place, and an answer."
+        },
+        {
+          "id": "s-three",
+          "text": "Generalize late, from real cases."
+        },
+        {
+          "id": "s-next",
+          "text": "That was phase eight. You can now bring a program to people who work with it. In phase nine, we go into big companies. It starts with a simple question: who are you?"
+        }
+      ]
+    }
+  ]
+}

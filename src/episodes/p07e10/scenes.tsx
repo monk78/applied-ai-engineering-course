@@ -192,8 +192,8 @@ export const Architecture = () => {
       edges={[
         { from: "c", to: "g", at: at("d-gate", "gate."), tone: "blue" },
         { from: "g", to: "u", at: at("d-users", "users."), tone: "green", label: "not worse" },
-        { from: "u", to: "n", at: at("d-case", "thumb"), tone: "violet" },
-        { from: "n", to: "g", at: at("d-case", "case."), tone: "violet" },
+        { from: "u", to: "n", at: at("d-case", "thumb"), tone: "violet", exit: "bottom", enter: "right" },
+        { from: "n", to: "g", at: at("d-case", "case."), tone: "violet", exit: "top", enter: "bottom" },
       ]}
     />
   );

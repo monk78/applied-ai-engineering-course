@@ -1,0 +1,5 @@
+{"_up":[{"cmd":"uv sync -q; docker compose up -d; sleep 3"}],"_serve":[{"start":{"cmd":"uv run uvicorn main:app --port 8000","ready":"startup complete"}}],"_shot":[{"cmd":"node ~/practice/login-shot.mjs $COURSE/public/images/p09e01/login.png"}],
+"no":[{"cmd":"curl -i localhost:8000/me"}],
+"follow":[{"cmd":"uv run follow.py"}],
+"claims":[{"log":"server","match":"^(iss|sub|aud|exp|name|email) "}],
+"_down":[{"cmd":"docker compose down"}]}

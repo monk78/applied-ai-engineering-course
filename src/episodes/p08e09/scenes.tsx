@@ -187,7 +187,7 @@ export const Architecture = () => {
       edges={[
         { from: "r", to: "d", at: at("d-demo", "demo."), tone: "neutral" },
         { from: "d", to: "w", at: at("d-together", "week,"), tone: "neutral" },
-        { from: "w", to: "a", at: at("d-alone", "alone,"), tone: "green" },
+        { from: "w", to: "a", at: at("d-alone", "alone,"), tone: "green", exit: "bottom", enter: "top" },
       ]}
     />
   );
